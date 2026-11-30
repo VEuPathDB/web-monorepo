@@ -23,6 +23,8 @@ import {
 } from './plotOverlay';
 import { useMapPlotPlugins } from './mapPlotPlugins';
 
+const PLOT_CONTAINER_STYLES = { marginLeft: 0 };
+
 interface Props extends MapPlotEntry {
   analysisState: AnalysisState;
   apps: ComputationAppOverview[];
@@ -163,15 +165,7 @@ export function MapPlot({
         </IconButton>
       </header>
       {!isCollapsed && app != null && computationPlugin != null && (
-        <div
-          css={{
-            padding: 8,
-            overflowX: 'auto',
-            // the plot's own 12px left margin would misalign it with the
-            // picker and legend above it
-            '.web-components-plot': { marginLeft: 0 },
-          }}
-        >
+        <div css={{ padding: 8, overflowX: 'auto' }}>
           <div css={{ marginBottom: 8 }}>
             <OverlayPicker
               source={overlaySource}
@@ -206,6 +200,8 @@ export function MapPlot({
             filteredCounts={filteredCounts}
             isSingleAppMode
             hideInputsAndControls={controlsHidden}
+            // no left margin, so the chart lines up with the picker and legend
+            plotContainerStyleOverrides={PLOT_CONTAINER_STYLES}
             disableThumbnailCreation
             id={visualization.visualizationId}
             actions={<></>}
