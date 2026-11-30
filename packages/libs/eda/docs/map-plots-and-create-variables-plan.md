@@ -66,6 +66,8 @@
 
 ### Task 3: Plot scope state and filters
 
+**As built:** `plotScope.ts` (codec, default, `plotScopeParts`, `isSelectionScopeEmpty`; unit tested) and `plotScopeFilters.ts` (`plotScopeFilterFuncs`, maps parts to the little-filter functions; not unit tested, because importing `mapTypes/shared` pulls in wdk-client, which jest cannot resolve).
+
 **Files:**
 
 - Modify: `map/analysis/appState.ts` (add optional `plotScope` to `AppState`'s `t.partial`)
@@ -90,9 +92,8 @@
 
 **Files:**
 
-- Modify: `map/analysis/MapAnalysis.tsx` (`SheetId`, `railItems`, `sheetTitles`, `renderSheetContents`, mount `DerivedVariablesProvider`), `map/analysis/selection/SelectionPanel.tsx`
+- Modify: `map/analysis/MapAnalysis.tsx` (`SheetId`, `railItems`, `sheetTitles`, `renderSheetContents`, `workspace/CreateVariables/index.tsx` `usedIn` prop), `map/analysis/selection/SelectionPanel.tsx`
 - Create: `map/analysis/selection/CreateVariablesPrompt.tsx`, `map/analysis/selection/CreateVariablesPrompt.test.tsx`
-- Modify: `core/api/DataClient/types.ts` (add `derivedVariables?: DerivedVariableSpec[]` to `StandaloneMapMarkersRequestParams`, typing only)
 
 **Interfaces:**
 
@@ -102,7 +103,7 @@
 - [ ] **Step 1: Write failing test** for `CreateVariablesPrompt`: renders the text "Want several map regions as colours on plots?" and a button "Create a variable"; clicking it calls `onOpen` once.
 - [ ] **Step 2: Run** `yarn workspace @veupathdb/eda test CreateVariablesPrompt` — Expected: FAIL.
 - [ ] **Step 3: Implement** the prompt; add `'create-variables'` to `SheetId` (rail label "Create variables", title "Create variables", placed after `filter`), render `<CreateVariables analysisState={analysisState} />` in `renderSheetContents`, and pass `onOpenCreateVariables={() => setActiveSheet('create-variables')}` to `SelectionPanel`.
-- [ ] **Step 4:** Wrap the map's tree in `DerivedVariablesProvider` (only when `analysisState.analysis` exists). Disable DVs in marker-variable pickers and the Filter sheet: extend the existing `additionalDisabledVariables` computation with every variable for which `isDerivedVariable` (Task 2) is true.
+- [x] **Step 4 (changed):** Do NOT mount `DerivedVariablesProvider` over the whole map: it adds derived variables to the study tree, so the Filter sheet and marker pickers would list them. Mount it around the Plots panel only (Task 6). `CreateVariables` needs no provider; it gained an optional `usedIn` prop (the map passes "Plots").
 - [ ] **Step 5: Run** the test — Expected: PASS. Run `yarn workspace @veupathdb/eda build-npm-modules` — Expected: no new type errors.
 - [ ] **Step 6: Verify in the browser** on Coffee Shops: tool-rail item opens the sheet; selecting markers shows the prompt; DVs are not listed in the marker variable picker. Commit `feat(map): Create variables tool and selection signpost`.
 
@@ -136,6 +137,7 @@
   - `PlotScopeControl(props: { scope: PlotScope; onChange: (scope: PlotScope) => void; selectionCount: number })` — radio group All | Viewport | Selection (Selection disabled-looking hint "Nothing selected" when `selectionCount === 0`), plus checkbox "Include time window".
   - `PlotsPanel(props: { analysisState: AnalysisState; apps: ComputationAppOverview[]; filters: Filter[]; scope: PlotScope; onScopeChange: (s: PlotScope) => void; markerOverlayConfig: OverlayConfig | undefined; derivedOverlays: Array<{ descriptor: VariableDescriptor; vocabulary: string[] }>; ... })` listing the analysis's visualisations in computations whose `descriptor.type` starts with `standalone-map` and whose `applicationContext === 'map'`, each collapsible with add (reusing `StartPage` with `applicationContext="map"` as the old `MapVizManagement` did) and remove controls; a widen toggle (460px ↔ ~720px).
   - `OverlayPicker(props: { value: PlotOverlaySource; onChange: (v: PlotOverlaySource) => void; derivedOverlays: …; markerOverlayAvailable: boolean })` — none / marker variable (disabled with a tooltip when `!markerOverlayAvailable`) / each DV.
+- `PlotsPanel` mounts `DerivedVariablesProvider` (`{ analysis: NewAnalysis; children }`) around its contents, so derived variables are visible to the plots (pickers, requests) and nowhere else in the map; it shows a loading state until the provider's first metadata fetch settles.
 - Consumes: `plotScopeFilterFuncs`, `isSelectionScopeEmpty` (Task 3), `resolveOverlay` (Task 2), `useMapPlotPlugins` (Task 5), `useLittleFilters` for the scope's filters.
 
 - [ ] **Step 1: Write failing tests** for `PlotScopeControl`: changing the radio calls `onChange` with the new `extent` and the unchanged `includeTimeWindow`; toggling the checkbox flips only `includeTimeWindow`; with `selectionCount` 0 the Selection radio shows the "Nothing selected" hint.
