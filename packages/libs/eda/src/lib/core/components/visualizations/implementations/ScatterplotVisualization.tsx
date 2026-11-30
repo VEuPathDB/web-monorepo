@@ -2128,9 +2128,7 @@ function ScatterplotViz(props: VisualizationProps<Options>) {
         role: 'axis',
         readonlyValue: hasComputedYAxis ? dependentAxisLabel : undefined,
       },
-      ...(options?.hideOverlayInput
-        ? []
-        : computedOverlayVariableDescriptor
+      ...(computedOverlayVariableDescriptor
         ? [
             {
               name: 'overlayVariable',
@@ -2182,6 +2180,10 @@ function ScatterplotViz(props: VisualizationProps<Options>) {
         {!hideInputsAndControls && (
           <InputVariables
             inputs={inputs}
+            // the map shows its own overlay picker instead
+            hiddenInputs={
+              options?.hideOverlayInput ? ['overlayVariable'] : undefined
+            }
             entities={entities}
             selectedVariables={selectedVariables}
             variablesForConstraints={variablesForConstraints}

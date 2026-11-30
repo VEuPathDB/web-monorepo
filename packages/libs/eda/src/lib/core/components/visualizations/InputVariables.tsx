@@ -184,6 +184,12 @@ export interface Props {
   autoSelectFeatured?: boolean;
   /** Extra disabled variables to merge in, keyed by input name. */
   additionalDisabledVariables?: Record<string, VariableDescriptor[]>;
+  /**
+   * Names of inputs to leave out of the form. They still count everywhere
+   * else (constraints, validation), because the host provides their value by
+   * its own control - for example the map's "Color by" picker for the overlay.
+   */
+  hiddenInputs?: string[];
 }
 
 export function InputVariables(props: Props) {
@@ -207,6 +213,7 @@ export function InputVariables(props: Props) {
     autoSelectWhenPossible,
     autoSelectFeatured,
     additionalDisabledVariables,
+    hiddenInputs,
   } = props;
   const classes = useInputStyles(flexDirection);
   const handleChange = (
@@ -434,32 +441,41 @@ export function InputVariables(props: Props) {
     onChange,
   ]);
 
+  // only the rendering skips hidden inputs; see `hiddenInputs`
+  const visibleInputs = useMemo(
+    () =>
+      hiddenInputs?.length
+        ? inputs.filter((input) => !hiddenInputs.includes(input.name))
+        : inputs,
+    [inputs, hiddenInputs]
+  );
   const hasMultipleStratificationValues =
-    inputs.filter((input) => input.role === 'stratification').length > 1;
+    visibleInputs.filter((input) => input.role === 'stratification').length > 1;
 
   return (
     <div className={classes.inputs}>
       {[undefined, 'axis', 'stratification'].map(
         (inputRole) =>
-          inputs.filter((input) => input.role === inputRole).length > 0 && (
+          visibleInputs.filter((input) => input.role === inputRole).length >
+            0 && (
             <div
               key={String(inputRole)}
               className={classes.inputGroup}
               style={{ order: sectionInfo[inputRole ?? 'default'].order }}
             >
-              {!inputs.find(
+              {!visibleInputs.find(
                 (input) => input.role === inputRole && input.noTitle
               ) && (
                 <div className={classes.fullRow}>
                   <h4>
-                    {inputs.find(
+                    {visibleInputs.find(
                       (input) => input.role === inputRole && input.titleOverride
                     )?.titleOverride ??
                       sectionInfo[inputRole ?? 'default'].title}
                   </h4>
                 </div>
               )}
-              {inputs
+              {visibleInputs
                 .filter((input) => input.role === inputRole)
                 .map((input) => {
                   const isAutoReadonly =
