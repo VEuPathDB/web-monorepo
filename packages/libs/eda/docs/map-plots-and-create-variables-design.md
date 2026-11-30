@@ -112,6 +112,19 @@ timeseries) request with:
   metadata; and
 - the DV spec in `derivedVariables`, via `withDerivedVariableSpecs`.
 
+**Result (2026-11-30, Coffee Shops, local stack): passed for a lineplot.**
+`POST /eda/apps/standalone-map-xyrelationships/visualizations/lineplot` with
+the DV "North South Divide" (a `categoricalRecoding` on the Region entity,
+vocabulary `["Up North","Down South","Other"]` from
+`/merging/derived-variables/metadata/variables`) as a hand-built categorical
+`OverlayConfig`, plus the spec in `derivedVariables`, returned 200 with one
+series per region: Down South (5 bins) and Up North (4 bins) for mean Seats by
+year of Date opened (Coffee shop entity). No "Other" series appeared: either
+no shop fell in it or unassigned records are omitted; not yet determined.
+The request took over a minute on the slow local stack.
+Not yet checked: the `timeseries` plugin, the marker-variable overlay
+regression, and the behaviour of "Other"/unassigned records.
+
 Pass: 200, with one series per region. Fail: the server cannot resolve the DV
 type in `OverlaySpecification`. Then choose between a small service-eda change
 and approach 3, and update this document. Also record, from the same spike,
