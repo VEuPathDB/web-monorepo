@@ -161,6 +161,8 @@ export const AppState = t.intersection([
     plotScope: PlotScope,
     /** each map plot's overlay choice, by the plot's visualisation id */
     plotOverlays: t.record(t.string, PlotOverlaySource),
+    /** plots whose inputs and plot controls are hidden, by visualisation id */
+    plotControlsHidden: t.record(t.string, t.boolean),
   }),
 ]);
 

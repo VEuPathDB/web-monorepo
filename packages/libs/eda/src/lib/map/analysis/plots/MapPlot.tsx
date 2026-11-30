@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isEqual } from 'lodash';
-import { ExpandLess, ExpandMore, DeleteOutline } from '@material-ui/icons';
+import {
+  ExpandLess,
+  ExpandMore,
+  DeleteOutline,
+  Tune,
+} from '@material-ui/icons';
 import { AnalysisState, OverlayConfig, PromiseHookState } from '../../../core';
 import { FullScreenVisualization } from '../../../core/components/visualizations/VisualizationsContainer';
 import { EntityCounts } from '../../../core/hooks/entityCounts';
@@ -29,6 +34,9 @@ interface Props extends MapPlotEntry {
   toggleStarredVariable: (variable: VariableDescriptor) => void;
   /** says which records the plot covers (see `plotScopeSubtitle`) */
   scopeSubtitle: string;
+  /** hide the plot's inputs and plot controls, leaving the chart */
+  controlsHidden: boolean;
+  onControlsHiddenChange: (hidden: boolean) => void;
   overlaySource: PlotOverlaySource;
   onOverlaySourceChange: (source: PlotOverlaySource) => void;
   /** the map's marker overlay, which a plot can follow (live) */
@@ -52,6 +60,8 @@ export function MapPlot({
   filteredCounts,
   toggleStarredVariable,
   scopeSubtitle,
+  controlsHidden,
+  onControlsHiddenChange,
   overlaySource,
   onOverlaySourceChange,
   markerOverlay,
@@ -134,6 +144,13 @@ export function MapPlot({
       >
         <span css={{ flex: 1, fontWeight: 600 }}>{title}</span>
         <IconButton
+          title={controlsHidden ? 'Show controls' : 'Hide controls'}
+          active={!controlsHidden}
+          onClick={() => onControlsHiddenChange(!controlsHidden)}
+        >
+          <Tune />
+        </IconButton>
+        <IconButton
           title={isCollapsed ? 'Show this plot' : 'Collapse this plot'}
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
@@ -178,6 +195,7 @@ export function MapPlot({
             totalCounts={totalCounts}
             filteredCounts={filteredCounts}
             isSingleAppMode
+            hideInputsAndControls={controlsHidden}
             disableThumbnailCreation
             id={visualization.visualizationId}
             actions={<></>}

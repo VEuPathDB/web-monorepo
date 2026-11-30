@@ -317,6 +317,7 @@ function MapAnalysisImpl(props: ImplProps) {
     setRecordsEntityId,
     setPlotScope,
     setPlotOverlays,
+    setPlotControlsHidden,
     setBaseLayer,
     geoConfigs,
     setTimeSliderConfig,
@@ -1286,6 +1287,8 @@ function MapAnalysisImpl(props: ImplProps) {
                               markerOverlay={markerOverlay}
                               plotOverlays={appState.plotOverlays}
                               onPlotOverlaysChange={setPlotOverlays}
+                              plotControlsHidden={appState.plotControlsHidden}
+                              onPlotControlsHiddenChange={setPlotControlsHidden}
                               isSelectionScopeEmpty={plotSelectionEmpty}
                               scopeSubtitle={plotSubtitle}
                               totalCounts={totalCounts}

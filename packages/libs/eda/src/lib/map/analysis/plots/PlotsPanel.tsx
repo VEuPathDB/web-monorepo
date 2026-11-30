@@ -36,6 +36,9 @@ interface Props {
   /** each plot's overlay choice, by visualisation id (saved in app state) */
   plotOverlays: Record<string, PlotOverlaySource> | undefined;
   onPlotOverlaysChange: (overlays: Record<string, PlotOverlaySource>) => void;
+  /** plots with their controls hidden, by visualisation id (saved) */
+  plotControlsHidden: Record<string, boolean> | undefined;
+  onPlotControlsHiddenChange: (hidden: Record<string, boolean>) => void;
   /** scope is "selection" and nothing is selected: show no plots */
   isSelectionScopeEmpty: boolean;
   /** says which records the plots cover (see `plotScopeSubtitle`) */
@@ -119,6 +122,8 @@ function PlotList({
   markerOverlay,
   plotOverlays,
   onPlotOverlaysChange,
+  plotControlsHidden,
+  onPlotControlsHiddenChange,
   totalCounts,
   filteredCounts,
   toggleStarredVariable,
@@ -174,6 +179,15 @@ function PlotList({
                 [visualization.visualizationId]: source,
               })
             }
+            controlsHidden={
+              plotControlsHidden?.[visualization.visualizationId] ?? false
+            }
+            onControlsHiddenChange={(hidden) =>
+              onPlotControlsHiddenChange({
+                ...plotControlsHidden,
+                [visualization.visualizationId]: hidden,
+              })
+            }
             markerOverlay={markerOverlay}
             derivedChoices={derivedChoices}
             onRemove={() => {
@@ -182,6 +196,11 @@ function PlotList({
                 const { [visualization.visualizationId]: _removed, ...rest } =
                   plotOverlays;
                 onPlotOverlaysChange(rest);
+              }
+              if (plotControlsHidden?.[visualization.visualizationId] != null) {
+                const { [visualization.visualizationId]: _hidden, ...rest } =
+                  plotControlsHidden;
+                onPlotControlsHiddenChange(rest);
               }
             }}
           />

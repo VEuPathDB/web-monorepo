@@ -139,6 +139,25 @@ describe('AppState codec', () => {
     ).toBe(false);
   });
 
+  it('decodes which plots have their controls hidden', () => {
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotControlsHidden: { a: true, b: false },
+        })
+      )
+    ).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotControlsHidden: { a: 'yes' },
+        })
+      )
+    ).toBe(false);
+  });
+
   it('rejects malformed selections', () => {
     expect(
       isRight(
