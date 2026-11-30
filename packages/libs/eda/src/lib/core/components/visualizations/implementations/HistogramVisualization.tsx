@@ -404,18 +404,22 @@ function HistogramViz(props: VisualizationProps<Options>) {
         label: 'Main',
         role: 'axis',
       },
-      {
-        name: 'overlayVariable',
-        label: 'Overlay',
-        role: 'stratification',
-        providedOptionalVariable: providedOverlayVariableDescriptor,
-        readonlyValue:
-          options?.getOverlayVariable != null
-            ? providedOverlayVariableDescriptor
-              ? variableDisplayWithUnit(providedOverlayVariable)
-              : 'None. ' + options?.getOverlayVariableHelp?.() ?? ''
-            : undefined,
-      },
+      ...(options?.hideOverlayInput
+        ? []
+        : [
+            {
+              name: 'overlayVariable',
+              label: 'Overlay',
+              role: 'stratification',
+              providedOptionalVariable: providedOverlayVariableDescriptor,
+              readonlyValue:
+                options?.getOverlayVariable != null
+                  ? providedOverlayVariableDescriptor
+                    ? variableDisplayWithUnit(providedOverlayVariable)
+                    : 'None. ' + options?.getOverlayVariableHelp?.() ?? ''
+                  : undefined,
+            } as const,
+          ]),
       ...(options?.hideFacetInputs
         ? []
         : [
@@ -501,7 +505,12 @@ function HistogramViz(props: VisualizationProps<Options>) {
     };
 
     return series;
-  }, [visualization.descriptor.type, 'distribution', distributionDataArgs, xAxisVariable]);
+  }, [
+    visualization.descriptor.type,
+    'distribution',
+    distributionDataArgs,
+    xAxisVariable,
+  ]);
 
   // Note: Histogram distribution data contains statistical values such as summary.min/max,
   // however, it does not fully respect multiple filters.

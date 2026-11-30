@@ -375,18 +375,22 @@ function BoxplotViz(props: VisualizationProps<Options>) {
         role: 'axis',
         readonlyValue: computedYAxisDetails && '',
       },
-      {
-        name: 'overlayVariable',
-        label: 'Overlay',
-        role: 'stratification',
-        providedOptionalVariable: providedOverlayVariableDescriptor,
-        readonlyValue:
-          options?.getOverlayVariable != null
-            ? providedOverlayVariableDescriptor
-              ? variableDisplayWithUnit(providedOverlayVariable)
-              : 'None. ' + options?.getOverlayVariableHelp?.() ?? ''
-            : undefined,
-      },
+      ...(options?.hideOverlayInput
+        ? []
+        : [
+            {
+              name: 'overlayVariable',
+              label: 'Overlay',
+              role: 'stratification',
+              providedOptionalVariable: providedOverlayVariableDescriptor,
+              readonlyValue:
+                options?.getOverlayVariable != null
+                  ? providedOverlayVariableDescriptor
+                    ? variableDisplayWithUnit(providedOverlayVariable)
+                    : 'None. ' + options?.getOverlayVariableHelp?.() ?? ''
+                  : undefined,
+            } as const,
+          ]),
       ...(options?.hideFacetInputs
         ? []
         : [

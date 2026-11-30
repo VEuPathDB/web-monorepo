@@ -2128,7 +2128,9 @@ function ScatterplotViz(props: VisualizationProps<Options>) {
         role: 'axis',
         readonlyValue: hasComputedYAxis ? dependentAxisLabel : undefined,
       },
-      ...(computedOverlayVariableDescriptor
+      ...(options?.hideOverlayInput
+        ? []
+        : computedOverlayVariableDescriptor
         ? [
             {
               name: 'overlayVariable',

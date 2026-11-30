@@ -66,6 +66,7 @@ export function useMapPlotPlugins({
       return visualization.withOptions({
         hideFacetInputs: true, // also enables table-only mode for mosaic
         hideShowMissingnessToggle: true,
+        hideOverlayInput: true, // the map's picker chooses the overlay
         layoutComponent: FloatingLayout,
         // the visualisation reads the overlay through three accessors
         getOverlayVariable: () => overlayConfig?.overlayVariable,

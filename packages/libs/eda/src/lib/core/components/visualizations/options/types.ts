@@ -18,6 +18,11 @@ export interface OverlayOptions {
     computeConfig: unknown
   ) => VariableDescriptor | undefined;
   getOverlayVariableHelp?: () => ReactNode;
+  /**
+   * Do not offer the overlay input at all: whoever provides the overlay
+   * (e.g. the map) has its own control for it.
+   */
+  hideOverlayInput?: boolean;
   getOverlayType?: () => OverlayConfig['overlayType'] | undefined;
   getOverlayVocabulary?: () => string[] | undefined;
   getCheckedLegendItems?: (computeConfig: unknown) => string[] | undefined;
