@@ -39,6 +39,12 @@ interface Props {
   /** plots with their controls hidden, by visualisation id (saved) */
   plotControlsHidden: Record<string, boolean> | undefined;
   onPlotControlsHiddenChange: (hidden: Record<string, boolean>) => void;
+  /** collapsed plots, by visualisation id (saved) */
+  plotsCollapsed: Record<string, boolean> | undefined;
+  onPlotsCollapsedChange: (collapsed: Record<string, boolean>) => void;
+  /** the wide form of the tab (saved) */
+  isWide: boolean;
+  onWideChange: (isWide: boolean) => void;
   /** scope is "selection" and nothing is selected: show no plots */
   isSelectionScopeEmpty: boolean;
   /** says which records the plots cover (see `plotScopeSubtitle`) */
@@ -63,9 +69,10 @@ export function PlotsPanel(props: Props) {
     onScopeChange,
     hasSelection,
     timeWindowActive,
+    isWide,
+    onWideChange,
     onClose,
   } = props;
-  const [isWide, setIsWide] = useState(false);
   const { analysis } = analysisState;
 
   return (
@@ -88,7 +95,7 @@ export function PlotsPanel(props: Props) {
         onClose={onClose}
         closeTitle="Hide the plots panel"
         actions={
-          <TextButton onClick={() => setIsWide(!isWide)}>
+          <TextButton onClick={() => onWideChange(!isWide)}>
             {isWide ? 'Narrower' : 'Wider'}
           </TextButton>
         }
@@ -124,6 +131,8 @@ function PlotList({
   onPlotOverlaysChange,
   plotControlsHidden,
   onPlotControlsHiddenChange,
+  plotsCollapsed,
+  onPlotsCollapsedChange,
   totalCounts,
   filteredCounts,
   toggleStarredVariable,
@@ -188,6 +197,15 @@ function PlotList({
                 [visualization.visualizationId]: hidden,
               })
             }
+            isCollapsed={
+              plotsCollapsed?.[visualization.visualizationId] ?? false
+            }
+            onCollapsedChange={(collapsed) =>
+              onPlotsCollapsedChange({
+                ...plotsCollapsed,
+                [visualization.visualizationId]: collapsed,
+              })
+            }
             markerOverlay={markerOverlay}
             derivedChoices={derivedChoices}
             onRemove={() => {
@@ -201,6 +219,11 @@ function PlotList({
                 const { [visualization.visualizationId]: _hidden, ...rest } =
                   plotControlsHidden;
                 onPlotControlsHiddenChange(rest);
+              }
+              if (plotsCollapsed?.[visualization.visualizationId] != null) {
+                const { [visualization.visualizationId]: _collapsed, ...rest } =
+                  plotsCollapsed;
+                onPlotsCollapsedChange(rest);
               }
             }}
           />

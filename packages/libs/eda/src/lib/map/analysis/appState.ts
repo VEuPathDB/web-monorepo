@@ -163,6 +163,17 @@ export const AppState = t.intersection([
     plotOverlays: t.record(t.string, PlotOverlaySource),
     /** plots whose inputs and plot controls are hidden, by visualisation id */
     plotControlsHidden: t.record(t.string, t.boolean),
+    /** plots that are collapsed to their header, by visualisation id */
+    plotsCollapsed: t.record(t.string, t.boolean),
+    /** the right-hand drawer: which tab, or none. Unset: opens on the
+     * Selection tab only if something is selected */
+    rightPanel: t.keyof({ selection: null, plots: null, none: null }),
+    /** is the Plots tab in its wide form? */
+    isPlotsPanelWide: t.boolean,
+    /** is the legend collapsed to its header? */
+    isLegendCollapsed: t.boolean,
+    /** is the Notes sheet open? */
+    isNotesOpen: t.boolean,
   }),
 ]);
 

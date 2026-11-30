@@ -166,5 +166,10 @@ export function useAppState(
     setPlotScope: useSetter('plotScope', true),
     setPlotOverlays: useSetter('plotOverlays', true),
     setPlotControlsHidden: useSetter('plotControlsHidden', true),
+    setPlotsCollapsed: useSetter('plotsCollapsed', true),
+    setRightPanel: useSetter('rightPanel'),
+    setIsPlotsPanelWide: useSetter('isPlotsPanelWide'),
+    setIsLegendCollapsed: useSetter('isLegendCollapsed'),
+    setIsNotesOpen: useSetter('isNotesOpen'),
   };
 }

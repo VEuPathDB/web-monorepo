@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { isEqual } from 'lodash';
 import {
   ExpandLess,
@@ -55,6 +55,9 @@ interface Props extends MapPlotEntry {
   /** hide the plot's inputs and plot controls, leaving the chart */
   controlsHidden: boolean;
   onControlsHiddenChange: (hidden: boolean) => void;
+  /** is the plot collapsed to its header? */
+  isCollapsed: boolean;
+  onCollapsedChange: (collapsed: boolean) => void;
   overlaySource: PlotOverlaySource;
   onOverlaySourceChange: (source: PlotOverlaySource) => void;
   /** the map's marker overlay, which a plot can follow (live) */
@@ -80,13 +83,14 @@ export function MapPlot({
   scopeSubtitle,
   controlsHidden,
   onControlsHiddenChange,
+  isCollapsed,
+  onCollapsedChange,
   overlaySource,
   onOverlaySourceChange,
   markerOverlay,
   derivedChoices,
   onRemove,
 }: Props) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const bodyWidth = useElementWidth(bodyRef, String(isCollapsed));
   const plotContainerStyleOverrides = useMemo(
@@ -178,7 +182,7 @@ export function MapPlot({
         </IconButton>
         <IconButton
           title={isCollapsed ? 'Show this plot' : 'Collapse this plot'}
-          onClick={() => setIsCollapsed(!isCollapsed)}
+          onClick={() => onCollapsedChange(!isCollapsed)}
         >
           {isCollapsed ? <ExpandMore /> : <ExpandLess />}
         </IconButton>

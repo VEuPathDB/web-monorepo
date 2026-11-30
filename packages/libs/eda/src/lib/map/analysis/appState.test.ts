@@ -169,3 +169,29 @@ describe('AppState codec', () => {
     ).toBe(false);
   });
 });
+
+describe('AppState page-layout fields', () => {
+  const base = {
+    viewport: { center: [0, 0], zoom: 1 },
+    activeMarkerConfigurationType: 'pie',
+    markerConfigurations: [],
+  };
+
+  it('decodes the saved layout of the right drawer, legend and notes', () => {
+    const decoded = AppState.decode({
+      ...base,
+      rightPanel: 'plots',
+      isPlotsPanelWide: true,
+      plotsCollapsed: { v1: true },
+      isLegendCollapsed: true,
+      isNotesOpen: true,
+    });
+    expect(isRight(decoded)).toBe(true);
+  });
+
+  it('rejects an unknown right drawer tab', () => {
+    expect(isRight(AppState.decode({ ...base, rightPanel: 'other' }))).toBe(
+      false
+    );
+  });
+});

@@ -126,6 +126,7 @@ import {
   MapContextPopup,
   MapFitBounds,
   MapResizeObserver,
+  MapRestoreView,
 } from './selection/MapContextPopup';
 import { useMapSelection } from './selection/useMapSelection';
 import {
@@ -318,6 +319,11 @@ function MapAnalysisImpl(props: ImplProps) {
     setPlotScope,
     setPlotOverlays,
     setPlotControlsHidden,
+    setPlotsCollapsed,
+    setRightPanel: saveRightPanel,
+    setIsPlotsPanelWide,
+    setIsLegendCollapsed,
+    setIsNotesOpen,
     setBaseLayer,
     geoConfigs,
     setTimeSliderConfig,
@@ -557,10 +563,38 @@ function MapAnalysisImpl(props: ImplProps) {
   const isHideMarkersKeyHeld = useHoldKey('h');
   const [isHideMarkersButtonHeld, setIsHideMarkersButtonHeld] = useState(false);
   const markersHidden = isHideMarkersKeyHeld || isHideMarkersButtonHeld;
-  const [activeSheet, setActiveSheet] = useState<SheetId>();
-  // the right-hand drawer: the selection's records, or the plots
-  const [rightPanel, setRightPanel] = useState<RightDrawerTab | undefined>(
-    appState.selection != null ? 'selection' : undefined
+  // the Notes sheet is remembered with the analysis; the other sheets are not
+  const [activeSheet, setActiveSheet] = useState<SheetId | undefined>(
+    appState.isNotesOpen ? 'notes' : undefined
+  );
+  const isNotesSheetActive = activeSheet === 'notes';
+  const savedNotesOpen = appState.isNotesOpen ?? false;
+  useEffect(() => {
+    // write only real changes, so just looking never edits the analysis
+    if (isNotesSheetActive !== savedNotesOpen)
+      setIsNotesOpen(isNotesSheetActive);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNotesSheetActive]);
+  // the right-hand drawer: the selection's records, or the plots. It is
+  // saved with the analysis; until it has been set, it opens (on Selection)
+  // only if something is selected.
+  const savedRightPanel = appState.rightPanel;
+  const rightPanel: RightDrawerTab | undefined =
+    savedRightPanel === 'none'
+      ? undefined
+      : savedRightPanel ??
+        (appState.selection != null ? 'selection' : undefined);
+  const setRightPanel = useCallback(
+    (
+      next:
+        | RightDrawerTab
+        | undefined
+        | ((current: RightDrawerTab | undefined) => RightDrawerTab | undefined)
+    ) => {
+      const value = typeof next === 'function' ? next(rightPanel) : next;
+      saveRightPanel(value ?? 'none');
+    },
+    [rightPanel, saveRightPanel]
   );
   const isSelectionPanelOpen = rightPanel === 'selection';
   const isPlotsPanelOpen = rightPanel === 'plots';
@@ -1191,6 +1225,9 @@ function MapAnalysisImpl(props: ImplProps) {
                               initialFit={initialFit}
                             />
                           )}
+                          <MapRestoreView
+                            saved={appState.boundsZoomLevel?.bounds}
+                          />
                           <MapResizeObserver />
                           <MapFitBounds request={fitBoundsRequest} />
                           <MapContextMenuEvents
@@ -1235,6 +1272,10 @@ function MapAnalysisImpl(props: ImplProps) {
                         />
                         {canDrawMarkers && (
                           <LegendCard
+                            expanded={!(appState.isLegendCollapsed ?? false)}
+                            onExpandedChange={(expanded) =>
+                              setIsLegendCollapsed(!expanded)
+                            }
                             markersHidden={markersHidden}
                             onHoldToHideMarkers={setIsHideMarkersButtonHeld}
                             title={overlayVariable?.displayName ?? 'Legend'}
@@ -1289,6 +1330,10 @@ function MapAnalysisImpl(props: ImplProps) {
                               onPlotOverlaysChange={setPlotOverlays}
                               plotControlsHidden={appState.plotControlsHidden}
                               onPlotControlsHiddenChange={setPlotControlsHidden}
+                              plotsCollapsed={appState.plotsCollapsed}
+                              onPlotsCollapsedChange={setPlotsCollapsed}
+                              isWide={appState.isPlotsPanelWide ?? false}
+                              onWideChange={setIsPlotsPanelWide}
                               isSelectionScopeEmpty={plotSelectionEmpty}
                               scopeSubtitle={plotSubtitle}
                               totalCounts={totalCounts}
