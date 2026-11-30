@@ -17,6 +17,7 @@ import { Computation } from '../core/types/visualization';
 import Path from 'path';
 import { createComputation } from '../core/components/computations/Utils';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
+import { MapPlotsNotice } from './MapPlotsNotice';
 
 export interface Props {
   analysisState: AnalysisState;
@@ -24,6 +25,8 @@ export interface Props {
   filteredCounts: PromiseHookState<EntityCounts>;
   geoConfigs: GeoConfig[];
   singleAppMode?: string;
+  /** link to this analysis's map, if it has one */
+  mapLink?: string;
 }
 
 type GroupedAppsArray = [string, Computation[]][];
@@ -154,6 +157,12 @@ export function ComputationRoute(props: Props) {
                       />
                     </Link>
                   </div>
+                  <MapPlotsNotice
+                    computations={
+                      analysisState.analysis?.descriptor.computations ?? []
+                    }
+                    mapLink={props.mapLink}
+                  />
                   {
                     /* 
                       Here we're mapping over the grouped apps such that the computation instances are

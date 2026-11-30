@@ -480,6 +480,7 @@ export function AnalysisPanel({
                   filteredCounts={filteredCounts}
                   geoConfigs={geoConfigs}
                   singleAppMode={singleAppMode}
+                  mapLink={mapLink}
                 />
               </AnalysisTabErrorBoundary>
             )}
