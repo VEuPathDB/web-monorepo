@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { Route, Switch, Redirect, useHistory } from 'react-router';
-import { Link, useRouteMatch } from 'react-router-dom';
+import { Link, useLocation, useRouteMatch } from 'react-router-dom';
 import { AnalysisState, useDataClient } from '../core';
 import { ComputationInstance } from '../core/components/computations/ComputationInstance';
 import { plugins } from '../core/components/computations/plugins';
@@ -37,6 +37,7 @@ type GroupedAppsArray = [string, Computation[]][];
 export function ComputationRoute(props: Props) {
   const { analysisState, singleAppMode } = props;
   const { url } = useRouteMatch();
+  const { pathname } = useLocation();
   const dataClient = useDataClient();
   const { wdkService } = useNonNullableContext(WdkDependenciesContext);
 
@@ -128,15 +129,25 @@ export function ComputationRoute(props: Props) {
           const plugin = apps[0] && plugins[apps[0].name];
           if (apps[0] == null || plugin == null)
             return <div>Cannot find app!</div>;
+          // the notice belongs on the list of visualizations, not on one of them
+          const isListPage = pathname.replace(/\/$/, '') === url;
           return (
-            <ComputationInstance
-              {...props}
-              baseUrl={url}
-              computationId={singleAppComputationId}
-              computationAppOverview={apps[0]}
-              visualizationPlugins={plugin.visualizationPlugins}
-              isSingleAppMode={!!singleAppMode}
-            />
+            <>
+              {isListPage && (
+                <MapPlotsNotice
+                  computations={analysisState.analysis.descriptor.computations}
+                  mapLink={props.mapLink}
+                />
+              )}
+              <ComputationInstance
+                {...props}
+                baseUrl={url}
+                computationId={singleAppComputationId}
+                computationAppOverview={apps[0]}
+                visualizationPlugins={plugin.visualizationPlugins}
+                isSingleAppMode={!!singleAppMode}
+              />
+            </>
           );
         } else {
           return (
