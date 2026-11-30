@@ -86,6 +86,7 @@ import {
   isApproxSameViewport,
   selectionFilterFuncs,
   timeSliderLittleFilter,
+  useDistributionOverlayConfig,
 } from './mapTypes/shared';
 import AnalysisNameDialog from '../../workspace/AnalysisNameDialog';
 import { Page } from '@veupathdb/wdk-client/lib/Components';
@@ -315,6 +316,7 @@ function MapAnalysisImpl(props: ImplProps) {
     setSelection,
     setRecordsEntityId,
     setPlotScope,
+    setPlotOverlays,
     setBaseLayer,
     geoConfigs,
     setTimeSliderConfig,
@@ -672,6 +674,50 @@ function MapAnalysisImpl(props: ImplProps) {
     timeSliderConfig.variable != null &&
     timeSliderConfig.selectedRange != null;
   const plotSubtitle = plotScopeSubtitle(plotScope, timeWindowActive);
+  // The marker overlay the plots can follow, live. Bubble markers have none
+  // (their colour is a size), and markers that can't be drawn have none. The
+  // query key matches the marker layers', so the result is shared with them.
+  const markerOverlayConfigQuery = useDistributionOverlayConfig(
+    {
+      studyId,
+      filters,
+      binningMethod:
+        activeMarkerConfiguration != null &&
+        activeMarkerConfiguration.type !== 'bubble'
+          ? activeMarkerConfiguration.binningMethod
+          : undefined,
+      overlayVariableDescriptor:
+        activeMarkerConfiguration?.selectedVariable ?? {
+          entityId: '',
+          variableId: '',
+        },
+      selectedValues:
+        activeMarkerConfiguration != null &&
+        activeMarkerConfiguration.type !== 'bubble'
+          ? activeMarkerConfiguration.selectedValues
+          : undefined,
+    },
+    {
+      enabled:
+        activeMarkerConfiguration != null &&
+        activeMarkerConfiguration.type !== 'bubble' &&
+        activeVariableIsOnLineage &&
+        isPlotsPanelOpen,
+    }
+  );
+  const markerOverlay = useMemo(
+    () => ({
+      overlayConfig: markerOverlayConfigQuery.data,
+      variableName: findEntityAndVariable(
+        activeMarkerConfiguration?.selectedVariable
+      )?.variable.displayName,
+    }),
+    [
+      markerOverlayConfigQuery.data,
+      findEntityAndVariable,
+      activeMarkerConfiguration?.selectedVariable,
+    ]
+  );
   // `selection.hasSelection` ignores a selection made with another location entity
   const plotSelectionEmpty = isSelectionScopeEmpty(plotScope, {
     selection: selection.hasSelection ? appState.selection : undefined,
@@ -1237,6 +1283,9 @@ function MapAnalysisImpl(props: ImplProps) {
                               onScopeChange={setPlotScope}
                               hasSelection={selection.hasSelection}
                               timeWindowActive={timeWindowActive}
+                              markerOverlay={markerOverlay}
+                              plotOverlays={appState.plotOverlays}
+                              onPlotOverlaysChange={setPlotOverlays}
                               isSelectionScopeEmpty={plotSelectionEmpty}
                               scopeSubtitle={plotSubtitle}
                               totalCounts={totalCounts}

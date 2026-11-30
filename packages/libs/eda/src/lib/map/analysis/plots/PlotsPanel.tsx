@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { AnalysisState, PromiseHookState } from '../../../core';
+import { AnalysisState, OverlayConfig, PromiseHookState } from '../../../core';
 import { StartPage } from '../../../core/components/computations/StartPage';
 import { DerivedVariablesProvider } from '../../../core/derivedVariables/DerivedVariablesProvider';
+import { useStudyEntities } from '../../../core/hooks/workspace';
 import { EntityCounts } from '../../../core/hooks/entityCounts';
 import { Filter } from '../../../core/types/filter';
 import { GeoConfig } from '../../../core/types/geoConfig';
@@ -11,6 +12,7 @@ import { PanelHeader, PanelSection, TextButton, mapUi } from '../layout/ui';
 import { MapPlot } from './MapPlot';
 import { listMapPlots, MAP_PLOT_APPLICATION_CONTEXT } from './mapPlotList';
 import { useMapPlotPlugins } from './mapPlotPlugins';
+import { derivedOverlayChoices, PlotOverlaySource } from './plotOverlay';
 import { PlotScope } from './plotScope';
 import { PlotScopeControl } from './PlotScopeControl';
 
@@ -29,6 +31,11 @@ interface Props {
   hasSelection: boolean;
   /** is the timeline window in use? */
   timeWindowActive: boolean;
+  /** the map's marker overlay, which plots can follow */
+  markerOverlay: { overlayConfig?: OverlayConfig; variableName?: string };
+  /** each plot's overlay choice, by visualisation id (saved in app state) */
+  plotOverlays: Record<string, PlotOverlaySource> | undefined;
+  onPlotOverlaysChange: (overlays: Record<string, PlotOverlaySource>) => void;
   /** scope is "selection" and nothing is selected: show no plots */
   isSelectionScopeEmpty: boolean;
   /** says which records the plots cover (see `plotScopeSubtitle`) */
@@ -109,10 +116,19 @@ function PlotList({
   plotFilters,
   isSelectionScopeEmpty,
   scopeSubtitle,
+  markerOverlay,
+  plotOverlays,
+  onPlotOverlaysChange,
   totalCounts,
   filteredCounts,
   toggleStarredVariable,
 }: Props) {
+  // the study tree here includes the derived variables (see the provider)
+  const entities = useStudyEntities();
+  const derivedChoices = useMemo(
+    () => derivedOverlayChoices(entities),
+    [entities]
+  );
   const [isPickingPlot, setIsPickingPlot] = useState(false);
   // only used to list the plot types in the picker; each plot has its own
   const pickerPlugins = useMapPlotPlugins({
@@ -145,9 +161,29 @@ function PlotList({
             filteredCounts={filteredCounts}
             toggleStarredVariable={toggleStarredVariable}
             scopeSubtitle={scopeSubtitle}
-            onRemove={() =>
-              analysisState.deleteVisualization(visualization.visualizationId)
+            // a new plot follows the marker variable when the markers have one
+            overlaySource={
+              plotOverlays?.[visualization.visualizationId] ??
+              (markerOverlay.overlayConfig != null
+                ? { kind: 'marker' }
+                : { kind: 'none' })
             }
+            onOverlaySourceChange={(source) =>
+              onPlotOverlaysChange({
+                ...plotOverlays,
+                [visualization.visualizationId]: source,
+              })
+            }
+            markerOverlay={markerOverlay}
+            derivedChoices={derivedChoices}
+            onRemove={() => {
+              analysisState.deleteVisualization(visualization.visualizationId);
+              if (plotOverlays?.[visualization.visualizationId] != null) {
+                const { [visualization.visualizationId]: _removed, ...rest } =
+                  plotOverlays;
+                onPlotOverlaysChange(rest);
+              }
+            }}
           />
         ))
       )}

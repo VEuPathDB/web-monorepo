@@ -192,14 +192,21 @@ export interface DistributionOverlayConfigProps {
   binningMethod: DefaultOverlayConfigProps['binningMethod'];
 }
 
+/**
+ * The overlay config for a distribution-style marker configuration. Pass
+ * `enabled: false` to skip the lookup; `enabled` is not part of the query
+ * key, so callers that share a key share the cached result.
+ */
 export function useDistributionOverlayConfig(
-  props: DistributionOverlayConfigProps
+  props: DistributionOverlayConfigProps,
+  { enabled = true }: { enabled?: boolean } = {}
 ) {
   const dataClient = useDataClient();
   const subsettingClient = useSubsettingClient();
   const findEntityAndVariable = useFindEntityAndVariable(props.filters);
   return useQuery({
     keepPreviousData: true,
+    enabled,
     queryKey: ['distributionOverlayConfig', props],
     queryFn: async function getOverlayConfig() {
       if (props.selectedValues) {

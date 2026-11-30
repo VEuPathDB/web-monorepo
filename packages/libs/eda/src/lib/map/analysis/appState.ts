@@ -1,5 +1,6 @@
 import * as t from 'io-ts';
 import { VariableDescriptor } from '../../core/types/variable';
+import { PlotOverlaySource } from './plots/plotOverlay';
 import { PlotScope } from './plots/plotScope';
 
 /**
@@ -158,6 +159,8 @@ export const AppState = t.intersection([
     timeSliderConfig: TimeSliderConfig,
     /** which records the map's plots cover (one setting for all plots) */
     plotScope: PlotScope,
+    /** each map plot's overlay choice, by the plot's visualisation id */
+    plotOverlays: t.record(t.string, PlotOverlaySource),
   }),
 ]);
 

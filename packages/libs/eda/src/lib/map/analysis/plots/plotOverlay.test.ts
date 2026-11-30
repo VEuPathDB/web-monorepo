@@ -1,7 +1,9 @@
 import { OverlayConfig } from '../../../core';
+import { StudyEntity } from '../../../core/types/study';
 import { VariableDescriptor } from '../../../core/types/variable';
 import { toVariableTreeNode } from '../../../core/derivedVariables/metadata';
 import {
+  derivedOverlayChoices,
   derivedVariableOverlayConfig,
   isDerivedVariable,
   resolveOverlay,
@@ -37,7 +39,13 @@ describe('derivedVariableOverlayConfig', () => {
 });
 
 describe('resolveOverlay', () => {
-  const derived = [{ descriptor: region, vocabulary: ['East', 'West'] }];
+  const derived = [
+    {
+      descriptor: region,
+      displayName: 'Regions',
+      vocabulary: ['East', 'West'],
+    },
+  ];
 
   it('returns no overlay and no note for none', () => {
     expect(resolveOverlay({ kind: 'none' }, marker, derived)).toEqual({
@@ -97,5 +105,47 @@ describe('isDerivedVariable', () => {
     );
     expect(isDerivedVariable(node)).toBe(true);
     expect(isDerivedVariable({ ...node, parentId: 'other' })).toBe(false);
+  });
+});
+
+describe('derivedOverlayChoices', () => {
+  const dv = toVariableTreeNode(
+    {
+      entityId: 'ENT_region',
+      variableId: 'dv-1',
+      derivationType: 'transform',
+      variableType: 'string',
+      dataShape: 'categorical',
+      vocabulary: ['East', 'West'],
+    },
+    {
+      entityId: 'ENT_region',
+      variableId: 'dv-1',
+      functionName: 'categoricalRecoding',
+      displayName: 'Regions',
+      config: {},
+    }
+  );
+
+  it('lists only the derived variables, with their levels', () => {
+    const entity = {
+      id: 'ENT_region',
+      variables: [{ ...dv, id: 'plain', parentId: 'other' }, dv],
+    } as unknown as StudyEntity;
+    expect(derivedOverlayChoices([entity])).toEqual([
+      {
+        descriptor: { entityId: 'ENT_region', variableId: 'dv-1' },
+        displayName: 'Regions',
+        vocabulary: ['East', 'West'],
+      },
+    ]);
+  });
+
+  it('skips derived variables without levels', () => {
+    const entity = {
+      id: 'ENT_region',
+      variables: [{ ...dv, vocabulary: [] }],
+    } as unknown as StudyEntity;
+    expect(derivedOverlayChoices([entity])).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ExpandLess, ExpandMore, DeleteOutline } from '@material-ui/icons';
-import { AnalysisState, PromiseHookState } from '../../../core';
+import { AnalysisState, OverlayConfig, PromiseHookState } from '../../../core';
 import { FullScreenVisualization } from '../../../core/components/visualizations/VisualizationsContainer';
 import { EntityCounts } from '../../../core/hooks/entityCounts';
 import { Filter } from '../../../core/types/filter';
@@ -9,6 +9,12 @@ import { VariableDescriptor } from '../../../core/types/variable';
 import { ComputationAppOverview } from '../../../core/types/visualization';
 import { IconButton, mapUi } from '../layout/ui';
 import { MapPlotEntry } from './mapPlotList';
+import { OverlayPicker } from './OverlayPicker';
+import {
+  DerivedOverlayChoice,
+  PlotOverlaySource,
+  resolveOverlay,
+} from './plotOverlay';
 import { useMapPlotPlugins } from './mapPlotPlugins';
 
 interface Props extends MapPlotEntry {
@@ -22,6 +28,11 @@ interface Props extends MapPlotEntry {
   toggleStarredVariable: (variable: VariableDescriptor) => void;
   /** says which records the plot covers (see `plotScopeSubtitle`) */
   scopeSubtitle: string;
+  overlaySource: PlotOverlaySource;
+  onOverlaySourceChange: (source: PlotOverlaySource) => void;
+  /** the map's marker overlay, which a plot can follow (live) */
+  markerOverlay: { overlayConfig?: OverlayConfig; variableName?: string };
+  derivedChoices: DerivedOverlayChoice[];
   onRemove: () => void;
 }
 
@@ -40,12 +51,34 @@ export function MapPlot({
   filteredCounts,
   toggleStarredVariable,
   scopeSubtitle,
+  overlaySource,
+  onOverlaySourceChange,
+  markerOverlay,
+  derivedChoices,
   onRemove,
 }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { overlayConfig, note } = resolveOverlay(
+    overlaySource,
+    markerOverlay.overlayConfig,
+    derivedChoices
+  );
+  const overlayHelp = useMemo(() => {
+    switch (overlaySource.kind) {
+      case 'marker':
+        return markerOverlay.variableName != null
+          ? `The map's marker variable, ${markerOverlay.variableName}. Change it in the map settings.`
+          : 'The map markers have no variable to colour by.';
+      case 'derived':
+        return 'The variable chosen above this plot.';
+      case 'none':
+        return 'Choose one above this plot.';
+    }
+  }, [overlaySource.kind, markerOverlay.variableName]);
   const plugins = useMapPlotPlugins({
-    overlayConfig: undefined,
+    overlayConfig,
     scopeSubtitle,
+    overlayHelp,
   });
   const app = apps.find(({ name }) => name === computation.descriptor.type);
   const computationPlugin = plugins[computation.descriptor.type];
@@ -86,6 +119,23 @@ export function MapPlot({
       </header>
       {!isCollapsed && app != null && computationPlugin != null && (
         <div css={{ padding: 8, overflowX: 'auto' }}>
+          <div css={{ marginBottom: 8 }}>
+            <OverlayPicker
+              source={overlaySource}
+              onChange={onOverlaySourceChange}
+              markerVariableName={
+                markerOverlay.overlayConfig != null
+                  ? markerOverlay.variableName
+                  : undefined
+              }
+              derived={derivedChoices}
+            />
+            {note != null && (
+              <div css={{ color: mapUi.muted, fontSize: 12, marginTop: 4 }}>
+                {note}
+              </div>
+            )}
+          </div>
           <FullScreenVisualization
             analysisState={analysisState}
             computation={computation}

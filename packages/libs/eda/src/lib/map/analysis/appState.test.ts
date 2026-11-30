@@ -120,6 +120,25 @@ describe('AppState codec', () => {
     ).toBe(false);
   });
 
+  it('decodes saved plot overlays', () => {
+    const good = {
+      a: { kind: 'none' },
+      b: { kind: 'marker' },
+      c: { kind: 'derived', variable: { entityId: 'e', variableId: 'v' } },
+    };
+    expect(
+      isRight(AppState.decode({ ...legacySavedState, plotOverlays: good }))
+    ).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotOverlays: { a: { kind: 'derived' } },
+        })
+      )
+    ).toBe(false);
+  });
+
   it('rejects malformed selections', () => {
     expect(
       isRight(
