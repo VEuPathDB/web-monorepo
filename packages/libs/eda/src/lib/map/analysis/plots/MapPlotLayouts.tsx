@@ -13,7 +13,21 @@ export function FloatingLayoutWithLegend(props: LayoutProps) {
   return (
     <div>
       {legendNode != null && legendNode !== false && (
-        <div style={{ marginBottom: 8, ...legendStyles }}>{legendNode}</div>
+        <div
+          style={{ marginBottom: 8, ...legendStyles }}
+          css={{
+            // the legend box is a fixed 400px wide, which can be wider than
+            // the drawer: let it fit its content, up to the card's width
+            '& > div': {
+              boxSizing: 'border-box',
+              width: 'fit-content',
+              minWidth: 160,
+              maxWidth: '100%',
+            },
+          }}
+        >
+          {legendNode}
+        </div>
       )}
       <FloatingLayout {...props} />
     </div>
