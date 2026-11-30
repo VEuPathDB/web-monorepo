@@ -7,13 +7,6 @@ import {
 } from '@veupathdb/wdk-client/lib/Components';
 import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
 import { Modal } from '@veupathdb/coreui';
-import {
-  DatasetGetResponseBody,
-  DatasetId,
-  DatasetListEntry,
-  DatasetListShareUser,
-  DatasetUser,
-} from '../../Service/Model';
 import '../UserDatasets.scss';
 import './UserDatasetSharingModal.scss';
 import { Consumer, Runnable } from '../../Utils';
@@ -21,13 +14,14 @@ import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import {
   shareUserDatasets,
   unshareUserDataset,
-  updateDatasetListItem,
   updateUserDatasetDetail,
 } from '../../Actions/UserDatasetsActions';
 import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 import { DataNoun } from '../../Common/Configuration';
 import { isVdiCompatibleWdkService } from '../../Service';
 import { datasetUserFullName } from '../../Utils/formatting';
+import { DatasetDetails, DatasetId, DatasetListEntry } from '../../vdi';
+import { DatasetListShareUser, DatasetUser } from '../../vdi/responses';
 
 //
 
@@ -35,7 +29,13 @@ function isValidEmail(email?: string | null): email is string {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-type VdiDataset = DatasetGetResponseBody | DatasetListEntry;
+export type SharableDataset = Pick<
+  DatasetDetails | DatasetListEntry,
+  | 'datasetId'
+  | 'name'
+  | 'owner'
+  | 'shares'
+>;
 type VdiUser = DatasetUser | DatasetListShareUser;
 
 interface Recipient {
@@ -49,7 +49,17 @@ interface Recipient {
 
 export type SharingModalContext = 'datasetDetails' | 'datasetsList';
 
-export type UserDatasetSharingModalProps = {
+export type ShareCallback = (
+  datasets: ReadonlyArray<DatasetId>,
+  recipients: ReadonlyArray<number>,
+) => void;
+
+export type UnshareCallback = (
+  datasetId: DatasetId,
+  recipientId: number,
+) => void;
+
+export type UserDatasetSharingModalProps<T extends SharableDataset> = {
   readonly user: User;
   readonly dataNoun: DataNoun;
   readonly context: SharingModalContext;
@@ -59,32 +69,33 @@ export type UserDatasetSharingModalProps = {
   readonly shareError?: Error;
 
   readonly onClose: Runnable;
-  readonly shareUserDatasets: typeof shareUserDatasets;
-  readonly unshareUserDataset: typeof unshareUserDataset;
+  readonly shareUserDatasets: ShareCallback;
+  readonly unshareUserDataset: UnshareCallback;
 } & (
   | {
       readonly context: 'datasetDetails';
-      readonly dataset: DatasetGetResponseBody;
+      readonly dataset: T;
       readonly updateUserDatasetDetail: typeof updateUserDatasetDetail;
     }
   | {
       readonly context: 'datasetsList';
-      readonly datasets: DatasetListEntry[];
+      readonly datasets: ReadonlyArray<T>;
       readonly updateDatasetListItem: typeof updateDatasetListItem;
-      readonly deselectDataset?: Consumer<DatasetListEntry>;
+      readonly deselectDataset?: Consumer<T>;
     }
 );
 
 export interface UserDatasetSharingModalState {
-  readonly recipients: Recipient[];
+  readonly recipients: ReadonlyArray<Recipient>;
   readonly recipientInput: string | null;
 }
 
-export class UserDatasetSharingModal extends React.Component<
-  UserDatasetSharingModalProps,
+export class UserDatasetSharingModal<T extends SharableDataset = SharableDataset>
+extends React.Component<
+  UserDatasetSharingModalProps<T>,
   UserDatasetSharingModalState
 > {
-  constructor(props: UserDatasetSharingModalProps) {
+  constructor(props: UserDatasetSharingModalProps<T>) {
     super(props);
     this.state = {
       recipients: [],
@@ -117,7 +128,7 @@ export class UserDatasetSharingModal extends React.Component<
     this.renderSharingButtons = this.renderSharingButtons.bind(this);
   }
 
-  isMyDataset(dataset: VdiDataset) {
+  isMyDataset(dataset: SharableDataset) {
     const { user } = this.props;
     return dataset && dataset.owner.userId && dataset.owner.userId === user.id;
   }
@@ -269,10 +280,10 @@ export class UserDatasetSharingModal extends React.Component<
     )
       return;
     const { unshareUserDataset, context } = this.props;
-    unshareUserDataset(datasetId, userId, context);
+    unshareUserDataset(datasetId, userId);
   }
 
-  renderShareItem(share: VdiUser, index: number, userDataset: VdiDataset) {
+  renderShareItem(share: VdiUser, index: number, userDataset: SharableDataset) {
     return (
       <div key={index}>
         <span className="faded">Shared with</span>{' '}
@@ -300,12 +311,12 @@ export class UserDatasetSharingModal extends React.Component<
       );
   }
 
-  unselectDataset(dataset: DatasetListEntry) {
+  unselectDataset(dataset: T) {
     this.isOnDatasetList(this.props.context);
     this.props.deselectDataset?.(dataset);
   }
 
-  renderDatasetItem(userDataset: VdiDataset) {
+  renderDatasetItem(userDataset: T) {
     const { shares, datasetId } = userDataset;
     const isOwner = this.isMyDataset(userDataset);
     const { dataNoun } = this.props;
@@ -347,7 +358,7 @@ export class UserDatasetSharingModal extends React.Component<
               type="button"
               title={`Unselect this ${dataNoun.singular.toLowerCase()} for sharing`}
               onClick={() =>
-                this.unselectDataset(userDataset as DatasetListEntry)
+                this.unselectDataset(userDataset)
               }
               className="link removalLink"
             >
@@ -402,7 +413,7 @@ export class UserDatasetSharingModal extends React.Component<
   renderRecipientList({
     recipients,
   }: {
-    recipients: Recipient[];
+    recipients: ReadonlyArray<Recipient>;
   }): ReactElement {
     return !Array.isArray(recipients) || !recipients.length ? (
       <p className="NoRecipients">
@@ -416,7 +427,7 @@ export class UserDatasetSharingModal extends React.Component<
   renderShareList({
     userDataset,
   }: {
-    userDataset: VdiDataset;
+    userDataset: SharableDataset;
   }): ReactElement | null {
     if (!Array.isArray(userDataset.shares) || !userDataset.shares.length)
       return null;
@@ -424,7 +435,7 @@ export class UserDatasetSharingModal extends React.Component<
     const shares =
       this.props.context === 'datasetDetails'
         ? // Filter out revoked shares when on the dataset details page.
-          (userDataset as DatasetGetResponseBody)
+          (userDataset as DatasetDetails)
             .shares!.filter((it) => it.status === 'grant')
             .map((it) => it.recipient)
         : (userDataset as DatasetListEntry).shares;
@@ -450,7 +461,7 @@ export class UserDatasetSharingModal extends React.Component<
   renderDatasetList({
     datasets,
   }: {
-    datasets: VdiDataset[];
+    datasets: ReadonlyArray<SharableDataset>;
   }): ReactElement | null {
     return !Array.isArray(datasets) || !datasets.length ? null : (
       <>{datasets.map(this.renderDatasetItem)}</>
@@ -461,7 +472,7 @@ export class UserDatasetSharingModal extends React.Component<
     return recipient.verified && recipient.id !== this.props.user.id;
   }
 
-  isDatasetShareable(dataset: VdiDataset) {
+  isDatasetShareable(dataset: SharableDataset) {
     return dataset.owner.userId === this.props.user.id;
   }
 
@@ -472,9 +483,8 @@ export class UserDatasetSharingModal extends React.Component<
     const { shareUserDatasets, context } = this.props;
 
     shareUserDatasets(
-      datasets.map(({ datasetId }: VdiDataset) => datasetId),
+      datasets.map(({ datasetId }: SharableDataset) => datasetId),
       recipients.map(({ id }: Recipient) => id!),
-      context
     );
   }
 
@@ -534,7 +544,7 @@ export class UserDatasetSharingModal extends React.Component<
     );
   }
 
-  private makeDatasetList(): VdiDataset[] {
+  private makeDatasetList(): ReadonlyArray<SharableDataset> {
     return this.props.context === 'datasetsList'
       ? this.props.datasets
       : [this.props.dataset];

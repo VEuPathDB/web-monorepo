@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { PluginDataType, VdiPluginConfig } from '../../Service';
 import { stringifyDataType } from './data-types';
-import { Tuple } from '../../Utils/types';
+import { Tuple } from '../../util/types';
 
 export interface ClientDatasetTypeConfig {
   /**

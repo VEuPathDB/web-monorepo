@@ -1,8 +1,7 @@
 import { validateVdiCompatibleThunk } from '../../../Service';
 import { InferAction, makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { DatasetId } from '../../../vdi';
-import { DatasetDetails } from '../../../vdi/responses';
+import { DatasetId, DatasetDetails } from '../../../vdi';
 
 export enum DatasetFetchStatus {
   NotStarted,

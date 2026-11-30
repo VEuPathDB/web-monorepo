@@ -19,6 +19,7 @@ export {
   newTextLengthTest,
 } from './input-tests';
 
+/** @deprecated */
 export type {
   AsyncProducer,
   AsyncRunnable,
@@ -32,7 +33,7 @@ export type {
   Producer,
   Runnable,
   UnaryFunction,
-} from './types';
+} from '../util/types';
 
 export {
   filterNullish,

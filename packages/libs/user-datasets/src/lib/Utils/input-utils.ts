@@ -1,4 +1,4 @@
-import { Consumer } from './types';
+import { Consumer } from '../util/types';
 import { ChangeEvent } from 'react';
 import { isEmpty } from 'lodash';
 

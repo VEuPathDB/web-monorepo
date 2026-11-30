@@ -1,5 +1,5 @@
 import * as io from 'io-ts';
-import { datasetTypeOutput, datasetVisibility, partialUser } from './shared-dataset-fields';
+import { datasetTypeOutput, datasetVisibility, partialUser } from './shared/shared-fields';
 import { datasetStatusInfo } from './shared/status-info';
 import { StringArray } from './shared/shared-fields';
 import { ccServerErrorBody, simpleContainerCoreErrorBody } from './shared/error-responses';

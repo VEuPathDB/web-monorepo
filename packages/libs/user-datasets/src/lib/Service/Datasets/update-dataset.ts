@@ -16,7 +16,7 @@ import {
   trackUploadProgress,
 } from '../../Actions/UserDatasetUploadActions';
 import { statusStringToCode } from '../utils/conversions';
-import { Mutable } from '../../Utils/types';
+import { Mutable } from '../../util/types';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { projectId } from '../../config';
 import { cleanDatasetDetails, pruneSimpleRecords } from './payload-cleanup';

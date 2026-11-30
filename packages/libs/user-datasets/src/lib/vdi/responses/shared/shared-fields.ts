@@ -15,8 +15,6 @@ export const datasetVisibility = io.union([
   io.literal('controlled'),
 ]);
 
-const datasetIdType = io.string;
-
 export const partialUser = io.intersection([
   io.type({ userId: io.number }),
   io.partial({
@@ -27,7 +25,6 @@ export const partialUser = io.intersection([
   }),
 ]);
 
-export type DatasetId = io.TypeOf<typeof datasetIdType>;
 export type Visibility = io.TypeOf<typeof datasetVisibility>;
 export type DatasetType = io.TypeOf<typeof datasetTypeOutput>;
 export type DatasetUser = io.TypeOf<typeof partialUser>;

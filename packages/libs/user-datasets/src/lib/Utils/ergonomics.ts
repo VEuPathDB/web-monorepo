@@ -1,5 +1,5 @@
 import { isEmpty } from 'lodash';
-import { Func, Possible, Predicate, Producer } from './types';
+import { Func, Possible, Predicate, Producer } from '../util/types';
 
 export function ifDefined<T, R>(value: Possible<T>, fn: Func<T, R>): Possible<R>;
 export function ifDefined<T, R>(value: Possible<T>, fn: Func<T, R>, fallback: R): R;

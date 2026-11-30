@@ -32,7 +32,6 @@ import {
 } from './requests';
 import {
   DatasetFileListing,
-  DatasetId,
   DatasetPatchResponse,
   DatasetPostResponse,
   DatasetPostResponseBody,
@@ -60,6 +59,7 @@ import { getMetadataResponse } from './responses/get-metadata-file';
 import { serviceMetadataResponse } from './responses/get-service-metadata';
 import { getPluginListResponse } from './responses/get-plugin-list';
 import { getUserMetadataResponse } from './responses/get-user-metadata';
+import { DatasetId } from './index';
 
 export default class VdiService extends FetchClientWithCredentials {
   get vdiServiceUrl(): string {

@@ -11,18 +11,12 @@ type ErrorResponse =
   | ValidationErrorBody
   ;
 
-export const isNonErrorResponse = <T>(body: T | ErrorResponse): body is T => {
-  if (!body || typeof body !== 'object') {
-    return true;
-  }
+export const isNonErrorResponse = <T>(body: T | ErrorResponse): body is T =>
+  !isErrorResponse(body);
 
-  if (!('status' in body)) {
-    return true;
-  }
-
-  if (typeof body.status !== 'string') {
-    return true;
-  }
-
-  return Object.values(ContainerCoreErrorCodes).includes(body.status);
+export const isErrorResponse = (body: any): body is ErrorResponse => {
+  return typeof body === 'object'
+    && 'status' in body
+    && typeof body.status === 'string'
+    && Object.values(ContainerCoreErrorCodes).includes(body.status);
 };

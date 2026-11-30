@@ -3,7 +3,7 @@ import {
   TextAreaProps,
   TextInputProps,
 } from '../Common/Forms/Components/LabelInputPair';
-import * as util from './types';
+import * as util from '../util/types';
 import * as fn from './ergonomics';
 import { isEmpty } from 'lodash';
 import { isNonBlank } from './value-tests';

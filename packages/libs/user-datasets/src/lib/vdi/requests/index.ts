@@ -15,12 +15,14 @@ export type {
   DatasetPatchRequest,
   ExternalIdentifiersPatch,
   OptionalValuePatch,
+  PatchValueType,
   ValuePatch,
 } from './patches';
 
-export type {
-  DatasetPutDetails,
-  ShareReceiptAction,
+export {
+  type DatasetPutDetails,
+  type ShareReceiptAction,
+  ShareReceiptActions,
 } from './put';
 
 export {

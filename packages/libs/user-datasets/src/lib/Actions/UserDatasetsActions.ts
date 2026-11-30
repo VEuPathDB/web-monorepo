@@ -1,5 +1,3 @@
-import { get } from 'lodash';
-
 import {
   transitionToInternalPage,
   Action as RouteAction,
@@ -19,15 +17,12 @@ import { Action as CreatedAction } from '@veupathdb/wdk-client/lib/Utils/ActionC
 import { validateVdiCompatibleThunk } from '../Service';
 
 import { FILTER_BY_PROJECT_PREF } from '../Utils/project-filter';
-import { DatasetGetResponseBody, DatasetListEntry, VdiServiceMetadata } from '../Service/Model';
 import { FetchClientError } from '@veupathdb/http-utils';
 import {
   InferAction,
   makeActionCreator,
 } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 
-import { DatasetPatchRequest, ValidationErrorBody } from '../Service/Model';
-import { SharingModalContext } from '../Components/Sharing/UserDatasetSharingModal';
 import {
   CommunityPromotionError,
   CommunityPromotionValidationError,
@@ -36,6 +31,9 @@ import { Consumer } from '../Utils';
 import { VdiCompatibleEpicDependencies } from '../vdi/utils/wdk-wrapping';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { getUserDatasetSearches } from '../Service/Datasets/getUserDatasetSearches';
+import { DatasetPatchRequest } from '../vdi';
+import { DatasetDetails, VdiServiceMetadata } from '../vdi/responses';
+import { ValidationErrorBody } from '../vdi/responses/shared/error-responses';
 
 export type Action =
   | DetailErrorAction
@@ -47,12 +45,6 @@ export type Action =
   | DetailUpdateErrorAction
   | DetailUpdateSuccessAction
   | DetailUpdatingAction
-  | ListLoadingAction
-  | ListErrorReceivedAction
-  | ListReceivedAction
-  | ListItemUpdatingAction
-  | ListItemUpdateErrorAction
-  | ListItemUpdateSuccessAction
   | ProjectFilterAction
   | SharingDatasetPendingAction
   | SharingSuccessAction
@@ -63,121 +55,6 @@ export type Action =
   | ServiceMetaReceived
   | SearchesReceivedAction;
 
-//==============================================================================
-
-export const LIST_LOADING = 'user-datasets/list-loading';
-
-export type ListLoadingAction = {
-  type: typeof LIST_LOADING;
-};
-
-export function listLoading(): ListLoadingAction {
-  return {
-    type: LIST_LOADING,
-  };
-}
-
-//==============================================================================
-
-export const LIST_RECEIVED = 'user-dataset/list-received';
-
-export type ListReceivedAction = {
-  type: typeof LIST_RECEIVED;
-  payload: {
-    userDatasets: DatasetListEntry[];
-    filterByProject: boolean;
-  };
-};
-
-export function listReceived(
-  userDatasets: DatasetListEntry[],
-  filterByProject: boolean
-): ListReceivedAction {
-  return {
-    type: LIST_RECEIVED,
-    payload: {
-      userDatasets,
-      filterByProject,
-    },
-  };
-}
-
-//==============================================================================
-
-export const LIST_ERROR_RECEIVED = 'user-dataset/list-error';
-
-export type ListErrorReceivedAction = {
-  type: typeof LIST_ERROR_RECEIVED;
-  payload: {
-    error: FetchClientError;
-  };
-};
-
-export function listErrorReceived(
-  error: FetchClientError
-): ListErrorReceivedAction {
-  return {
-    type: LIST_ERROR_RECEIVED,
-    payload: {
-      error,
-    },
-  };
-}
-
-//==============================================================================
-
-export const LIST_ITEM_UPDATING = 'user-datasets/list-item-updating';
-
-export type ListItemUpdatingAction = {
-  type: typeof LIST_ITEM_UPDATING;
-};
-
-export function listItemUpdating(): ListItemUpdatingAction {
-  return {
-    type: LIST_ITEM_UPDATING,
-  };
-}
-
-//==============================================================================
-
-export const LIST_ITEM_UPDATE_SUCCESS =
-  'user-datasets/list-item-update-success';
-
-export type ListItemUpdateSuccessAction = {
-  type: typeof LIST_ITEM_UPDATE_SUCCESS;
-  payload: {
-    userDataset: DatasetListEntry;
-  };
-};
-
-export function listItemUpdateSuccess(
-  userDataset: DatasetListEntry
-): ListItemUpdateSuccessAction {
-  return {
-    type: LIST_ITEM_UPDATE_SUCCESS,
-    payload: { userDataset },
-  };
-}
-
-//==============================================================================
-
-export const LIST_ITEM_UPDATE_ERROR = 'user-datasets/list-item-update-error';
-
-export type ListItemUpdateErrorAction = {
-  type: typeof LIST_ITEM_UPDATE_ERROR;
-  payload: {
-    error: FetchClientError;
-  };
-};
-
-export function listItemUpdateError(
-  error: FetchClientError
-): ListItemUpdateErrorAction {
-  return {
-    type: LIST_ITEM_UPDATE_ERROR,
-    payload: { error },
-  };
-}
 
 //==============================================================================
 
@@ -207,13 +84,13 @@ export type DetailReceivedAction = {
   type: typeof DETAIL_RECEIVED;
   payload: {
     id: string;
-    userDataset?: DatasetGetResponseBody;
+    userDataset?: DatasetDetails;
   };
 };
 
 export function detailReceived(
   id: string,
-  userDataset?: DatasetGetResponseBody
+  userDataset?: DatasetDetails
 ): DetailReceivedAction {
   return {
     type: DETAIL_RECEIVED,
@@ -250,6 +127,7 @@ export const DETAIL_UPDATING = 'user-dataests/detail-updating';
 
 export type DetailUpdatingAction = {
   type: typeof DETAIL_UPDATING;
+  payload?: any;
 };
 
 export function detailUpdating(): DetailUpdatingAction {
@@ -265,12 +143,12 @@ export const DETAIL_UPDATE_SUCCESS = 'user-datasets/detail-update-success';
 export type DetailUpdateSuccessAction = {
   type: typeof DETAIL_UPDATE_SUCCESS;
   payload: {
-    userDataset: DatasetGetResponseBody;
+    userDataset: DatasetDetails;
   };
 };
 
 export function detailUpdateSuccess(
-  userDataset: DatasetGetResponseBody
+  userDataset: DatasetDetails
 ): DetailUpdateSuccessAction {
   return {
     type: DETAIL_UPDATE_SUCCESS,
@@ -308,6 +186,7 @@ export const DETAIL_REMOVING = 'user-datasets/detail-removing';
 
 export type DetailRemovingAction = {
   type: typeof DETAIL_REMOVING;
+  payload?: any;
 };
 
 export function detailRemoving(): DetailRemovingAction {
@@ -475,6 +354,7 @@ export const METADATA_LOADING = 'user-datasets/service-meta-loading';
 
 export interface ServiceMetaLoading {
   type: typeof METADATA_LOADING;
+  payload?: any;
 }
 
 export function serviceMetaLoading(): ServiceMetaLoading {
@@ -558,8 +438,7 @@ export const updateDatasetCommunityVisibilityError = makeActionCreator(
 type UpdateCommunityVisibilityThunkAction =
   | InferAction<typeof updateDatasetCommunityVisibilitySuccess>
   | InferAction<typeof updateDatasetCommunityVisibilityError>
-  | DetailAction
-  | ListAction;
+  | DetailAction;
 
 type CommunityAction =
   | InferAction<typeof updateDatasetCommunityVisibilityPending>
@@ -636,14 +515,6 @@ export function updateDatasetCommunityVisibility(
 
 //==============================================================================
 
-type ListAction =
-  | ListLoadingAction
-  | ListReceivedAction
-  | ListErrorReceivedAction;
-type ListItemUpdateAction =
-  | ListItemUpdatingAction
-  | ListItemUpdateErrorAction
-  | ListItemUpdateSuccessAction;
 type DetailAction =
   | DetailLoadingAction
   | DetailReceivedAction
@@ -658,27 +529,6 @@ type RemovalAction =
   | DetailRemoveErrorAction;
 type ServiceMetaAction = ServiceMetaLoading | ServiceMetaReceived;
 
-export function loadUserDatasetListWithoutLoadingIndicator() {
-  return validateVdiCompatibleThunk<ListAction>(({ wdkService }) =>
-    Promise.all([
-      wdkService.getCurrentUserPreferences().then(
-        (preferences) =>
-          get(preferences.global, FILTER_BY_PROJECT_PREF, 'false') !== 'false',
-        // ignore error and default to false
-        () => false
-      ),
-      wdkService.vdi.getDatasetList(),
-    ]).then(
-      ([filterByProject, userDatasets]) =>
-        listReceived(userDatasets, filterByProject),
-      listErrorReceived
-    )
-  );
-}
-
-export function loadUserDatasetList() {
-  return [listLoading(), loadUserDatasetListWithoutLoadingIndicator()];
-}
 
 export function loadVdiServiceMetadataWithoutLoadingIndicator() {
   return validateVdiCompatibleThunk<ServiceMetaAction>(({ wdkService }) =>
@@ -696,7 +546,7 @@ export function loadVdiServiceMetadata() {
 export function loadUserDatasetDetailWithoutLoadingIndicator(id: string) {
   return validateVdiCompatibleThunk<DetailAction>(({ wdkService }) =>
     wdkService.vdi.getDatasetDetails(id).then(
-      (ud: DatasetGetResponseBody) => detailReceived(id, ud),
+      (ud: DatasetDetails) => detailReceived(id, ud),
       (error: FetchClientError) => detailError(error)
     )
   );
@@ -709,7 +559,6 @@ export function loadUserDatasetDetail(id: string) {
 export function shareUserDatasets(
   userDatasetIds: string[],
   recipientUserIds: number[],
-  context: SharingModalContext
 ) {
   // here we're making an array of objects to help facilitate the sharing of multiple datasets with multiple users
   const requests: { datasetId: string; recipientId: number }[] = [];
@@ -720,7 +569,6 @@ export function shareUserDatasets(
   }
   return validateVdiCompatibleThunk<
     | DetailAction
-    | ListAction
     | SharingDatasetPendingAction
     | SharingSuccessAction
     | SharingErrorAction
@@ -735,17 +583,10 @@ export function shareUserDatasets(
         )
       )
     ).then(() => {
-      if (context === 'datasetDetails') {
-        return [
-          loadUserDatasetDetailWithoutLoadingIndicator(userDatasetIds[0]),
-          sharingSuccess(true),
-        ];
-      } else {
-        return [
-          loadUserDatasetListWithoutLoadingIndicator(),
-          sharingSuccess(true),
-        ];
-      }
+      return [
+        loadUserDatasetDetailWithoutLoadingIndicator(userDatasetIds[0]),
+        sharingSuccess(true),
+      ];
     }, sharingError),
     updateSharingDatasetPending(false),
   ]);
@@ -754,44 +595,23 @@ export function shareUserDatasets(
 export function unshareUserDataset(
   userDatasetId: string,
   recipientUserId: number,
-  context: SharingModalContext
 ) {
   return validateVdiCompatibleThunk<
-    DetailAction | ListAction | SharingDatasetPendingAction | SharingErrorAction
+    DetailAction | SharingDatasetPendingAction | SharingErrorAction
   >(({ wdkService }) => [
     updateSharingDatasetPending(true),
     wdkService.vdi
       .putDatasetShareOffer(userDatasetId, recipientUserId, 'revoke')
       .then(() => {
-        if (context === 'datasetDetails') {
-          return loadUserDatasetDetailWithoutLoadingIndicator(userDatasetId);
-        } else {
-          return loadUserDatasetListWithoutLoadingIndicator();
-        }
+        return loadUserDatasetDetailWithoutLoadingIndicator(userDatasetId);
       }, sharingError),
     updateSharingDatasetPending(false),
   ]);
 }
 
-export function updateDatasetListItem(
-  original: DatasetListEntry,
-  updates: Partial<DatasetListEntry>,
-  patch: DatasetPatchRequest
-) {
-  return validateVdiCompatibleThunk<ListItemUpdateAction>(({ wdkService }) => [
-    listItemUpdating(),
-    wdkService.vdi
-      .patchDatasetDetails(original.datasetId, patch)
-      .then(
-        () => listItemUpdateSuccess({ ...original, ...updates }),
-        listItemUpdateError
-      ),
-  ]);
-}
-
 export function updateUserDatasetDetail(
-  original: DatasetGetResponseBody,
-  updates: Partial<DatasetGetResponseBody>,
+  original: DatasetDetails,
+  updates: Partial<DatasetDetails>,
   patch: DatasetPatchRequest
 ) {
   return validateVdiCompatibleThunk<DetailUpdateAction>(({ wdkService }) => [

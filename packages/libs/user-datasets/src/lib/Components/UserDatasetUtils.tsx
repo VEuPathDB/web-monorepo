@@ -1,6 +1,5 @@
 import React from 'react';
 import { MesaDataCellProps } from '../workspace/list/DatasetList';
-import { DatasetListEntry } from '../Service/Model';
 
 export function makeClassifier(...classNames: string[]) {
   return (substyle?: string) =>

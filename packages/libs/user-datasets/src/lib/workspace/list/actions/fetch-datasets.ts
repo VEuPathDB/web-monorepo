@@ -1,53 +1,41 @@
-import { DatasetListEntry } from '../../../vdi/responses';
-import { InferAction, makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
+import { DatasetListEntry } from '../../../vdi';
+import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { validateVdiCompatibleThunk } from '../../../vdi/utils/wdk-wrapping';
 import { ifDefined } from '../../../Utils';
-import { isNonErrorResponse } from '../../../vdi/utils/response-helpers';
+import { isNonErrorResponse, vdiThunk } from '../../../vdi/utils';
 
-export enum FetchStatus {
+export enum Status {
   NotStarted,
   Pending,
   Success,
   Error,
 }
 
-export type FetchState =
-  | { readonly fetchStatus: (
-    | FetchStatus.NotStarted
-    | FetchStatus.Pending
-    | FetchStatus.Error
+export type State =
+  | { readonly status: (
+    | Status.NotStarted
+    | Status.Pending
+    | Status.Error
   ) }
   | {
-    readonly fetchStatus: FetchStatus.Success;
+    readonly status: Status.Success;
     readonly datasets: ReadonlyArray<DatasetListEntry>;
   }
   ;
 
-export const setFetchState = makeActionCreator("ud/list/fetch", identity<FetchState>);
-
-export type FetchAction = InferAction<typeof setFetchState>;
-
-export const setFetchPending = () =>
-  setFetchState({ fetchStatus: FetchStatus.Pending });
-export const setFetchSuccess = (datasets: ReadonlyArray<DatasetListEntry>) =>
-  setFetchState({ fetchStatus: FetchStatus.Success, datasets });
-export const setFetchError = () =>
-  setFetchState({ fetchStatus: FetchStatus.Pending });
-export const clearFetchStatus = () =>
-  setFetchState({ fetchStatus: FetchStatus.NotStarted });
+export const Action = makeActionCreator("ud/list/fetch", identity<State>);
 
 export const fetchDatasetList = (projectFilter?: string) => [
-  setFetchPending(),
-  validateVdiCompatibleThunk(async ({ wdkService: { vdi } }) => {
+  Action({ status: Status.Pending }),
+  vdiThunk(async vdi => {
     try {
       const result = await vdi.getDatasetList(ifDefined(projectFilter, it => ({ install_target: it })));
 
       return isNonErrorResponse(result)
-        ? setFetchSuccess(result)
-        : setFetchError();
+        ? Action({ status: Status.Success, datasets: result })
+        : Action({ status: Status.Error });
     } catch (e) {
-      return setFetchError();
+      return Action({ status: Status.Error });
     }
   }),
 ];

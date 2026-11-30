@@ -1,5 +1,5 @@
 import Lodash from 'lodash';
-import { Optional } from './types';
+import { Optional } from '../util/types';
 
 export const isNonEmpty = <T extends string | Array<any> | object>(value: any): value is T =>
   !Lodash.isEmpty(value);

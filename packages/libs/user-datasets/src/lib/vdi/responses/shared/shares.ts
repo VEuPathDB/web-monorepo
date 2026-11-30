@@ -1,6 +1,5 @@
 import * as io from 'io-ts';
-import { datasetTypeOutput, partialUser } from '../shared-dataset-fields';
-import { StringArray } from './shared-fields';
+import { datasetTypeOutput, partialUser, StringArray } from './shared-fields';
 
 const shareOfferStatus = io.union([
   io.literal('open'),
@@ -14,13 +13,21 @@ export const shareOfferListEntry = io.type({
   type: datasetTypeOutput,
   installTargets: StringArray,
 });
-export type ShareOfferListEntry = io.TypeOf<typeof shareOfferListEntry>;
 
-const shareOfferAction = io.union([io.literal('grant'), io.literal('revoke')]);
-export type ShareOfferAction = io.TypeOf<typeof shareOfferAction>;
+export const ShareOfferActions = {
+  Grant: 'grant',
+  Revoke: 'revoke',
+} as const;
+
+const shareOfferAction = io.union([
+  io.literal(ShareOfferActions.Grant),
+  io.literal(ShareOfferActions.Revoke),
+]);
 
 export const shareOffer = io.type({
   recipient: partialUser,
   status: shareOfferAction,
 });
+export type ShareOfferListEntry = io.TypeOf<typeof shareOfferListEntry>;
+export type ShareOfferAction = io.TypeOf<typeof shareOfferAction>;
 export type ShareOffer = io.TypeOf<typeof shareOffer>;

@@ -7,7 +7,6 @@ import { WorkspaceNavigationItem } from '@veupathdb/wdk-client/src/Components/Wo
 import WdkRoute from '@veupathdb/wdk-client/lib/Core/WdkRoute';
 
 import { DatasetUploadRoute } from './Upload';
-import UserDatasetListController from '../Controllers/UserDatasetListController';
 import {
   DataNoun,
   DatasetTypeConfig,
@@ -16,6 +15,7 @@ import {
   promoteTypeConfig
 } from '../Common/Configuration';
 import { VdiMetadata } from '../Service/utils/use-vdi';
+import { DatasetList } from '../workspace/list/DatasetList';
 
 export interface UserDatasetWorkspaceProps {
   baseUrl: string;
@@ -36,10 +36,8 @@ export function UserDatasetsWorkspace(
 ): ReactElement {
   const {
     baseUrl,
-    helpRoute,
     workspaceTitle,
     helpTabContents,
-    dataNoun,
     enablePublicUserDatasets,
     vdiMetadata,
     workspaceConfig: config,
@@ -90,15 +88,7 @@ export function UserDatasetsWorkspace(
           requiresLogin
           path={baseUrl}
           component={() => (
-            <UserDatasetListController
-              baseUrl={baseUrl}
-              hasDirectUpload={allowsUploads}
-              helpRoute={helpRoute}
-              workspaceTitle={workspaceTitle}
-              dataNoun={dataNoun}
-              enablePublicUserDatasets={enablePublicUserDatasets}
-              vdiConfig={vdiMetadata.serviceInfo.configuration}
-            />
+            <DatasetList hasDirectUpload={allowsUploads} />
           )}
           disclaimerProps={{ toDoWhatMessage: 'To view your datasets' }}
         />

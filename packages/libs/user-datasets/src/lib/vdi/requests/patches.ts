@@ -1,19 +1,26 @@
 import { DatasetTypeSelection } from '../../Common/Configuration';
 import {
   BioProjectId,
-  DatasetContact, DatasetHyperlink,
-  DatasetPublication,
-  DatasetVisibility, DOIReference,
-  SampleYearRange,
-  DatasetFundingAward,
+  DatasetContact,
+  DatasetHyperlink,
   DatasetOrganism,
   DatasetSource,
-  LinkedDataset
-} from '../../Service/Model/response-decoders';
+  DOIReference,
+  FundingAward,
+  LinkedDataset,
+  Publication,
+  SampleYearRange,
+  Visibility,
+} from '../responses';
+
 
 export interface ValuePatch<T> {
   readonly value: T;
 }
+
+export type PatchValueType<T> = T extends ValuePatch<infer K> | OptionalValuePatch<infer K>
+  ? K
+  : never;
 
 export interface OptionalValuePatch<T> {
   readonly value?: T;
@@ -21,11 +28,11 @@ export interface OptionalValuePatch<T> {
 
 export interface DatasetPatchRequest {
   readonly type?: ValuePatch<DatasetTypeSelection>;
-  readonly visibility?: ValuePatch<DatasetVisibility>;
+  readonly visibility?: ValuePatch<Visibility>;
   readonly name?: ValuePatch<string>;
   readonly summary?: ValuePatch<string>;
   readonly description?: OptionalValuePatch<string>;
-  readonly publications?: OptionalValuePatch<ReadonlyArray<DatasetPublication>>;
+  readonly publications?: OptionalValuePatch<ReadonlyArray<Publication>>;
   readonly contacts?: OptionalValuePatch<ReadonlyArray<DatasetContact>>;
   readonly projectName?: OptionalValuePatch<string>;
   readonly programName?: OptionalValuePatch<string>;
@@ -34,7 +41,7 @@ export interface DatasetPatchRequest {
   readonly hostOrganism?: OptionalValuePatch<DatasetOrganism>;
   readonly studyCharacteristics?: DatasetCharacteristicsPatch;
   readonly externalIdentifiers?: ExternalIdentifiersPatch;
-  readonly funding?: OptionalValuePatch<ReadonlyArray<DatasetFundingAward>>;
+  readonly funding?: OptionalValuePatch<ReadonlyArray<FundingAward>>;
   readonly shortAttribution?: OptionalValuePatch<string>;
   readonly daysForApproval?: OptionalValuePatch<number>;
   readonly dataDisclaimer?: OptionalValuePatch<string>;

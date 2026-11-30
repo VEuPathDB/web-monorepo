@@ -14,7 +14,7 @@ import {
 import { extractPublicationId } from '../Publications';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { projectId } from '../../config';
-import { Mutable } from '../../Utils/types';
+import { Mutable } from '../../util/types';
 
 // region Full Submission Payload
 

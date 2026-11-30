@@ -3,18 +3,26 @@ import { IconAlt as Icon, Link } from '@veupathdb/wdk-client/lib/Components';
 import { Tooltip } from '@veupathdb/coreui';
 import { projectId } from '../config';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import {
-  DatasetGetResponseBody,
-  DatasetListEntry,
-  DatasetStatusInfo, DatasetUploadStatusInfo,
-  VdiReconcilerConfig,
-  VdiServiceConfig
-} from '../Service/Model';
 import { DataNoun } from '../Common/Configuration';
+import {
+  DatasetDetails,
+  DatasetListEntry,
+  StatusInfo,
+  UploadStatusInfo,
+  VdiReconcilerConfig,
+  VdiServiceConfig,
+} from '../vdi/responses';
+
+type DatasetInfo = Pick<
+  DatasetDetails | DatasetListEntry,
+  | 'datasetId'
+  | 'status'
+  | 'installTargets'
+>;
 
 export interface Props {
   baseUrl: string;
-  userDataset: DatasetListEntry | DatasetGetResponseBody;
+  userDataset: DatasetInfo;
   projectId: string;
   displayName: string;
   linkToDataset: boolean;
@@ -53,7 +61,7 @@ const orderedStatuses = [
  *  install missing-dependency    yellow: "incompatible, why"
  **/
 function getStatus(
-  status: DatasetStatusInfo,
+  status: StatusInfo,
   projectId: string,
   dataNoun: string,
   projectDisplayName: string,
@@ -82,7 +90,7 @@ function getStatus(
 }
 
 export const computeDatasetStatus = (
-  status: DatasetStatusInfo,
+  status: StatusInfo,
   dataNoun: string,
   vdiConfig: VdiReconcilerConfig,
 ) => getStatus(
@@ -100,7 +108,7 @@ const queuedStatus = (dataNoun: string) => ({
 });
 
 function getUploadStatus(
-  details: DatasetUploadStatusInfo,
+  details: UploadStatusInfo,
   dataNoun: string
 ): { content: React.ReactNode; icon: string } {
   switch (details.status) {
@@ -156,7 +164,7 @@ function getUploadStatus(
  * data install step for all install target projects.
  */
 function getPostUploadStatus(
-  status: DatasetStatusInfo,
+  status: StatusInfo,
   projectId: string,
   dataNoun: string,
   projectDisplayName: string,

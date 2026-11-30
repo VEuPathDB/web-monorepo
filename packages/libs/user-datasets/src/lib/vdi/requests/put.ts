@@ -5,4 +5,10 @@ export interface DatasetPutDetails extends DatasetPatchRequest {
   revisionNote: string;
 }
 
-export type ShareReceiptAction = 'accept' | 'reject';
+export const ShareReceiptActions = {
+  Accept: 'accept',
+  Reject: 'reject',
+} as const;
+
+export type ShareReceiptAction = typeof ShareReceiptActions[keyof typeof ShareReceiptActions];
+

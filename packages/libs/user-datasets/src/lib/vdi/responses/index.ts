@@ -69,12 +69,14 @@ export type {
   SampleYearRange,
 } from './shared/dataset-meta-base';
 
-export { ContainerCoreErrorCodes } from './shared/error-responses';
+export {
+  ContainerCoreErrorCodes,
+  type ValidationErrors,
+} from './shared/error-responses';
 
 export type { Publication, PublicationType } from './shared/publications';
 
 export type {
-  DatasetId,
   DatasetType,
   DatasetUser,
   Visibility,
