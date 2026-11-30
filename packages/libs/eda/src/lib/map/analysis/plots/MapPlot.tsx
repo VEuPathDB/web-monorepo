@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { isEqual } from 'lodash';
 import { ExpandLess, ExpandMore, DeleteOutline } from '@material-ui/icons';
 import { AnalysisState, OverlayConfig, PromiseHookState } from '../../../core';
 import { FullScreenVisualization } from '../../../core/components/visualizations/VisualizationsContainer';
@@ -80,6 +81,31 @@ export function MapPlot({
     scopeSubtitle,
     overlayHelp,
   });
+
+  // The visualisation only uses a provided overlay variable when its own
+  // configuration has the variable set (its "None | variable" radio). The
+  // map's picker is the control here, so keep the two in step whenever the
+  // chosen overlay's variable changes.
+  const overlayVariable = overlayConfig?.overlayVariable;
+  const { updateVisualization } = analysisState;
+  useEffect(() => {
+    const { overlayVariable: current } = visualization.descriptor
+      .configuration as { overlayVariable?: VariableDescriptor };
+    if (isEqual(current, overlayVariable)) return;
+    updateVisualization({
+      ...visualization,
+      descriptor: {
+        ...visualization.descriptor,
+        configuration: {
+          ...(visualization.descriptor.configuration as object),
+          overlayVariable,
+        },
+      },
+    });
+    // only when the chosen variable changes: the radio can then turn it off
+    // for this plot without being switched back on
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overlayVariable]);
   const app = apps.find(({ name }) => name === computation.descriptor.type);
   const computationPlugin = plugins[computation.descriptor.type];
   const overview = app?.visualizations.find(
