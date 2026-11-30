@@ -17,9 +17,9 @@ export function MapPlotsNotice({ computations, mapLink }: Props) {
   if (count === 0) return null;
   return (
     <p style={{ fontSize: '0.85em', color: '#666', margin: '8px 0' }}>
-      The map has {count} {count === 1 ? 'plot' : 'plots'} for this analysis.
-      They can only be shown on the map.{' '}
-      {mapLink && <Link to={mapLink}>Open the map.</Link>}
+      {count} {count === 1 ? 'plot' : 'plots'} for this analysis{' '}
+      {count === 1 ? 'is' : 'are'} saved in Map Explorer and can only be shown
+      there. {mapLink && <Link to={mapLink}>Open Map Explorer.</Link>}
     </p>
   );
 }

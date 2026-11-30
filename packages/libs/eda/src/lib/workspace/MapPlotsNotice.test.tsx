@@ -25,16 +25,18 @@ describe('MapPlotsNotice', () => {
   it('says how many plots the map has, with a link', () => {
     renderNotice([computation('standalone-map-pass', ['map', 'map'])]);
     expect(
-      screen.getByText(/The map has 2 plots for this analysis/)
+      screen.getByText(/2 plots for this analysis are saved in Map Explorer/)
     ).toBeTruthy();
-    expect(screen.getByText('Open the map.').getAttribute('href')).toBe(
+    expect(screen.getByText('Open Map Explorer.').getAttribute('href')).toBe(
       '/maps/x'
     );
   });
 
   it('uses the singular for one plot', () => {
     renderNotice([computation('standalone-map-pass', ['map'])]);
-    expect(screen.getByText(/The map has 1 plot for this/)).toBeTruthy();
+    expect(
+      screen.getByText(/1 plot for this analysis is saved in Map Explorer/)
+    ).toBeTruthy();
   });
 
   it('shows nothing when there are no map plots', () => {
