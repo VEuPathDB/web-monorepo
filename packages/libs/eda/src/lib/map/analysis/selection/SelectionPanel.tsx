@@ -16,6 +16,7 @@ import {
 import { MarkerSummary } from '../mapTypes/types';
 import { isPointLike } from '../utils/coordinates';
 import { RecordsTable } from './RecordsTable';
+import { CreateVariablesPrompt } from './CreateVariablesPrompt';
 import { Bounds } from '@veupathdb/components/lib/map/Types';
 
 const { format } = new Intl.NumberFormat();
@@ -36,6 +37,8 @@ interface Props {
   onRecordsEntityChange: (entityId: string) => void;
   onClearSelection: () => void;
   onFilterToSelection: () => void;
+  /** open the Create variables tool (signposted when something is selected) */
+  onOpenCreateVariables: () => void;
   onZoomTo: (bounds: Bounds) => void;
   onClose: () => void;
 }
@@ -58,6 +61,7 @@ export function SelectionPanel({
   onRecordsEntityChange,
   onClearSelection,
   onFilterToSelection,
+  onOpenCreateVariables,
   onZoomTo,
   onClose,
 }: Props) {
@@ -144,6 +148,9 @@ export function SelectionPanel({
                 Clear selection
               </TextButton>
             </div>
+          )}
+          {hasSelection && (
+            <CreateVariablesPrompt onOpen={onOpenCreateVariables} />
           )}
         </PanelSection>
 

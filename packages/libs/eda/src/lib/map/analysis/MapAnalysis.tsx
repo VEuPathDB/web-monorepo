@@ -52,6 +52,7 @@ import {
   GetApp,
   InfoOutlined,
   Notes,
+  PostAdd,
   Share,
   Tune,
 } from '@material-ui/icons';
@@ -66,6 +67,7 @@ import { useHistory, useLocation, useRouteMatch } from 'react-router';
 import { uniq } from 'lodash';
 import Path from 'path';
 import DownloadTab from '../../workspace/DownloadTab';
+import CreateVariables from '../../workspace/CreateVariables';
 import { RecordController } from '@veupathdb/wdk-client/lib/Controllers';
 import { AllAnalyses } from '../../workspace/AllAnalyses';
 import { getStudyId } from '@veupathdb/study-data-access/lib/shared/studies';
@@ -138,7 +140,14 @@ const mapTypePlugins: MapTypePlugin[] = [
   bubbleMarkerPlugin,
 ];
 
-type SheetId = 'filter' | 'download' | 'notes' | 'analyses' | 'study' | 'share';
+type SheetId =
+  | 'filter'
+  | 'create-variables'
+  | 'download'
+  | 'notes'
+  | 'analyses'
+  | 'study'
+  | 'share';
 type RailId = SheetId | 'settings';
 
 const railItems: ToolRailItem<RailId>[] = [
@@ -153,6 +162,12 @@ const railItems: ToolRailItem<RailId>[] = [
     label: 'Filter',
     title: 'Filter the data (subset)',
     icon: <FilterList />,
+  },
+  {
+    id: 'create-variables',
+    label: 'Create variables',
+    title: 'Create variables, such as map regions, to use in plots',
+    icon: <PostAdd />,
   },
   { id: 'download', label: 'Download', icon: <GetApp /> },
   { id: 'notes', label: 'Notes', icon: <Notes /> },
@@ -175,6 +190,7 @@ const railBottomItems: ToolRailItem<RailId>[] = [
 
 const sheetTitles: Record<SheetId, string> = {
   filter: 'Filter data',
+  'create-variables': 'Create variables',
   download: 'Download data',
   notes: 'Notes',
   analyses: 'My analyses',
@@ -763,6 +779,8 @@ function MapAnalysisImpl(props: ImplProps) {
             />
           </>
         );
+      case 'create-variables':
+        return <CreateVariables analysisState={analysisState} usedIn="Plots" />;
       case 'download':
         return (
           <DownloadTab
@@ -1169,6 +1187,9 @@ function MapAnalysisImpl(props: ImplProps) {
                           onRecordsEntityChange={setRecordsEntityId}
                           onClearSelection={selection.clearSelection}
                           onFilterToSelection={handleFilterToSelection}
+                          onOpenCreateVariables={() =>
+                            setActiveSheet('create-variables')
+                          }
                           onZoomTo={zoomTo}
                           onClose={() => setIsSelectionPanelOpen(false)}
                         />
