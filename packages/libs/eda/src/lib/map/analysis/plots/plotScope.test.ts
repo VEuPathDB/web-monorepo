@@ -103,7 +103,7 @@ describe('plotScopeSubtitle', () => {
   it('mentions the time window only when it is on and in use', () => {
     const scope: PlotScope = { extent: 'viewport', includeTimeWindow: true };
     expect(plotScopeSubtitle(scope, true)).toBe(
-      'for the visible map area, within the time window'
+      'for the visible map area, within the timeline window'
     );
     // the checkbox is on but there is no active time window to apply
     expect(plotScopeSubtitle(scope, false)).toBe('for the visible map area');

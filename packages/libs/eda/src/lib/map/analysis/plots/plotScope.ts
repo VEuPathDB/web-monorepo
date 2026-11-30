@@ -72,6 +72,6 @@ export function plotScopeSubtitle(
     selection: 'for the selected locations',
   }[scope.extent];
   return scope.includeTimeWindow && timeWindowActive
-    ? `${extent}, within the time window`
+    ? `${extent}, within the timeline window`
     : extent;
 }

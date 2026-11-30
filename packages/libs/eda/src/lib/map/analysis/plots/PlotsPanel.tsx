@@ -27,6 +27,8 @@ interface Props {
   onScopeChange: (scope: PlotScope) => void;
   /** is anything selected on the map? */
   hasSelection: boolean;
+  /** is the timeline window in use? */
+  timeWindowActive: boolean;
   /** scope is "selection" and nothing is selected: show no plots */
   isSelectionScopeEmpty: boolean;
   /** says which records the plots cover (see `plotScopeSubtitle`) */
@@ -45,7 +47,14 @@ interface Props {
  * the derived variables' metadata loads.
  */
 export function PlotsPanel(props: Props) {
-  const { analysisState, scope, onScopeChange, hasSelection, onClose } = props;
+  const {
+    analysisState,
+    scope,
+    onScopeChange,
+    hasSelection,
+    timeWindowActive,
+    onClose,
+  } = props;
   const [isWide, setIsWide] = useState(false);
   const { analysis } = analysisState;
 
@@ -80,6 +89,7 @@ export function PlotsPanel(props: Props) {
             scope={scope}
             onChange={onScopeChange}
             hasSelection={hasSelection}
+            timeWindowActive={timeWindowActive}
           />
         </PanelSection>
         {analysis != null && (

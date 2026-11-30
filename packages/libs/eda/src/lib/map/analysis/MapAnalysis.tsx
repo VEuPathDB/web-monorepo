@@ -1236,6 +1236,7 @@ function MapAnalysisImpl(props: ImplProps) {
                               scope={plotScope}
                               onScopeChange={setPlotScope}
                               hasSelection={selection.hasSelection}
+                              timeWindowActive={timeWindowActive}
                               isSelectionScopeEmpty={plotSelectionEmpty}
                               scopeSubtitle={plotSubtitle}
                               totalCounts={totalCounts}

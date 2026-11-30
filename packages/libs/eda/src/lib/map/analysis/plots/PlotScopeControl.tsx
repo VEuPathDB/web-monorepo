@@ -6,6 +6,8 @@ interface Props {
   onChange: (scope: PlotScope) => void;
   /** is anything selected on the map? */
   hasSelection: boolean;
+  /** is the timeline window in use? If not, the checkbox is disabled */
+  timeWindowActive: boolean;
 }
 
 const extents: Array<{ value: PlotScope['extent']; label: string }> = [
@@ -18,7 +20,12 @@ const extents: Array<{ value: PlotScope['extent']; label: string }> = [
  * The one control that sets which records every plot covers. All options
  * also apply the analysis's own filters.
  */
-export function PlotScopeControl({ scope, onChange, hasSelection }: Props) {
+export function PlotScopeControl({
+  scope,
+  onChange,
+  hasSelection,
+  timeWindowActive,
+}: Props) {
   return (
     <fieldset
       css={{ border: 'none', margin: 0, padding: 0, fontSize: 13 }}
@@ -43,15 +50,27 @@ export function PlotScopeControl({ scope, onChange, hasSelection }: Props) {
           Nothing is selected on the map.
         </div>
       )}
-      <label css={{ display: 'block', marginTop: 6 }}>
+      <label
+        css={{
+          display: 'block',
+          marginTop: 6,
+          color: timeWindowActive ? undefined : mapUi.muted,
+        }}
+        title={
+          timeWindowActive
+            ? undefined
+            : 'No timeline window is set, so there is nothing to include.'
+        }
+      >
         <input
           type="checkbox"
+          disabled={!timeWindowActive}
           checked={scope.includeTimeWindow}
           onChange={() =>
             onChange({ ...scope, includeTimeWindow: !scope.includeTimeWindow })
           }
         />{' '}
-        Include the timeline window (if active)
+        Include the timeline window
       </label>
     </fieldset>
   );
