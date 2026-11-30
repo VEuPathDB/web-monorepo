@@ -100,6 +100,26 @@ describe('AppState codec', () => {
     expect(isRight(AppState.decode(state))).toBe(true);
   });
 
+  it('decodes a saved plot scope, and states saved without one', () => {
+    expect(isRight(AppState.decode(legacySavedState))).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotScope: { extent: 'viewport', includeTimeWindow: false },
+        })
+      )
+    ).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotScope: { extent: 'galaxy', includeTimeWindow: false },
+        })
+      )
+    ).toBe(false);
+  });
+
   it('rejects malformed selections', () => {
     expect(
       isRight(

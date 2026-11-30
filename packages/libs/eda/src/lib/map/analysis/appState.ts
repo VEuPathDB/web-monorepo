@@ -1,5 +1,6 @@
 import * as t from 'io-ts';
 import { VariableDescriptor } from '../../core/types/variable';
+import { PlotScope } from './plots/plotScope';
 
 /**
  * Map UI state, stored in the analysis' variable UI settings under
@@ -155,6 +156,8 @@ export const AppState = t.intersection([
       variableId: t.string,
     }),
     timeSliderConfig: TimeSliderConfig,
+    /** which records the map's plots cover (one setting for all plots) */
+    plotScope: PlotScope,
   }),
 ]);
 
