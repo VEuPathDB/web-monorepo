@@ -163,7 +163,15 @@ export function MapPlot({
         </IconButton>
       </header>
       {!isCollapsed && app != null && computationPlugin != null && (
-        <div css={{ padding: 8, overflowX: 'auto' }}>
+        <div
+          css={{
+            padding: 8,
+            overflowX: 'auto',
+            // the plot's own 12px left margin would misalign it with the
+            // picker and legend above it
+            '.web-components-plot': { marginLeft: 0 },
+          }}
+        >
           <div css={{ marginBottom: 8 }}>
             <OverlayPicker
               source={overlaySource}
