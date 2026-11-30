@@ -1,0 +1,161 @@
+import { useMemo, useState } from 'react';
+import { AnalysisState, PromiseHookState } from '../../../core';
+import { StartPage } from '../../../core/components/computations/StartPage';
+import { DerivedVariablesProvider } from '../../../core/derivedVariables/DerivedVariablesProvider';
+import { EntityCounts } from '../../../core/hooks/entityCounts';
+import { Filter } from '../../../core/types/filter';
+import { GeoConfig } from '../../../core/types/geoConfig';
+import { VariableDescriptor } from '../../../core/types/variable';
+import { ComputationAppOverview } from '../../../core/types/visualization';
+import { PanelHeader, PanelSection, TextButton, mapUi } from '../layout/ui';
+import { MapPlot } from './MapPlot';
+import { listMapPlots, MAP_PLOT_APPLICATION_CONTEXT } from './mapPlotList';
+import { useMapPlotPlugins } from './mapPlotPlugins';
+import { PlotScope } from './plotScope';
+import { PlotScopeControl } from './PlotScopeControl';
+
+const NARROW_WIDTH = mapUi.selectionPanelWidth;
+const WIDE_WIDTH = 760;
+
+interface Props {
+  analysisState: AnalysisState;
+  apps: ComputationAppOverview[];
+  geoConfigs: GeoConfig[];
+  /** the analysis's filters plus the little filters for the plots' scope */
+  plotFilters: Filter[];
+  scope: PlotScope;
+  onScopeChange: (scope: PlotScope) => void;
+  /** is anything selected on the map? */
+  hasSelection: boolean;
+  /** scope is "selection" and nothing is selected: show no plots */
+  isSelectionScopeEmpty: boolean;
+  /** says which records the plots cover (see `plotScopeSubtitle`) */
+  scopeSubtitle: string;
+  totalCounts: PromiseHookState<EntityCounts>;
+  filteredCounts: PromiseHookState<EntityCounts>;
+  toggleStarredVariable: (variable: VariableDescriptor) => void;
+  onClose: () => void;
+}
+
+/**
+ * The right-hand drawer's Plots tab: a stack of saved plots, with one scope
+ * control for all of them. Derived variables are made visible to the plots
+ * (and so to their pickers and requests) here and nowhere else in the map.
+ * The provider wraps only the plot list, so the panel keeps its frame while
+ * the derived variables' metadata loads.
+ */
+export function PlotsPanel(props: Props) {
+  const { analysisState, scope, onScopeChange, hasSelection, onClose } = props;
+  const [isWide, setIsWide] = useState(false);
+  const { analysis } = analysisState;
+
+  return (
+    <aside
+      aria-label="Plots"
+      css={{
+        width: isWide ? WIDE_WIDTH : NARROW_WIDTH,
+        maxWidth: '70vw',
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        background: mapUi.panelBackground,
+        borderLeft: mapUi.border,
+        zIndex: 3,
+        minHeight: 0,
+      }}
+    >
+      <PanelHeader
+        title="Plots"
+        onClose={onClose}
+        closeTitle="Hide the plots panel"
+        actions={
+          <TextButton onClick={() => setIsWide(!isWide)}>
+            {isWide ? 'Narrower' : 'Wider'}
+          </TextButton>
+        }
+      />
+      <div css={{ flex: 1, overflowY: 'auto' }}>
+        <PanelSection>
+          <PlotScopeControl
+            scope={scope}
+            onChange={onScopeChange}
+            hasSelection={hasSelection}
+          />
+        </PanelSection>
+        {analysis != null && (
+          <DerivedVariablesProvider analysis={analysis}>
+            <PlotList {...props} />
+          </DerivedVariablesProvider>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function PlotList({
+  analysisState,
+  apps,
+  geoConfigs,
+  plotFilters,
+  isSelectionScopeEmpty,
+  scopeSubtitle,
+  totalCounts,
+  filteredCounts,
+  toggleStarredVariable,
+}: Props) {
+  const [isPickingPlot, setIsPickingPlot] = useState(false);
+  // only used to list the plot types in the picker; each plot has its own
+  const pickerPlugins = useMapPlotPlugins({
+    overlayConfig: undefined,
+    scopeSubtitle,
+  });
+  const plots = useMemo(
+    () => listMapPlots(analysisState.analysis?.descriptor.computations ?? []),
+    [analysisState.analysis?.descriptor.computations]
+  );
+
+  return (
+    <PanelSection>
+      {isSelectionScopeEmpty ? (
+        <div css={{ color: mapUi.muted, fontSize: 13 }}>
+          Nothing is selected on the map. Select markers, or change what the
+          plots cover.
+        </div>
+      ) : (
+        plots.map(({ computation, visualization }) => (
+          <MapPlot
+            key={visualization.visualizationId}
+            computation={computation}
+            visualization={visualization}
+            analysisState={analysisState}
+            apps={apps}
+            geoConfigs={geoConfigs}
+            filters={plotFilters}
+            totalCounts={totalCounts}
+            filteredCounts={filteredCounts}
+            toggleStarredVariable={toggleStarredVariable}
+            scopeSubtitle={scopeSubtitle}
+            onRemove={() =>
+              analysisState.deleteVisualization(visualization.visualizationId)
+            }
+          />
+        ))
+      )}
+      {isPickingPlot ? (
+        <StartPage
+          analysisState={analysisState}
+          apps={apps}
+          plugins={pickerPlugins}
+          onVisualizationCreated={() => setIsPickingPlot(false)}
+          showHeading={false}
+          tightLayout
+          applicationContext={MAP_PLOT_APPLICATION_CONTEXT}
+        />
+      ) : (
+        <TextButton primary onClick={() => setIsPickingPlot(true)}>
+          New plot
+        </TextButton>
+      )}
+    </PanelSection>
+  );
+}

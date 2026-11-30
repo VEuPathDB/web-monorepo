@@ -163,5 +163,6 @@ export function useAppState(
     setSelection: useSetter('selection'),
     setRecordsEntityId: useSetter('recordsEntityId'),
     setBaseLayer: useSetter('baseLayer'),
+    setPlotScope: useSetter('plotScope'),
   };
 }

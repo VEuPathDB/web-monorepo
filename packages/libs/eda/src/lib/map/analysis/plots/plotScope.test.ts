@@ -4,6 +4,7 @@ import {
   PlotScope,
   isSelectionScopeEmpty,
   plotScopeParts,
+  plotScopeSubtitle,
 } from './plotScope';
 
 describe('plotScopeParts', () => {
@@ -83,5 +84,28 @@ describe('PlotScope codec', () => {
     expect(
       isRight(PlotScope.decode({ extent: 'galaxy', includeTimeWindow: true }))
     ).toBe(false);
+  });
+});
+
+describe('plotScopeSubtitle', () => {
+  it('says which records the plot covers', () => {
+    expect(
+      plotScopeSubtitle({ extent: 'all', includeTimeWindow: false }, true)
+    ).toBe('for all data in the current subset');
+    expect(
+      plotScopeSubtitle({ extent: 'viewport', includeTimeWindow: false }, true)
+    ).toBe('for the visible map area');
+    expect(
+      plotScopeSubtitle({ extent: 'selection', includeTimeWindow: false }, true)
+    ).toBe('for the selected locations');
+  });
+
+  it('mentions the time window only when it is on and in use', () => {
+    const scope: PlotScope = { extent: 'viewport', includeTimeWindow: true };
+    expect(plotScopeSubtitle(scope, true)).toBe(
+      'for the visible map area, within the time window'
+    );
+    // the checkbox is on but there is no active time window to apply
+    expect(plotScopeSubtitle(scope, false)).toBe('for the visible map area');
   });
 });

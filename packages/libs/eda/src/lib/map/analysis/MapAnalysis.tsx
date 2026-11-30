@@ -111,6 +111,14 @@ import { useHoldKey } from './layout/useHoldKey';
 import { TextButton } from './layout/ui';
 import { MapSelectionToolbar } from './selection/MapSelectionToolbar';
 import { SelectionPanel } from './selection/SelectionPanel';
+import { RightDrawerTab, RightDrawerTabs } from './layout/RightDrawerTabs';
+import { PlotsPanel } from './plots/PlotsPanel';
+import {
+  DEFAULT_PLOT_SCOPE,
+  isSelectionScopeEmpty,
+  plotScopeSubtitle,
+} from './plots/plotScope';
+import { plotScopeFilterFuncs } from './plots/plotScopeFilters';
 import {
   ContextPopupTarget,
   MapContextMenuEvents,
@@ -306,6 +314,7 @@ function MapAnalysisImpl(props: ImplProps) {
     setActiveMarkerConfigurationType,
     setSelection,
     setRecordsEntityId,
+    setPlotScope,
     setBaseLayer,
     geoConfigs,
     setTimeSliderConfig,
@@ -546,9 +555,12 @@ function MapAnalysisImpl(props: ImplProps) {
   const [isHideMarkersButtonHeld, setIsHideMarkersButtonHeld] = useState(false);
   const markersHidden = isHideMarkersKeyHeld || isHideMarkersButtonHeld;
   const [activeSheet, setActiveSheet] = useState<SheetId>();
-  const [isSelectionPanelOpen, setIsSelectionPanelOpen] = useState(
-    appState.selection != null
+  // the right-hand drawer: the selection's records, or the plots
+  const [rightPanel, setRightPanel] = useState<RightDrawerTab | undefined>(
+    appState.selection != null ? 'selection' : undefined
   );
+  const isSelectionPanelOpen = rightPanel === 'selection';
+  const isPlotsPanelOpen = rightPanel === 'plots';
   const closeSheet = useCallback(() => setActiveSheet(undefined), []);
 
   const handleRailSelect = (id: RailId) => {
@@ -619,8 +631,10 @@ function MapAnalysisImpl(props: ImplProps) {
     []
   );
 
+  // selecting opens the Selection tab, but never takes over the Plots tab
   const openSelectionPanel = useCallback(
-    () => setIsSelectionPanelOpen(true),
+    () =>
+      setRightPanel((current) => (current === 'plots' ? current : 'selection')),
     []
   );
   const showMarkerContextPopup = useCallback(
@@ -645,6 +659,23 @@ function MapAnalysisImpl(props: ImplProps) {
     { filters, appState, geoConfigs },
     selectionFilterFuncs
   );
+
+  ///// plots /////
+  const plotScope = appState.plotScope ?? DEFAULT_PLOT_SCOPE;
+  const { filters: plotFilters } = useLittleFilters(
+    littleFilterProps,
+    plotScopeFilterFuncs(plotScope)
+  );
+  const timeWindowActive =
+    timeSliderConfig != null &&
+    timeSliderConfig.active &&
+    timeSliderConfig.variable != null &&
+    timeSliderConfig.selectedRange != null;
+  const plotSubtitle = plotScopeSubtitle(plotScope, timeWindowActive);
+  // `selection.hasSelection` ignores a selection made with another location entity
+  const plotSelectionEmpty = isSelectionScopeEmpty(plotScope, {
+    selection: selection.hasSelection ? appState.selection : undefined,
+  });
 
   const handleFilterToSelection = useCallback(() => {
     const result = filtersWithSelection(
@@ -1144,7 +1175,15 @@ function MapAnalysisImpl(props: ImplProps) {
                           onClearSelection={selection.clearSelection}
                           isSelectionPanelOpen={isSelectionPanelOpen}
                           onToggleSelectionPanel={() =>
-                            setIsSelectionPanelOpen(!isSelectionPanelOpen)
+                            setRightPanel(
+                              isSelectionPanelOpen ? undefined : 'selection'
+                            )
+                          }
+                          isPlotsPanelOpen={isPlotsPanelOpen}
+                          onTogglePlotsPanel={() =>
+                            setRightPanel(
+                              isPlotsPanelOpen ? undefined : 'plots'
+                            )
                           }
                         />
                         {canDrawMarkers && (
@@ -1174,25 +1213,58 @@ function MapAnalysisImpl(props: ImplProps) {
                           </LegendCard>
                         )}
                       </div>
-                      {isSelectionPanelOpen && (
-                        <SelectionPanel
-                          studyId={studyId}
-                          studyEntities={studyEntities}
-                          geoConfig={geoConfig}
-                          lineageEntities={lineage}
-                          hasSelection={selection.hasSelection}
-                          selectedMarkers={selection.selectedMarkers}
-                          recordFilters={recordFilters}
-                          recordsEntityId={appState.recordsEntityId}
-                          onRecordsEntityChange={setRecordsEntityId}
-                          onClearSelection={selection.clearSelection}
-                          onFilterToSelection={handleFilterToSelection}
-                          onOpenCreateVariables={() =>
-                            setActiveSheet('create-variables')
-                          }
-                          onZoomTo={zoomTo}
-                          onClose={() => setIsSelectionPanelOpen(false)}
-                        />
+                      {rightPanel != null && (
+                        <div
+                          css={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            flexShrink: 0,
+                            minHeight: 0,
+                            zIndex: 3,
+                          }}
+                        >
+                          <RightDrawerTabs
+                            active={rightPanel}
+                            onSelect={setRightPanel}
+                          />
+                          {isPlotsPanelOpen && (
+                            <PlotsPanel
+                              analysisState={analysisState}
+                              apps={apps}
+                              geoConfigs={geoConfigs}
+                              plotFilters={plotFilters}
+                              scope={plotScope}
+                              onScopeChange={setPlotScope}
+                              hasSelection={selection.hasSelection}
+                              isSelectionScopeEmpty={plotSelectionEmpty}
+                              scopeSubtitle={plotSubtitle}
+                              totalCounts={totalCounts}
+                              filteredCounts={filteredCounts}
+                              toggleStarredVariable={toggleStarredVariable}
+                              onClose={() => setRightPanel(undefined)}
+                            />
+                          )}
+                          {isSelectionPanelOpen && (
+                            <SelectionPanel
+                              studyId={studyId}
+                              studyEntities={studyEntities}
+                              geoConfig={geoConfig}
+                              lineageEntities={lineage}
+                              hasSelection={selection.hasSelection}
+                              selectedMarkers={selection.selectedMarkers}
+                              recordFilters={recordFilters}
+                              recordsEntityId={appState.recordsEntityId}
+                              onRecordsEntityChange={setRecordsEntityId}
+                              onClearSelection={selection.clearSelection}
+                              onFilterToSelection={handleFilterToSelection}
+                              onOpenCreateVariables={() =>
+                                setActiveSheet('create-variables')
+                              }
+                              onZoomTo={zoomTo}
+                              onClose={() => setRightPanel(undefined)}
+                            />
+                          )}
+                        </div>
                       )}
                       {activeSheet && (
                         <Sheet

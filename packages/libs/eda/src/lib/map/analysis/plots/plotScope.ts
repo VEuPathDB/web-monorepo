@@ -57,3 +57,21 @@ export function isSelectionScopeEmpty(
     (appState.selection == null || appState.selection.prefixes.length === 0)
   );
 }
+
+/**
+ * Says which records a plot covers, for the plot's subtitle. The time window
+ * is mentioned only when it is on and there is an active window to apply.
+ */
+export function plotScopeSubtitle(
+  scope: PlotScope,
+  timeWindowActive: boolean
+): string {
+  const extent = {
+    all: 'for all data in the current subset',
+    viewport: 'for the visible map area',
+    selection: 'for the selected locations',
+  }[scope.extent];
+  return scope.includeTimeWindow && timeWindowActive
+    ? `${extent}, within the time window`
+    : extent;
+}
