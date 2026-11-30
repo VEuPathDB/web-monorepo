@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isEqual } from 'lodash';
 import {
   ExpandLess,
@@ -13,6 +13,7 @@ import { Filter } from '../../../core/types/filter';
 import { GeoConfig } from '../../../core/types/geoConfig';
 import { VariableDescriptor } from '../../../core/types/variable';
 import { ComputationAppOverview } from '../../../core/types/visualization';
+import { useElementWidth } from '../layout/useElementWidth';
 import { IconButton, mapUi } from '../layout/ui';
 import { MapPlotEntry } from './mapPlotList';
 import { OverlayPicker } from './OverlayPicker';
@@ -23,7 +24,22 @@ import {
 } from './plotOverlay';
 import { useMapPlotPlugins } from './mapPlotPlugins';
 
-const PLOT_CONTAINER_STYLES = { marginLeft: 0 };
+const CARD_PADDING = 8;
+const MIN_PLOT_WIDTH = 300;
+
+/** a chart that fits the card, with no left margin (to line up with the picker) */
+function plotContainerStyles(cardWidth: number) {
+  if (cardWidth === 0) return { marginLeft: 0 };
+  const width = Math.max(
+    MIN_PLOT_WIDTH,
+    Math.floor(cardWidth) - 2 * CARD_PADDING
+  );
+  return {
+    marginLeft: 0,
+    width,
+    height: Math.min(450, Math.round(width * 0.6)),
+  };
+}
 
 interface Props extends MapPlotEntry {
   analysisState: AnalysisState;
@@ -71,6 +87,12 @@ export function MapPlot({
   onRemove,
 }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const bodyWidth = useElementWidth(bodyRef, String(isCollapsed));
+  const plotContainerStyleOverrides = useMemo(
+    () => plotContainerStyles(bodyWidth),
+    [bodyWidth]
+  );
   const { overlayConfig, note } = resolveOverlay(
     overlaySource,
     markerOverlay.overlayConfig,
@@ -165,7 +187,11 @@ export function MapPlot({
         </IconButton>
       </header>
       {!isCollapsed && app != null && computationPlugin != null && (
-        <div css={{ padding: 8, overflowX: 'auto' }}>
+        <div
+          ref={bodyRef}
+          // scrolls sideways only when the plot's controls are wider than the card
+          css={{ padding: CARD_PADDING, overflowX: 'auto' }}
+        >
           <div css={{ marginBottom: 8 }}>
             <OverlayPicker
               source={overlaySource}
@@ -200,8 +226,8 @@ export function MapPlot({
             filteredCounts={filteredCounts}
             isSingleAppMode
             hideInputsAndControls={controlsHidden}
-            // no left margin, so the chart lines up with the picker and legend
-            plotContainerStyleOverrides={PLOT_CONTAINER_STYLES}
+            // fits the card, and lines up with the picker and legend
+            plotContainerStyleOverrides={plotContainerStyleOverrides}
             disableThumbnailCreation
             id={visualization.visualizationId}
             actions={<></>}
