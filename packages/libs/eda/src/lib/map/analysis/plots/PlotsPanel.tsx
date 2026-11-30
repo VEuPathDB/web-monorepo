@@ -71,7 +71,7 @@ export function PlotsPanel(props: Props) {
       css={{
         width: isWide ? WIDE_WIDTH : NARROW_WIDTH,
         maxWidth: '70vw',
-        flexShrink: 0,
+        flex: 1,
         display: 'flex',
         flexDirection: 'column',
         background: mapUi.panelBackground,

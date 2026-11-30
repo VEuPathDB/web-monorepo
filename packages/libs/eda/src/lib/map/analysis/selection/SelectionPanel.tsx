@@ -80,7 +80,7 @@ export function SelectionPanel({
       aria-label="Selection"
       css={{
         width: mapUi.selectionPanelWidth,
-        flexShrink: 0,
+        flex: 1,
         display: 'flex',
         flexDirection: 'column',
         background: mapUi.panelBackground,
