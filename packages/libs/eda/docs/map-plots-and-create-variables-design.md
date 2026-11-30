@@ -8,7 +8,7 @@ Status: design, agreed in conversation; not yet planned or built. Builds on
 
 Users of the full-screen map want to see how a measure on the map (e.g. percent
 mortality) behaves over time or across groups, split by regions they draw. The
-regions become a categorical derived variable ("East", "West"), which colours
+regions become a categorical derived variable ("East", "West"), which colors
 or overlays a plot. Plots return to the map in a docked, dashboard-like form,
 and derived variables can be created without leaving the map.
 
@@ -20,7 +20,7 @@ and derived variables can be created without leaving the map.
 2. A **Plots** tab in the right-hand drawer, beside **Selection**: a vertical
    stack of plots, saved with the analysis.
 3. A derived variable (DV) can be the **overlay** of a plot. The marker
-   variable can also be the overlay, with today's colouring (top 7 + "Other").
+   variable can also be the overlay, with today's coloring (top 7 + "Other").
 4. Plots no longer belong to a marker type or marker style.
 5. One map-level control sets the **scope** of all plots.
 6. The special zero-filling/weighting of study-dependent vocabularies
@@ -54,7 +54,7 @@ and derived variables can be created without leaving the map.
 - Map plots use the `standalone-map-*` endpoints (decision below). Those
   plugins take an `OverlayConfig` (`overlayType`, `overlayValues`,
   `overlayVariable`), not a plain `overlayVariable`. The old client sent the
-  marker's `overlayConfig` and used the visualisation's own overlay as an
+  marker's `overlayConfig` and used the visualization's own overlay as an
   on/off switch (see `git show 562a5a1:.../hooks/plugins/lineplot.ts`).
 - Scope is expressed purely as request `filters`; no endpoint takes a viewport
   or selection. The "little filters" in `map/analysis/mapTypes/shared.tsx` and
@@ -90,7 +90,7 @@ For the plot endpoint family:
    (`pass` barplots of species count sample rows, not specimens), which the
    team wants kept.
 2. **`standalone-map-*` for everything (chosen).** Zero-filling where a study
-   declares it, marker-matched colouring, one code path. Costs: a helper to
+   declares it, marker-matched coloring, one code path. Costs: a helper to
    build a categorical `OverlayConfig` from a DV's metadata vocabulary; saved
    plots do not render in the workspace's Visualize tab; the VDI bug above;
    unverified DV support (Spike).
@@ -123,13 +123,13 @@ year of Date opened (Coffee shop entity). No "Other" series appeared: either
 no shop fell in it or unassigned records are omitted; not yet determined.
 The request took over a minute on the slow local stack.
 Not yet checked: the `timeseries` plugin, the marker-variable overlay
-regression, and the behaviour of "Other"/unassigned records.
+regression, and the behavior of "Other"/unassigned records.
 
 Pass: 200, with one series per region. Fail: the server cannot resolve the DV
 type in `OverlaySpecification`. Then choose between a small service-eda change
 and approach 3, and update this document. Also record, from the same spike,
 what happens when the overlay variable is the marker variable (existing
-behaviour, regression check).
+behavior, regression check).
 
 Planning note: the Spike has not been run. Plan the work after it as a
 spike-gated fork. service-eda is in scope for a small change if the Spike
@@ -145,7 +145,7 @@ vocabulary; the builder checks how unassigned records appear.
   mechanism as Filter) hosting the existing `CreateVariables` component. The
   map mounts `DerivedVariablesProvider` so DVs appear in pickers and requests.
 - Signposting: when the Selection panel has a selection, it shows a short
-  prompt such as "Want several map regions as colours on plots? Create a
+  prompt such as "Want several map regions as colors on plots? Create a
   variable." linking to the Create variables sheet. It does not carry the
   selection over.
 - DVs are excluded from Filter and from marker-variable pickers.
@@ -155,17 +155,17 @@ vocabulary; the builder checks how unassigned records appear.
 - Right-hand drawer, a second tab beside Selection. A vertical stack of plots,
   each collapsible, with add / remove controls. Width: the Selection panel is
   460px, tight for time series, so the Plots tab can be widened.
-- **Saved with the analysis.** Each plot is a visualisation in a
+- **Saved with the analysis.** Each plot is a visualization in a
   `standalone-map-*` computation, tagged `applicationContext: 'map'` (not a
   marker type), so the map lists only its own plots.
 - Per-plot **overlay choice**: none, the marker variable, or a DV. Options are
   disabled when the plot's variables or the study cannot support them.
-- **Plot variables:** the pickers follow the standard visualisation input
+- **Plot variables:** the pickers follow the standard visualization input
   constraints, as in the workspace. A DV is a variable on its entity, so the
   same rules apply, and the output entity is found with the existing
   `leastAncestralEntity` logic (the author's call).
 - **Marker-variable overlay:** see the open decision below.
-- **Old plots:** map visualisations saved before phase 2 are tagged with a
+- **Old plots:** map visualizations saved before phase 2 are tagged with a
   marker type, not `'map'`, so the filter excludes them. They stay in the
   analysis untouched (`map-redesign.md` §7). Check, in the plan, that the
   workspace tolerates `standalone-map-*` computations (list, rename, delete).
@@ -197,7 +197,7 @@ On the regular workspace's Visualize tab, in small print:
 > "The map has N plot(s) for this analysis. They can only be shown on the map.
 > Open the map."
 
-N counts visualisations in `standalone-map-*` computations (those tagged
+N counts visualizations in `standalone-map-*` computations (those tagged
 `applicationContext: 'map'`). Hidden when N is 0. The link goes to the map
 route for the same study and analysis. Plots shown in the workspace elsewhere,
 if any, show the whole subset.
@@ -209,19 +209,19 @@ if any, show the whole subset.
 - Whether the Plots tab's widen control is a toggle or a resize handle.
 - Loading, empty and error states (including the VDI error) and how they are
   worded.
-- Colours: DV overlays use the standard categorical palette; marker-variable
-  overlays keep the marker colouring. Matching region colours between map and
+- Colors: DV overlays use the standard categorical palette; marker-variable
+  overlays keep the marker coloring. Matching region colors between map and
   plot is out of scope here.
 - Behaviour when a DV used by a plot is edited or deleted (the back end has no
   delete today; definitions are inline in the analysis).
-- Zoom-level and filter-change behaviour of the Selection scope.
+- Zoom-level and filter-change behavior of the Selection scope.
 
 ## Open items
 
 - **Marker-variable overlay: decided, follows live.** A plot using the marker
   variable stores only "overlay = marker variable" and re-reads the active
   marker configuration's `overlayConfig`, so changing the marker variable or
-  type changes the plot's colours. Each such plot's legend names the variable,
+  type changes the plot's colors. Each such plot's legend names the variable,
   and the option is disabled when the active marker type has no usable
   overlay. (Snapshotting was rejected: it can drift from the markers.)
 - Spike result (blocks the plan).

@@ -15,7 +15,7 @@ interface Props {
 }
 
 /**
- * Chooses what colours a plot: nothing, the map's marker variable (following
+ * Chooses what colors a plot: nothing, the map's marker variable (following
  * it live), or a variable made in "Create variables".
  */
 export function OverlayPicker({
@@ -29,7 +29,7 @@ export function OverlayPicker({
     <label
       css={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}
     >
-      <span css={{ color: mapUi.muted }}>Colour by</span>
+      <span css={{ color: mapUi.muted }}>Color by</span>
       <select
         css={{ flex: 1, minWidth: 0 }}
         value={overlaySourceToValue(source)}
@@ -42,7 +42,7 @@ export function OverlayPicker({
           title={
             markerUsable
               ? undefined
-              : 'The current map markers have no variable to colour by.'
+              : 'The current map markers have no variable to color by.'
           }
         >
           {markerUsable

@@ -44,7 +44,7 @@ export interface TimelineSlotProps {
 interface Props {
   filters: Filter[];
   studyEntities: StudyEntity[];
-  /** the location entity: its counts summarise the subset */
+  /** the location entity: its counts summarize the subset */
   geoEntity: StudyEntity;
   totalCounts?: EntityCounts;
   filteredCounts?: EntityCounts;

@@ -159,11 +159,11 @@ export const AppState = t.intersection([
     timeSliderConfig: TimeSliderConfig,
     /** which records the map's plots cover (one setting for all plots) */
     plotScope: PlotScope,
-    /** each map plot's overlay choice, by the plot's visualisation id */
+    /** each map plot's overlay choice, by the plot's visualization id */
     plotOverlays: t.record(t.string, PlotOverlaySource),
-    /** plots whose inputs and plot controls are hidden, by visualisation id */
+    /** plots whose inputs and plot controls are hidden, by visualization id */
     plotControlsHidden: t.record(t.string, t.boolean),
-    /** plots that are collapsed to their header, by visualisation id */
+    /** plots that are collapsed to their header, by visualization id */
     plotsCollapsed: t.record(t.string, t.boolean),
     /** the right-hand drawer: which tab, or none. Unset: opens on the
      * Selection tab only if something is selected */

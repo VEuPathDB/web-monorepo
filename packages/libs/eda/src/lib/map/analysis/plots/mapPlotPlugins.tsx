@@ -39,7 +39,7 @@ interface Props {
   /** says which records the plot covers, e.g. "for the visible map area" */
   scopeSubtitle: string;
   overlayHelp?: string;
-  /** show the visualisation's own legend (for overlays the map doesn't explain) */
+  /** show the visualization's own legend (for overlays the map doesn't explain) */
   showLegend?: boolean;
 }
 
@@ -55,7 +55,7 @@ const pluginBasics = {
  * The `standalone-map-*` computation plugins for the map's plots. These
  * endpoints keep the zero-filling and weighting that studies with
  * study-dependent vocabularies need. The overlay is decided by the map, not
- * by the visualisation's own overlay variable.
+ * by the visualization's own overlay variable.
  */
 export function useMapPlotPlugins({
   overlayConfig,
@@ -72,7 +72,7 @@ export function useMapPlotPlugins({
         hideShowMissingnessToggle: true,
         hideOverlayInput: true, // the map's picker chooses the overlay
         layoutComponent: showLegend ? FloatingLayoutWithLegend : FloatingLayout,
-        // the visualisation reads the overlay through three accessors
+        // the visualization reads the overlay through three accessors
         getOverlayVariable: () => overlayConfig?.overlayVariable,
         getOverlayType: () => overlayConfig?.overlayType,
         getOverlayVocabulary: () => {

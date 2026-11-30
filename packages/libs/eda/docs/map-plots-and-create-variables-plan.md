@@ -4,7 +4,7 @@
 
 **Goal:** Add a Create variables tool and docked, saved, scope-controlled plots to the full-screen map, with derived variables usable as plot overlays.
 
-**Architecture:** Plots are `standalone-map-*` visualisations stored in the analysis (tagged `applicationContext: 'map'`), shown in a new Plots tab of the right drawer. One map-level scope setting (all / viewport / selection, plus a time-window checkbox) selects which existing "little filters" feed every plot. Derived-variable overlays are hand-built categorical `OverlayConfig`s; the marker-variable overlay follows the active marker configuration live.
+**Architecture:** Plots are `standalone-map-*` visualizations stored in the analysis (tagged `applicationContext: 'map'`), shown in a new Plots tab of the right drawer. One map-level scope setting (all / viewport / selection, plus a time-window checkbox) selects which existing "little filters" feed every plot. Derived-variable overlays are hand-built categorical `OverlayConfig`s; the marker-variable overlay follows the active marker configuration live.
 
 **Tech Stack:** TypeScript/React, io-ts, react-query, Emotion `css` prop, jest via `yarn workspace @veupathdb/eda test`; type check via `yarn workspace @veupathdb/eda build-npm-modules`.
 
@@ -26,7 +26,7 @@
 - Selection scope with nothing selected: plots say so and request nothing (no silent viewport fallback). Test in Task 3.
 - A DV with a single level, or only the "Everything else" level, as overlay: overlay config still valid. Test in Task 2.
 - Marker type changes (or has no usable overlay) while a "marker variable" overlay plot exists: option disabled, plot not broken. Test in Task 2.
-- An analysis with old marker-tagged map visualisations: they are ignored by the Plots tab and workspace notice. Test in Task 7.
+- An analysis with old marker-tagged map visualizations: they are ignored by the Plots tab and workspace notice. Test in Task 7.
 - A DV deleted from the analysis while a plot overlays it: the plot falls back to no overlay and says so. Test in Task 2.
 
 ---
@@ -52,7 +52,7 @@
 **Interfaces:**
 
 - Produces:
-  - `export type PlotOverlaySource = { kind: 'none' } | { kind: 'marker' } | { kind: 'derived'; variable: VariableDescriptor }` (stored in the saved visualisation's `configuration` as `overlaySource`).
+  - `export type PlotOverlaySource = { kind: 'none' } | { kind: 'marker' } | { kind: 'derived'; variable: VariableDescriptor }` (stored in the saved visualization's `configuration` as `overlaySource`).
   - `export function derivedVariableOverlayConfig(variable: VariableDescriptor, vocabulary: string[]): OverlayConfig` — `{ overlayType: 'categorical', overlayVariable: variable, overlayValues: vocabulary }`.
   - `export function resolveOverlay(source: PlotOverlaySource, markerOverlayConfig: OverlayConfig | undefined, derived: Array<{ descriptor: VariableDescriptor; vocabulary: string[] }>): { overlayConfig: OverlayConfig | undefined; note?: string }` — `none` → undefined; `marker` → the live marker config (undefined plus a note if unavailable); `derived` → built config, or undefined plus a note ("variable no longer exists") when the DV is absent.
   - `export function isDerivedVariable(variable: Variable): boolean` — true when `parentId === DERIVED_VARIABLES_CATEGORY_ID` (`core/derivedVariables/metadata.ts`).
@@ -100,7 +100,7 @@
 - Produces: `export function CreateVariablesPrompt(props: { onOpen: () => void }): JSX.Element`; `SelectionPanel` gains prop `onOpenCreateVariables: () => void`, rendering the prompt only when `hasSelection` is true.
 - Consumes: `CreateVariables` from `workspace/CreateVariables` (`{ analysisState: AnalysisState }`), `DerivedVariablesProvider` from `core/derivedVariables/DerivedVariablesProvider` (`{ analysis: NewAnalysis; children }`).
 
-- [ ] **Step 1: Write failing test** for `CreateVariablesPrompt`: renders the text "Want several map regions as colours on plots?" and a button "Create a variable"; clicking it calls `onOpen` once.
+- [ ] **Step 1: Write failing test** for `CreateVariablesPrompt`: renders the text "Want several map regions as colors on plots?" and a button "Create a variable"; clicking it calls `onOpen` once.
 - [ ] **Step 2: Run** `yarn workspace @veupathdb/eda test CreateVariablesPrompt` — Expected: FAIL.
 - [ ] **Step 3: Implement** the prompt; add `'create-variables'` to `SheetId` (rail label "Create variables", title "Create variables", placed after `filter`), render `<CreateVariables analysisState={analysisState} />` in `renderSheetContents`, and pass `onOpenCreateVariables={() => setActiveSheet('create-variables')}` to `SelectionPanel`.
 - [x] **Step 4 (changed):** Do NOT mount `DerivedVariablesProvider` over the whole map: it adds derived variables to the study tree, so the Filter sheet and marker pickers would list them. Mount it around the Plots panel only (Task 6). `CreateVariables` needs no provider; it gained an optional `usedIn` prop (the map passes "Plots").
@@ -117,7 +117,7 @@
 **Interfaces:**
 
 - Produces: `export function useMapPlotPlugins(props: { overlayConfig: OverlayConfig | undefined; scopeSubtitle: string }): Record<string, ComputationPlugin>` — same plugin set as the old `useStandaloneVizPlugins`, but (a) the overlay comes from the `overlayConfig` argument (already resolved by `resolveOverlay`), (b) `getPlotSubtitle` returns `scopeSubtitle`, (c) no selectedMarkers prop, (d) request builders send `overlayConfig` only when it is defined (not gated on `vizConfig.overlayVariable`).
-- Consumes: `useLittleFilters` filters are passed in by the caller via the visualisation container's `filters`.
+- Consumes: `useLittleFilters` filters are passed in by the caller via the visualization container's `filters`.
 
 - [ ] **Step 1: Write failing test** for each restored request builder (`lineplotRequest` first): with `overlayConfig` undefined the request has no `overlayConfig` key; with one defined it appears in `config`. Run `yarn workspace @veupathdb/eda test requests` — Expected: FAIL.
 - [ ] **Step 2: Implement** the builders and `useMapPlotPlugins` (the old code is the reference; delete the marker-selection subtitle logic).
@@ -135,7 +135,7 @@
 
 - Produces:
   - `PlotScopeControl(props: { scope: PlotScope; onChange: (scope: PlotScope) => void; selectionCount: number })` — radio group All | Viewport | Selection (Selection disabled-looking hint "Nothing selected" when `selectionCount === 0`), plus checkbox "Include time window".
-  - `PlotsPanel(props: { analysisState: AnalysisState; apps: ComputationAppOverview[]; filters: Filter[]; scope: PlotScope; onScopeChange: (s: PlotScope) => void; markerOverlayConfig: OverlayConfig | undefined; derivedOverlays: Array<{ descriptor: VariableDescriptor; vocabulary: string[] }>; ... })` listing the analysis's visualisations in computations whose `descriptor.type` starts with `standalone-map` and whose `applicationContext === 'map'`, each collapsible with add (reusing `StartPage` with `applicationContext="map"` as the old `MapVizManagement` did) and remove controls; a widen toggle (460px ↔ ~720px).
+  - `PlotsPanel(props: { analysisState: AnalysisState; apps: ComputationAppOverview[]; filters: Filter[]; scope: PlotScope; onScopeChange: (s: PlotScope) => void; markerOverlayConfig: OverlayConfig | undefined; derivedOverlays: Array<{ descriptor: VariableDescriptor; vocabulary: string[] }>; ... })` listing the analysis's visualizations in computations whose `descriptor.type` starts with `standalone-map` and whose `applicationContext === 'map'`, each collapsible with add (reusing `StartPage` with `applicationContext="map"` as the old `MapVizManagement` did) and remove controls; a widen toggle (460px ↔ ~720px).
   - `OverlayPicker(props: { value: PlotOverlaySource; onChange: (v: PlotOverlaySource) => void; derivedOverlays: …; markerOverlayAvailable: boolean })` — none / marker variable (disabled with a tooltip when `!markerOverlayAvailable`) / each DV.
 - `PlotsPanel` mounts `DerivedVariablesProvider` (`{ analysis: NewAnalysis; children }`) around its contents, so derived variables are visible to the plots (pickers, requests) and nowhere else in the map; it shows a loading state until the provider's first metadata fetch settles.
 - Consumes: `plotScopeFilterFuncs`, `isSelectionScopeEmpty` (Task 3), `resolveOverlay` (Task 2), `useMapPlotPlugins` (Task 5), `useLittleFilters` for the scope's filters.
@@ -145,20 +145,20 @@
 - [ ] **Step 3: Implement** the three components; in `PlotsPanel`, when `isSelectionScopeEmpty`, render "Nothing is selected on the map. Select markers, or change the scope." instead of the plots (no requests). Each plot's subtitle states the scope (e.g. "for all data in the current subset", "for the visible map area", "for the N selected locations"; add " and the time window" when included).
 - [ ] **Step 4:** Wire into `MapAnalysis`: store scope via `appState.plotScope ?? DEFAULT_PLOT_SCOPE`; derive `markerOverlayConfig` from the active marker plugin's existing overlay-config query (`useDistributionOverlayConfig` results used by each marker type; expose it upward, e.g. via a new optional `onOverlayConfig` callback on the plugin's layer props, since plots must follow it live); derive `derivedOverlays` from the DV metadata the provider already fetched.
 - [ ] **Step 5: Run** the tests — Expected: PASS; `build-npm-modules` clean.
-- [ ] **Step 6: Verify in the browser** on Coffee Shops: add a lineplot; scope radio changes the request filters (inspect the network request); a region DV colours the plot; changing the marker variable recolours a marker-overlay plot; reload restores plots and scope. Then run a Maryland check for zero-filled barplot counts if the local stack allows. Commit `feat(map): Plots tab with shared scope and overlay picker`.
+- [ ] **Step 6: Verify in the browser** on Coffee Shops: add a lineplot; scope radio changes the request filters (inspect the network request); a region DV colors the plot; changing the marker variable recolours a marker-overlay plot; reload restores plots and scope. Then run a Maryland check for zero-filled barplot counts if the local stack allows. Commit `feat(map): Plots tab with shared scope and overlay picker`.
 
 ### Task 7: Workspace notice
 
 **Files:**
 
 - Create: `workspace/mapPlotCount.ts`, `workspace/mapPlotCount.test.ts`, `workspace/MapPlotsNotice.tsx`
-- Modify: the Visualize tab's route component under `workspace/AnalysisPanel.tsx` (render the notice above the visualisations when `mapLink` is defined)
+- Modify: the Visualize tab's route component under `workspace/AnalysisPanel.tsx` (render the notice above the visualizations when `mapLink` is defined)
 
 **Interfaces:**
 
-- Produces: `export function countMapPlots(computations: Computation[]): number` — counts visualisations in computations whose `descriptor.type` starts with `standalone-map` and whose `descriptor.applicationContext === 'map'`; `MapPlotsNotice(props: { count: number; mapLink: string })` rendering nothing when `count === 0`, else small print: "The map has {count} plot(s) for this analysis. They can only be shown on the map. Open the map." with "Open the map" linking to `mapLink`.
+- Produces: `export function countMapPlots(computations: Computation[]): number` — counts visualizations in computations whose `descriptor.type` starts with `standalone-map` and whose `descriptor.applicationContext === 'map'`; `MapPlotsNotice(props: { count: number; mapLink: string })` rendering nothing when `count === 0`, else small print: "The map has {count} plot(s) for this analysis. They can only be shown on the map. Open the map." with "Open the map" linking to `mapLink`.
 
-- [ ] **Step 1: Write failing tests:** `countMapPlots` ignores `pass` computations, ignores standalone-map visualisations tagged with a marker type (old plots), and counts tagged ones across several computations; notice renders nothing for 0 and uses singular/plural correctly for 1 and 2.
+- [ ] **Step 1: Write failing tests:** `countMapPlots` ignores `pass` computations, ignores standalone-map visualizations tagged with a marker type (old plots), and counts tagged ones across several computations; notice renders nothing for 0 and uses singular/plural correctly for 1 and 2.
 - [ ] **Step 2: Run** `yarn workspace @veupathdb/eda test mapPlotCount MapPlotsNotice` — Expected: FAIL.
 - [ ] **Step 3: Implement**; reuse the existing `mapLink` in `AnalysisPanel.tsx`.
 - [ ] **Step 4: Run** the tests — Expected: PASS. Check in the browser that an analysis containing `standalone-map-*` computations still lists, renames and deletes normally in the workspace. Commit `feat(workspace): notice for map-only plots`.

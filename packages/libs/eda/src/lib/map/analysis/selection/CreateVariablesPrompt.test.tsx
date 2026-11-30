@@ -5,7 +5,7 @@ describe('CreateVariablesPrompt', () => {
   it('explains what Create variables is for', () => {
     render(<CreateVariablesPrompt onOpen={jest.fn()} />);
     expect(
-      screen.getByText(/several map regions as colours on plots/i)
+      screen.getByText(/several map regions as colors on plots/i)
     ).toBeTruthy();
   });
 

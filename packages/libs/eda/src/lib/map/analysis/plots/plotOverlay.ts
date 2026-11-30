@@ -6,7 +6,7 @@ import { VariableDescriptor } from '../../../core/types/variable';
 
 /**
  * Where a map plot's overlay comes from. Saved in the map's app state, keyed
- * by the plot's visualisation id (see `AppState.plotOverlays`).
+ * by the plot's visualization id (see `AppState.plotOverlays`).
  */
 export const PlotOverlaySource = t.union([
   t.type({ kind: t.literal('none') }),
@@ -52,7 +52,7 @@ export function resolveOverlay(
       return markerOverlayConfig == null
         ? {
             overlayConfig: undefined,
-            note: 'The map markers have no variable to colour by, so this plot has no overlay.',
+            note: 'The map markers have no variable to color by, so this plot has no overlay.',
           }
         : { overlayConfig: markerOverlayConfig };
     case 'derived': {

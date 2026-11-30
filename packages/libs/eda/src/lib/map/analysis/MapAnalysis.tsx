@@ -710,7 +710,7 @@ function MapAnalysisImpl(props: ImplProps) {
     timeSliderConfig.selectedRange != null;
   const plotSubtitle = plotScopeSubtitle(plotScope, timeWindowActive);
   // The marker overlay the plots can follow, live. Bubble markers have none
-  // (their colour is a size), and markers that can't be drawn have none. The
+  // (their color is a size), and markers that can't be drawn have none. The
   // query key matches the marker layers', so the result is shared with them.
   const markerOverlayConfigQuery = useDistributionOverlayConfig(
     {

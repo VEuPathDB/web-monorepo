@@ -85,7 +85,7 @@ describe('resolveOverlay', () => {
 });
 
 describe('isDerivedVariable', () => {
-  it('recognises derived variable tree nodes', () => {
+  it('recognizes derived variable tree nodes', () => {
     const node = toVariableTreeNode(
       {
         entityId: 'ENT_region',

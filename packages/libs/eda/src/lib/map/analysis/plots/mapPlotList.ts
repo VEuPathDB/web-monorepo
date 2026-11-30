@@ -1,6 +1,6 @@
 import { Computation, Visualization } from '../../../core/types/visualization';
 
-/** Tags the visualisations that belong to the map's Plots tab. */
+/** Tags the visualizations that belong to the map's Plots tab. */
 export const MAP_PLOT_APPLICATION_CONTEXT = 'map';
 
 export interface MapPlotEntry {
@@ -9,7 +9,7 @@ export interface MapPlotEntry {
 }
 
 /**
- * The analysis's map plots: `standalone-map-*` visualisations tagged for the
+ * The analysis's map plots: `standalone-map-*` visualizations tagged for the
  * map. Plots saved by the old map were tagged with a marker type, so they are
  * not listed (and stay in the analysis untouched).
  */

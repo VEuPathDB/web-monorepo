@@ -33,13 +33,13 @@ interface Props {
   timeWindowActive: boolean;
   /** the map's marker overlay, which plots can follow */
   markerOverlay: { overlayConfig?: OverlayConfig; variableName?: string };
-  /** each plot's overlay choice, by visualisation id (saved in app state) */
+  /** each plot's overlay choice, by visualization id (saved in app state) */
   plotOverlays: Record<string, PlotOverlaySource> | undefined;
   onPlotOverlaysChange: (overlays: Record<string, PlotOverlaySource>) => void;
-  /** plots with their controls hidden, by visualisation id (saved) */
+  /** plots with their controls hidden, by visualization id (saved) */
   plotControlsHidden: Record<string, boolean> | undefined;
   onPlotControlsHiddenChange: (hidden: Record<string, boolean>) => void;
-  /** collapsed plots, by visualisation id (saved) */
+  /** collapsed plots, by visualization id (saved) */
   plotsCollapsed: Record<string, boolean> | undefined;
   onPlotsCollapsedChange: (collapsed: Record<string, boolean>) => void;
   /** the wide form of the tab (saved) */

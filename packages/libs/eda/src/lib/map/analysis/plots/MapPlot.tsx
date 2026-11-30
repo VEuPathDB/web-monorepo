@@ -107,7 +107,7 @@ export function MapPlot({
       case 'marker':
         return markerOverlay.variableName != null
           ? `The map's marker variable, ${markerOverlay.variableName}. Change it in the map settings.`
-          : 'The map markers have no variable to colour by.';
+          : 'The map markers have no variable to color by.';
       case 'derived':
         return 'The variable chosen above this plot.';
       case 'none':
@@ -118,11 +118,11 @@ export function MapPlot({
     overlayConfig,
     scopeSubtitle,
     overlayHelp,
-    // a derived variable's colours are explained nowhere else on the map
+    // a derived variable's colors are explained nowhere else on the map
     showLegend: overlaySource.kind === 'derived',
   });
 
-  // The visualisation only uses a provided overlay variable when its own
+  // The visualization only uses a provided overlay variable when its own
   // configuration has the variable set (its "None | variable" radio). The
   // map's picker is the control here, so keep the two in step whenever the
   // chosen overlay's variable changes.

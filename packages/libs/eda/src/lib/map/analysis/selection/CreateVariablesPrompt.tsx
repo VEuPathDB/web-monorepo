@@ -7,7 +7,7 @@ interface Props {
 
 /**
  * A signpost in the Selection panel: a selection is a way to filter or
- * inspect, but several regions as colours on plots are made in Create
+ * inspect, but several regions as colors on plots are made in Create
  * variables. It does not carry the current selection over.
  */
 export function CreateVariablesPrompt({ onOpen }: Props) {
@@ -22,7 +22,7 @@ export function CreateVariablesPrompt({ onOpen }: Props) {
       }}
     >
       <div css={{ marginBottom: 6 }}>
-        Want several map regions as colours on plots?
+        Want several map regions as colors on plots?
       </div>
       <TextButton onClick={onOpen}>Create a variable</TextButton>
     </div>

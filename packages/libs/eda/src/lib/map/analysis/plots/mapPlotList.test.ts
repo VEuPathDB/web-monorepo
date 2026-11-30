@@ -21,7 +21,7 @@ function computation(
 }
 
 describe('listMapPlots', () => {
-  it('lists map-tagged visualisations of standalone-map computations, across computations', () => {
+  it('lists map-tagged visualizations of standalone-map computations, across computations', () => {
     const plots = listMapPlots([
       computation('c1', 'standalone-map-xyrelationships', [
         { id: 'a', applicationContext: MAP_PLOT_APPLICATION_CONTEXT },
