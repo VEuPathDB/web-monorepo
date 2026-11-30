@@ -90,6 +90,8 @@ export function MapPlot({
     overlayConfig,
     scopeSubtitle,
     overlayHelp,
+    // a derived variable's colours are explained nowhere else on the map
+    showLegend: overlaySource.kind === 'derived',
   });
 
   // The visualisation only uses a provided overlay variable when its own

@@ -4,6 +4,7 @@ import { BinDefinitions, OverlayConfig } from '../../../core';
 import { ComputationPlugin } from '../../../core/components/computations/Types';
 import { ZeroConfiguration } from '../../../core/components/computations/ZeroConfiguration';
 import { FloatingLayout } from '../../../core/components/layouts/FloatingLayout';
+import { FloatingLayoutWithLegend } from './MapPlotLayouts';
 import {
   LayoutOptions,
   TitleOptions,
@@ -38,6 +39,8 @@ interface Props {
   /** says which records the plot covers, e.g. "for the visible map area" */
   scopeSubtitle: string;
   overlayHelp?: string;
+  /** show the visualisation's own legend (for overlays the map doesn't explain) */
+  showLegend?: boolean;
 }
 
 type MapPlotOptions = LayoutOptions & OverlayOptions & TitleOptions;
@@ -58,6 +61,7 @@ export function useMapPlotPlugins({
   overlayConfig,
   scopeSubtitle,
   overlayHelp = 'The overlay for this plot is chosen above it.',
+  showLegend = false,
 }: Props): Record<string, ComputationPlugin> {
   return useMemo(() => {
     function vizWithOptions(
@@ -67,7 +71,7 @@ export function useMapPlotPlugins({
         hideFacetInputs: true, // also enables table-only mode for mosaic
         hideShowMissingnessToggle: true,
         hideOverlayInput: true, // the map's picker chooses the overlay
-        layoutComponent: FloatingLayout,
+        layoutComponent: showLegend ? FloatingLayoutWithLegend : FloatingLayout,
         // the visualisation reads the overlay through three accessors
         getOverlayVariable: () => overlayConfig?.overlayVariable,
         getOverlayType: () => overlayConfig?.overlayType,
@@ -159,5 +163,5 @@ export function useMapPlotPlugins({
         },
       },
     };
-  }, [overlayConfig, scopeSubtitle, overlayHelp]);
+  }, [overlayConfig, scopeSubtitle, overlayHelp, showLegend]);
 }
