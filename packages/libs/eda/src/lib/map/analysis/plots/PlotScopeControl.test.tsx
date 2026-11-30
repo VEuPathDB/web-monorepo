@@ -18,7 +18,9 @@ describe('PlotScopeControl', () => {
   it('flips only the time window with the checkbox', () => {
     const onChange = jest.fn();
     render(<PlotScopeControl scope={scope} onChange={onChange} hasSelection />);
-    fireEvent.click(screen.getByLabelText('Include the time window'));
+    fireEvent.click(
+      screen.getByLabelText('Include the timeline window (if active)')
+    );
     expect(onChange).toHaveBeenCalledWith({
       extent: 'all',
       includeTimeWindow: false,

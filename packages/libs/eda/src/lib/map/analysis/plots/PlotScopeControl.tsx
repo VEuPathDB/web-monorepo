@@ -51,7 +51,7 @@ export function PlotScopeControl({ scope, onChange, hasSelection }: Props) {
             onChange({ ...scope, includeTimeWindow: !scope.includeTimeWindow })
           }
         />{' '}
-        Include the time window
+        Include the timeline window (if active)
       </label>
     </fieldset>
   );
