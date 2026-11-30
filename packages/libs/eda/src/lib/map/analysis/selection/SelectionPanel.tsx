@@ -94,7 +94,7 @@ export function SelectionPanel({
         onClose={onClose}
         closeTitle="Hide the records panel"
       />
-      <div css={{ flex: 1, overflowY: 'auto' }}>
+      <div css={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <PanelSection>
           <div css={{ fontSize: 13, marginBottom: 8 }}>
             {hasSelection ? (

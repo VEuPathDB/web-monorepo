@@ -90,7 +90,7 @@ export function PlotsPanel(props: Props) {
           </TextButton>
         }
       />
-      <div css={{ flex: 1, overflowY: 'auto' }}>
+      <div css={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <PanelSection>
           <PlotScopeControl
             scope={scope}
