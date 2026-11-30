@@ -410,7 +410,7 @@ export function AnalysisPanel({
                   bottom: '.5em',
                 }}
               >
-                <Public /> View in Map Explorer{' '}
+                <Public /> Open in Map Explorer{' '}
                 <img alt="BETA" src={betaImage} />
               </Link>
             )}
