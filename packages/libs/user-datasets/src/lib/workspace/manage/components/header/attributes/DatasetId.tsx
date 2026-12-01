@@ -1,11 +1,11 @@
 import React from 'react';
 
-import * as VDI from '../../../../../Service/Model';
+import { DatasetId as VdiId } from '../../../../../vdi';
 
 import { Attribute } from './Attribute';
 
 export type DatasetIdProps = {
-  readonly datasetId: VDI.DatasetId;
+  readonly datasetId: VdiId;
 };
 
 export const DatasetId = ({ datasetId }: DatasetIdProps) => (

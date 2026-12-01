@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Attribute } from './Attribute';
 import { datasetUserFullName } from '../../../../../Utils/formatting';
-import { DatasetUser } from '../../../../../Service/Model';
+import { DatasetUser } from '../../../../../vdi';
 
 export type DatasetUploaderProps = {
   readonly user: DatasetUser;

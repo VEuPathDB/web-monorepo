@@ -1,16 +1,16 @@
 import React from 'react';
 import { DataNoun } from '../../../../Common/Configuration';
-import { DatasetDependency, DatasetGetResponseBody } from '../../../../Service/Model';
 import { projectId } from '../../../../config';
 import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
 import { useSelector } from 'react-redux';
 import { StateSlice } from '../../../../StoreModules/types';
 import Mesa, { AnchoredTooltip } from '@veupathdb/coreui/lib/components/Mesa';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
+import { DatasetDependency, DatasetDetails } from '../../../../vdi';
 
 export type CompatibilityProps = {
   readonly dataNoun: DataNoun;
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
   readonly isInstalled: boolean;
 };
 
@@ -54,7 +54,7 @@ export const Compatibility = ({
 
 type CompatibilityRow = DatasetDependency & { readonly project?: string; }
 
-const getTableColumns = ({ installTargets }: DatasetGetResponseBody): Array<MesaColumn<CompatibilityRow>> =>
+const getTableColumns = ({ installTargets }: DatasetDetails): Array<MesaColumn<CompatibilityRow>> =>
   [
     {
       key: 'project',
@@ -75,7 +75,7 @@ const getTableColumns = ({ installTargets }: DatasetGetResponseBody): Array<Mesa
 
 const getStatus = (
   dataNoun: DataNoun,
-  { status, installTargets }: DatasetGetResponseBody,
+  { status, installTargets }: DatasetDetails,
   isInstalled: boolean,
 ) => {
   /**

@@ -1,13 +1,3 @@
-import {
-  VdiService,
-} from '../index';
-import {
-  DatasetCharacteristicsPatch, DatasetFileDetails, DatasetId,
-  DatasetPatchRequest,
-  DatasetPatchResponse, DatasetUploads,
-  ExternalIdentifiersPatch,
-  OptionalValuePatch, PartialDatasetDetails, UploadContent, ValidationErrors
-} from '../Model';
 import { isEmpty, isEqual } from 'lodash';
 import { Dispatch } from 'redux';
 import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
@@ -21,6 +11,15 @@ import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectCons
 import { projectId } from '../../config';
 import { cleanDatasetDetails, pruneSimpleRecords } from './payload-cleanup';
 import { ifDefined, Possible } from '../../Utils';
+import { DatasetFileDetails, DatasetId, DatasetPatchRequest, DatasetPatchResponse, ValidationErrors } from '../../vdi';
+import { DatasetUploads } from '../Model';
+import {
+  DatasetCharacteristicsPatch,
+  ExternalIdentifiersPatch,
+  OptionalValuePatch,
+  PartialDatasetDetails, UploadContent,
+} from '../../vdi/requests';
+import VdiService from '../../vdi/VdiService';
 
 export interface UpdateSubmission {
   readonly vdi: VdiService;
@@ -282,9 +281,11 @@ function convertMetaToPatch(
 
     // Don't try and patch immutable properties, in the off chance they make it
     // this far due to copying from api responses.
-    if (ImmutableProperties.includes(key)) continue;
+    if (ImmutableProperties.includes(key)) {
+      continue;
+    }
 
-    if (patch != null) patchBody[key] = patch;
+    if (patch != null) patchBody[key as string] = patch;
   }
 
   return isEmpty(patchBody) ? null : patchBody;

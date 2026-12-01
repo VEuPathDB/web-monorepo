@@ -1,13 +1,16 @@
 import React, { ReactElement, useMemo } from 'react';
-import { Consumer, Runnable } from '../../../Utils';
+
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
-import { SharingModal } from './SharingModal';
 import { SearchBox } from '@veupathdb/coreui';
+
+import { useUserDatasetRouterContext } from '../../../Controllers/UserDatasetRouterContext';
+import { Consumer, Runnable } from '../../../Utils';
+
+import { TableRow } from '../table';
+import { SharingModal } from './SharingModal';
 import { QuotaUsage } from './QuotaUsage';
 import { ProjectToggle } from './ProjectToggle';
 import { RowCountHints } from './RowCountHints';
-import { useUserDatasetRouterContext } from '../../../Controllers/UserDatasetRouterContext';
-import { TableRow } from '../table/TableRow';
 
 export type Props = {
   readonly closeSharingModal: Runnable;

@@ -3,7 +3,6 @@ import { FilledButton, Modal } from '@veupathdb/coreui';
 
 import '../UserDatasets.scss';
 import './UserDatasetSharingModal.scss';
-import { DatasetGetResponseBody } from '../../Service/Model';
 import { updateDatasetCommunityVisibility } from '../../Actions/UserDatasetsActions';
 import React, { ReactElement } from 'react';
 import { UpdateErrors } from './UpdateErrors';
@@ -12,10 +11,11 @@ import { useSelector } from 'react-redux';
 import { StateSlice } from '../../StoreModules/types';
 import { isEqual } from 'lodash';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
+import { DatasetDetails } from '../../vdi';
 
 export type CommunityModalProps = {
   readonly currentUser: User;
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
   readonly dataNoun: DataNoun;
   readonly onClose: () => void;
   readonly onFixErrors: () => void;

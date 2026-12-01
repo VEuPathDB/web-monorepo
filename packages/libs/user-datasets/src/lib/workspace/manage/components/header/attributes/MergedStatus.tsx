@@ -6,10 +6,10 @@ import { Attribute } from './Attribute';
 
 import { computeDatasetStatus } from '../../../../../Components/UserDatasetStatus';
 import { VdiMetadata } from '../../../../../Service/utils/use-vdi';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
+import { DatasetDetails } from '../../../../../vdi';
 
 export type UnifiedStatusProps = {
-  readonly dataset: DatasetGetResponseBody,
+  readonly dataset: DatasetDetails,
   readonly dataNoun: string;
   readonly vdiMetadata: VdiMetadata;
 };

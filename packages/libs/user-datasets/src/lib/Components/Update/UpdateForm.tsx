@@ -17,12 +17,13 @@ import { useDatasetFormState } from '../../StoreModules/UserDatasetUploadStoreMo
 import { isDatasetFormValid } from '../../Common/Forms/form-validation';
 import { DatasetFormProps } from '../../Common/Forms/DatasetFormProps';
 import { isEmpty, isEqual } from 'lodash';
-import { DatasetGetResponseBody, PartialDatasetDetails } from '../../Service/Model';
 import { hasUploads, newDatasetUploads } from '../../Service/Model/utility-types';
 import { useDatasetMetadata } from '../../Common/Forms/Hooks/dataset-metadata-hooks';
+import { DatasetDetails } from '../../vdi';
+import { PartialDatasetDetails } from '../../vdi/requests';
 
 export interface UpdateFormProps extends DatasetFormProps {
-  readonly originalDataset: DatasetGetResponseBody;
+  readonly originalDataset: DatasetDetails;
   readonly originalDetails: PartialDatasetDetails;
   readonly scrollContainerRef: RefObject<HTMLElement>;
 }

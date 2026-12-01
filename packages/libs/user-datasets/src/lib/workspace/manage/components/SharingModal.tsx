@@ -2,17 +2,17 @@ import React from 'react';
 import Lodash from 'lodash';
 
 import { DataNoun } from '../../../Common/Configuration';
-import { DatasetGetResponseBody } from '../../../Service/Model';
 import UserDatasetSharingModal from '../../../Components/Sharing/UserDatasetSharingModal';
 import { useSelector } from 'react-redux';
 import { StateSlice } from '../../../StoreModules/types';
 import { shareUserDatasets, unshareUserDataset, updateUserDatasetDetail } from '../../../Actions/UserDatasetsActions';
 import { Runnable } from '../../../Utils';
+import { DatasetDetails } from '../../../vdi';
 
 export type DatasetSharingModalProps = {
   readonly dataNoun: DataNoun;
   readonly onClose: Runnable;
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };
 
 /**
@@ -36,7 +36,7 @@ export const DatasetSharingModalWrapper = (props: DatasetSharingModalProps): Rea
       sharingDatasetPending
     }),
     Lodash.isEqual,
-  )
+  );
 
   return (
     <UserDatasetSharingModal
@@ -51,4 +51,4 @@ export const DatasetSharingModalWrapper = (props: DatasetSharingModalProps): Rea
       updateUserDatasetDetail={updateUserDatasetDetail}
     />
   );
-}
+};

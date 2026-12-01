@@ -1,17 +1,17 @@
 import * as io from 'io-ts';
 import {
-  ccServerErrorBody,
-  ccValidationErrorBody,
-  simpleContainerCoreErrorBody,
+  serverErrorBody,
+  validationErrorBody,
+  simpleErrorBody,
 } from './shared/error-responses';
 
 const datasetPostResponseBody = io.type({ datasetId: io.string });
 
 export const datasetPostResponse = io.union([
   datasetPostResponseBody,
-  ccValidationErrorBody,
-  simpleContainerCoreErrorBody,
-  ccServerErrorBody,
+  validationErrorBody,
+  simpleErrorBody,
+  serverErrorBody,
 ]);
 
 export type DatasetPostResponseBody = io.TypeOf<typeof datasetPostResponseBody>;

@@ -14,6 +14,8 @@ export const ContainerCoreErrorCodes = {
   InternalServerError: 'server-error',
 } as const;
 
+export type ContainerCoreErrorCode = typeof ContainerCoreErrorCodes[keyof typeof ContainerCoreErrorCodes];
+
 const makeErrorBody = <T extends string>(status: T) => io.intersection([
   io.type({ status: io.literal(status) }),
   io.partial({ message: io.string }),
@@ -29,7 +31,7 @@ export const cc410Body = makeErrorBody(ContainerCoreErrorCodes.Gone);
 export const cc424Body = makeErrorBody(ContainerCoreErrorCodes.FailedDependency);
 export const cc425Body = makeErrorBody(ContainerCoreErrorCodes.TooEarly);
 
-export const simpleContainerCoreErrorBody = io.union([
+export const simpleErrorBody = io.union([
   cc400Body,
   cc401Body,
   cc403Body,
@@ -40,37 +42,36 @@ export const simpleContainerCoreErrorBody = io.union([
   cc424Body,
   cc425Body,
 ]);
-export type SimpleServiceErrorBody = io.TypeOf<
-  typeof simpleContainerCoreErrorBody
->;
 
-export const ccServerErrorBody = io.intersection([
+export const serverErrorBody = io.intersection([
   io.type({
     status: io.literal(ContainerCoreErrorCodes.InternalServerError),
     requestId: io.string,
   }),
   io.partial({ message: io.string }),
 ]);
-export type ServerErrorBody = io.TypeOf<typeof ccServerErrorBody>;
 
 const ccValidationErrors = io.type({
   general: io.array(io.string),
   byKey: io.record(io.string, io.array(io.string)),
 });
-export type ValidationErrors = io.TypeOf<typeof ccValidationErrors>;
 
-export const ccValidationErrorBody = io.intersection([
+export const validationErrorBody = io.intersection([
   io.type({
     status: io.literal(ContainerCoreErrorCodes.InvalidInput),
     errors: ccValidationErrors,
   }),
   io.partial({ message: io.string }),
 ]);
-export type ValidationErrorBody = io.TypeOf<typeof ccValidationErrorBody>;
 
 export const ccErrorBodyUnion = io.union([
-  ccValidationErrorBody,
-  simpleContainerCoreErrorBody,
-  ccServerErrorBody,
+  validationErrorBody,
+  simpleErrorBody,
+  serverErrorBody,
 ]);
+
+export type SimpleServiceErrorBody = io.TypeOf<typeof simpleErrorBody>;
+export type ServerErrorBody = io.TypeOf<typeof serverErrorBody>;
+export type ValidationErrors = io.TypeOf<typeof ccValidationErrors>;
+export type ValidationErrorBody = io.TypeOf<typeof validationErrorBody>;
 export type ServiceError = io.TypeOf<typeof ccErrorBodyUnion>;

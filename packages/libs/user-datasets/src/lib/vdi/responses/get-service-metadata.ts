@@ -1,5 +1,5 @@
 import * as io from 'io-ts';
-import { ccServerErrorBody } from './shared/error-responses';
+import { serverErrorBody } from './shared/error-responses';
 
 const vdiApiConfig = io.type({
   maxUploadSize: io.number,
@@ -41,7 +41,7 @@ const serviceMetadata = io.type({
 });
 
 export const serviceMetadataResponse = io.union([
-  ccServerErrorBody,
+  serverErrorBody,
   serviceMetadata,
 ]);
 

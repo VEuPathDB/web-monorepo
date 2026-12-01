@@ -1,5 +1,4 @@
 import React, { ReactElement, useState } from 'react';
-import { DatasetGetResponseBody } from '../../../../Service/Model';
 import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
 import Mesa from '@veupathdb/coreui/lib/components/Mesa';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
@@ -8,9 +7,10 @@ import { projectId } from '../../../../config';
 import { isNonEmptyString, Nullable } from '../../../../Utils';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import { makeClassifier } from '../../../../Components/UserDatasetUtils';
+import { DatasetDetails } from '../../../../vdi';
 
 export type TracksProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
   readonly isInstalled: boolean;
 };
 
@@ -84,7 +84,7 @@ type ColumnType = {
 };
 
 const tableColumns = (
-  { datasetId, name }: DatasetGetResponseBody,
+  { datasetId, name }: DatasetDetails,
   genome: string,
   sequenceId: string,
 ): Array<MesaColumn<ColumnType>> => [

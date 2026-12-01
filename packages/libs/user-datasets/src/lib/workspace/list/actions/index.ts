@@ -21,6 +21,8 @@ export type ActionState = {
   readonly updateState: Update.State;
 };
 
+export { deleteDatasets } from './delete-datasets'
 export { fetchDatasetList } from './fetch-datasets';
-export { shareDatasets } from './share-datasets';
+export { shareDatasets, unshareDatasets } from './share-datasets';
 export { updateDataset } from './update-dataset';
+export { updateProjectFilter } from './update-preferences';

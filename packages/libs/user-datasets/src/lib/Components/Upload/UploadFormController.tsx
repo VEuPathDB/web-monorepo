@@ -1,7 +1,3 @@
-import {
-  DatasetPostResponseBody,
-  VdiServiceMetadata,
-} from '../../Service/Model';
 import { DataNoun, DatasetFormConfig } from '../../Common/Configuration';
 import { UploadForm } from './UploadForm';
 import { DatasetFormController } from '../../Common/Forms/DatasetFormController';
@@ -30,6 +26,7 @@ import { useSetDocumentTitle } from '@veupathdb/wdk-client/lib/Utils/ComponentUt
 import { cleanDatasetDetails } from '../../Service/Datasets/payload-cleanup';
 import { newDatasetUploads } from '../../Service/Model';
 import { validateFormState } from '../../Service/Datasets/upload-validation';
+import { DatasetPostResponseBody, VdiServiceMetadata } from '../../vdi';
 
 export interface UploadFormControllerProps {
   readonly baseUrl: string;

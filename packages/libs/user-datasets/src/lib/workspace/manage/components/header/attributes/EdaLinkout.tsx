@@ -1,11 +1,11 @@
 import React, { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
 import { useUserDatasetRouterContext } from '../../../../../Controllers/UserDatasetRouterContext';
 
 import { Attribute } from './Attribute';
 import { diyUserDatasetIdToWdkRecordId } from '../../../../../Utils/diyDatasets';
+import { DatasetDetails } from '../../../../../vdi';
 
 /**
  * Names of the dataset types that this component should render for.
@@ -13,7 +13,7 @@ import { diyUserDatasetIdToWdkRecordId } from '../../../../../Utils/diyDatasets'
 const RELEVANT_TYPES: ReadonlyArray<string> = ['isasimple', 'stf'];
 
 export type EdaLinkoutProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };
 
 export const EdaLinkout = ({ dataset }: EdaLinkoutProps): ReactElement => {

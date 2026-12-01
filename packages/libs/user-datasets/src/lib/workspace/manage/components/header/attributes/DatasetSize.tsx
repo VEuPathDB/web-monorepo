@@ -2,11 +2,11 @@ import React from 'react';
 import Lodash from 'lodash';
 
 import { Attribute } from './Attribute';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
 import { formatFileSize } from '../../../../../Utils/formatting';
+import { DatasetDetails } from '../../../../../vdi';
 
 export type DatasetSizeProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };
 
 export const DatasetSize = ({ dataset: { files: { upload } } } : DatasetSizeProps) => (

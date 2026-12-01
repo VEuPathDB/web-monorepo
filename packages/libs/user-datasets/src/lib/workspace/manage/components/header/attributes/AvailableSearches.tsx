@@ -5,12 +5,12 @@ import Link from '@veupathdb/wdk-client/lib/Components/Link';
 
 import { diyUserDatasetIdToWdkRecordId } from '../../../../../Utils/diyDatasets';
 import { isEmpty } from 'lodash';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { Possible } from '../../../../../Utils';
+import { DatasetDetails } from '../../../../../vdi';
 
 export type AvailableSearchesProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
   readonly questions: Possible<ReadonlyArray<Question>>;
 };
 
@@ -33,7 +33,7 @@ export const AvailableSearches = ({
 // Individual List Item
 
 type AvailableSearchProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
   readonly question: Question;
 };
 

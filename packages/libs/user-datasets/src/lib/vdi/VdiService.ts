@@ -47,7 +47,7 @@ import { getDatasetListResponse } from './responses/get-datasets-list';
 import { datasetPostResponse } from './responses/post-datasets';
 import { datasetGetResponse } from './responses/get-dataset-details';
 import {
-  ccValidationErrorBody,
+  validationErrorBody,
   ServerErrorBody,
   SimpleServiceErrorBody,
   ValidationErrorBody,
@@ -176,7 +176,7 @@ export default class VdiService extends FetchClientWithCredentials {
 
     // input validation error
     if (response.status === 422) {
-      const responseBody = await ioTransformer(ccValidationErrorBody)(
+      const responseBody = await ioTransformer(validationErrorBody)(
         await fetchResponseBody(response)
       );
 

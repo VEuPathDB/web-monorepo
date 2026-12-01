@@ -22,7 +22,7 @@ import { DatasetSharingModalWrapper } from './components/SharingModal';
 import { CommunityPromotability } from './model';
 import { useDatasetFetchState, useDatasetSearchFetchState } from './ManagementViewHooks';
 import { BigwigPostfixSections } from './components/bigwig';
-import { DatasetGetResponseBody, DatasetId } from '../../Service/Model';
+import { DatasetDetails, DatasetId } from '../../vdi';
 
 
 export type ManagementViewControllerProps = {
@@ -219,7 +219,7 @@ const makeEditPath = (baseUrl: string, datasetId: DatasetId) =>
 const testCommunityPromotability = (
   isInstalled: boolean,
   typeConfig: Optional<DatasetTypeConfig>,
-  dataset: DatasetGetResponseBody,
+  dataset: DatasetDetails,
 ): CommunityPromotability => {
   if (isInstalled)
     return CommunityPromotability.NotInstalled;
@@ -241,7 +241,7 @@ const testIsInstalled = ({
     import: importStatus,
     install: installStatuses = [],
   }
-}: DatasetGetResponseBody): boolean =>
+}: DatasetDetails): boolean =>
   importStatus?.status === 'complete'
     && installStatuses.some(
       (it) => it.installTarget === projectId
@@ -253,7 +253,7 @@ const deleteDataset = async (
   vdi: VdiService,
   isOwner: boolean,
   dataNoun: string,
-  { datasetId, visibility, shares }: DatasetGetResponseBody,
+  { datasetId, visibility, shares }: DatasetDetails,
 ): Promise<boolean> => {
   let question: string;
 

@@ -1,5 +1,5 @@
 import * as io from 'io-ts';
-import { ccServerErrorBody, simpleContainerCoreErrorBody } from './shared/error-responses';
+import { serverErrorBody, simpleErrorBody } from './shared/error-responses';
 import { datasetTypeOutput } from './shared/shared-fields';
 
 const pluginDataType = io.intersection([
@@ -22,8 +22,8 @@ const pluginListItem = io.intersection([
 ]);
 
 export const getPluginListResponse = io.union([
-  simpleContainerCoreErrorBody,
-  ccServerErrorBody,
+  simpleErrorBody,
+  serverErrorBody,
   io.readonlyArray(pluginListItem),
 ]);
 

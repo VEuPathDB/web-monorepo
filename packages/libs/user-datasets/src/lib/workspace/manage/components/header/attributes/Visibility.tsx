@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Attribute } from './Attribute';
 import { Public } from '@material-ui/icons';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
+import { DatasetDetails } from '../../../../../vdi';
 
 export const Visibility = ({ dataset: { visibility } }: VisibilityProps) => (
   <Attribute label="Visibility">
@@ -25,5 +25,5 @@ export const Visibility = ({ dataset: { visibility } }: VisibilityProps) => (
 );
 
 export type VisibilityProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };

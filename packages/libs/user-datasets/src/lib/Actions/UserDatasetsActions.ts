@@ -3,10 +3,6 @@ import {
   Action as RouteAction,
 } from '@veupathdb/wdk-client/lib/Actions/RouterActions';
 import {
-  updateUserPreference,
-  PreferenceUpdateAction,
-} from '@veupathdb/wdk-client/lib/Actions/UserActions';
-import {
   ActionThunk,
   EmptyAction,
   emptyAction,
@@ -16,7 +12,6 @@ import { Action as CreatedAction } from '@veupathdb/wdk-client/lib/Utils/ActionC
 
 import { validateVdiCompatibleThunk } from '../Service';
 
-import { FILTER_BY_PROJECT_PREF } from '../Utils/project-filter';
 import { FetchClientError } from '@veupathdb/http-utils';
 import {
   InferAction,
@@ -31,9 +26,16 @@ import { Consumer } from '../Utils';
 import { VdiCompatibleEpicDependencies } from '../vdi/utils/wdk-wrapping';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { getUserDatasetSearches } from '../Service/Datasets/getUserDatasetSearches';
-import { DatasetPatchRequest } from '../vdi';
-import { DatasetDetails, VdiServiceMetadata } from '../vdi/responses';
-import { ValidationErrorBody } from '../vdi/responses/shared/error-responses';
+import {
+  DatasetDetails,
+  DatasetId,
+  DatasetPatchRequest,
+  ValidationErrorBody,
+  VdiServiceMetadata,
+  ServiceError,
+  vdiThunk,
+} from '../vdi';
+import { ccStatusToHttpStatus, isNonErrorResponse } from '../vdi/utils';
 
 export type Action =
   | DetailErrorAction
@@ -530,35 +532,56 @@ type RemovalAction =
 type ServiceMetaAction = ServiceMetaLoading | ServiceMetaReceived;
 
 
-export function loadVdiServiceMetadataWithoutLoadingIndicator() {
-  return validateVdiCompatibleThunk<ServiceMetaAction>(({ wdkService }) =>
-    wdkService.vdi.getServiceMetadata().then(serviceMetaReceived)
+const ccErrorToFetchClientError = (response: ServiceError): FetchClientError =>
+  new FetchClientError(
+    response.message ?? response.status,
+    ccStatusToHttpStatus(response.status),
   );
-}
 
-export function loadVdiServiceMetadata() {
-  return [
-    serviceMetaLoading(),
-    loadVdiServiceMetadataWithoutLoadingIndicator(),
-  ];
-}
+export const loadVdiServiceMetadataWithoutLoadingIndicator = () =>
+  vdiThunk<ServiceMetaAction>(async vdi => {
+    const result = await vdi.getServiceMetadata();
 
-export function loadUserDatasetDetailWithoutLoadingIndicator(id: string) {
-  return validateVdiCompatibleThunk<DetailAction>(({ wdkService }) =>
-    wdkService.vdi.getDatasetDetails(id).then(
-      (ud: DatasetDetails) => detailReceived(id, ud),
-      (error: FetchClientError) => detailError(error)
-    )
-  );
-}
+    if (isNonErrorResponse(result)) {
+      return serviceMetaReceived(result);
+    }
+
+    throw ccErrorToFetchClientError(result);
+  });
+
+export const loadVdiServiceMetadata = () => [
+  serviceMetaLoading(),
+  loadVdiServiceMetadataWithoutLoadingIndicator(),
+];
+
+export const loadUserDatasetDetailWithoutLoadingIndicator = (id: DatasetId) =>
+  vdiThunk<DetailAction>(async vdi => {
+    try {
+      const result = await vdi.getDatasetDetails(id);
+
+      if (isNonErrorResponse(result)) {
+        return detailReceived(id, result);
+      }
+
+      return detailError(new FetchClientError(
+        result.message ?? result.status,
+        ccStatusToHttpStatus(result.status)));
+    } catch (e: any) {
+      if (e instanceof FetchClientError) {
+        return detailError(e);
+      }
+
+      throw e;
+    }
+  });
 
 export function loadUserDatasetDetail(id: string) {
   return [detailLoading(id), loadUserDatasetDetailWithoutLoadingIndicator(id)];
 }
 
 export function shareUserDatasets(
-  userDatasetIds: string[],
-  recipientUserIds: number[],
+  userDatasetIds: ReadonlyArray<DatasetId>,
+  recipientUserIds: ReadonlyArray<number>,
 ) {
   // here we're making an array of objects to help facilitate the sharing of multiple datasets with multiple users
   const requests: { datasetId: string; recipientId: number }[] = [];
@@ -642,17 +665,4 @@ export function removeUserDataset(datasetId: string, redirectTo?: string) {
         ),
     ]
   );
-}
-
-export function updateProjectFilter(filterByProject: boolean) {
-  return validateVdiCompatibleThunk<
-    PreferenceUpdateAction | ProjectFilterAction
-  >(() => [
-    updateUserPreference(
-      'global',
-      FILTER_BY_PROJECT_PREF,
-      JSON.stringify(filterByProject)
-    ),
-    projectFilter(filterByProject),
-  ]);
 }

@@ -1,5 +1,5 @@
 import * as io from 'io-ts';
-import { cc401Body, ccServerErrorBody } from './shared/error-responses';
+import { cc401Body, serverErrorBody } from './shared/error-responses';
 
 const userMetadata = io.type({
   quota: io.type({
@@ -10,7 +10,7 @@ const userMetadata = io.type({
 
 export const getUserMetadataResponse = io.union([
   cc401Body,
-  ccServerErrorBody,
+  serverErrorBody,
   userMetadata,
 ]);
 

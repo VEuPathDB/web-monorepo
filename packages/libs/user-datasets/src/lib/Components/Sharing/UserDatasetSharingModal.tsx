@@ -1,27 +1,26 @@
 import React, { ReactElement, ReactNode } from 'react';
 
-import {
-  IconAlt as Icon,
-  Loading,
-  TextBox,
-} from '@veupathdb/wdk-client/lib/Components';
-import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
 import { Modal } from '@veupathdb/coreui';
-import '../UserDatasets.scss';
-import './UserDatasetSharingModal.scss';
-import { Consumer, Runnable } from '../../Utils';
+import { IconAlt as Icon, Loading, TextBox } from '@veupathdb/wdk-client/lib/Components';
+import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
-import {
-  shareUserDatasets,
-  unshareUserDataset,
-  updateUserDatasetDetail,
-} from '../../Actions/UserDatasetsActions';
 import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
+
+import { updateUserDatasetDetail } from '../../Actions/UserDatasetsActions';
 import { DataNoun } from '../../Common/Configuration';
 import { isVdiCompatibleWdkService } from '../../Service';
+import { Consumer, Runnable } from '../../Utils';
 import { datasetUserFullName } from '../../Utils/formatting';
-import { DatasetDetails, DatasetId, DatasetListEntry } from '../../vdi';
-import { DatasetListShareUser, DatasetUser } from '../../vdi/responses';
+import {
+  DatasetDetails,
+  DatasetId,
+  DatasetListEntry,
+  DatasetListShareUser,
+  DatasetUser,
+} from '../../vdi';
+
+import '../UserDatasets.scss';
+import './UserDatasetSharingModal.scss';
 
 //
 

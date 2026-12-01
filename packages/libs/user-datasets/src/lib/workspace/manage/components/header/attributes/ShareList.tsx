@@ -1,14 +1,14 @@
 import React, { ReactElement } from 'react';
 
 import { Attribute } from './Attribute';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
 import { isNonEmpty } from '../../../../../Utils';
 import { datasetUserFullName } from '../../../../../Utils/formatting';
 import { isEmpty } from 'lodash';
+import { DatasetDetails } from '../../../../../vdi';
 
 export type ShareListProps = {
   readonly userIsOwner: boolean;
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };
 
 export const ShareList = ({

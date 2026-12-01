@@ -8,5 +8,3 @@ export type {
   FileInputConfig,
   FileUploadConfig,
 } from './Common/Configuration';
-
-export type { DatasetDependency } from './Service';

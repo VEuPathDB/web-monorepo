@@ -18,8 +18,8 @@ import { projectId } from '../../config';
 import { ThemedGrantAccessButton } from '../../Components/ThemedGrantAccessButton';
 import { ThemedDeleteButton } from '../../Components/ThemedDeleteButton';
 
-import { Fetch, fetchDatasetList } from './actions';
-import { useFetchState } from './hooks';
+import { Fetch, fetchDatasetList, updateProjectFilter } from './actions';
+import { useFetchState, useFilterByProjectPref } from './hooks';
 import { filterRows, removeDatasets, sortRows, makeRowGenerator, makeColumns, TableRow } from './table';
 import { TableControls } from './components/TableControls';
 import { EmptyMessage } from './components/EmptyMessage';
@@ -42,6 +42,8 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     dataNoun,
   } = useUserDatasetRouterContext();
 
+  const projectName = projectIdToDisplayName(projectId) ?? projectId;
+
   const user = useCurrentUser()!;
   const fetchStatus = useFetchState();
 
@@ -52,11 +54,19 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     [fetchStatus, user, isCommunityEnabled],
   );
 
+  // Test if there are any datasets for other projects then show a toggle that
+  // will enable filtering of rows to only the current project.
+  const offerProjectToggle = useMemo(
+    () => rows.some(({ installTargets }) =>
+      installTargets.some(it => it !== projectId)),
+    [rows],
+  );
+
   const [searchText, setSearchText] = useState('');
   const [sorting, setSorting] = useState<SortObject>();
   const [selectedRows, setSelectedRows] = useState<ReadonlyArray<TableRow>>([]);
 
-  const [filterByProject, setFilterByProject] = useState(false);
+  const filterByProject = useFilterByProjectPref();
 
   const filteredRows = useMemo<Array<TableRow>>(
     () => sortRows(
@@ -108,29 +118,24 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     [selectedRows],
   );
 
-  const projectName = projectIdToDisplayName(projectId) ?? projectId;
-
   const clearSearchText = useCallback<Runnable>(
     () => setSearchText(''),
     [setSearchText],
   );
 
+  const setFilterByProject = useCallback<Consumer<boolean>>(
+    value => { dispatch(updateProjectFilter(value)); },
+    [dispatch],
+  );
+
   const disableFilterByProject = useCallback<Runnable>(
-    ()=> setFilterByProject(false),
-    [setFilterByProject],
+    () => { dispatch(updateProjectFilter(false)); },
+    [dispatch],
   );
 
   const runDelete = useCallback(
     () => removeDatasets(selectedRows, dispatch, dataNoun, user.id),
     [selectedRows, dispatch, dataNoun, user.id],
-  );
-
-  // Test if there are any datasets for other projects then show a toggle that
-  // will enable filtering of rows to only the current project.
-  const offerProjectToggle = useMemo(
-    () => rows.some(({ installTargets }) =>
-      installTargets.some(it => it !== projectId)),
-    [rows],
   );
 
   useEffect(

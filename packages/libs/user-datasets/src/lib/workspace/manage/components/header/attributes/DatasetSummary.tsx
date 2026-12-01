@@ -1,10 +1,10 @@
 import React from 'react';
 
 import { Attribute } from './Attribute';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
+import { DatasetDetails } from '../../../../../vdi';
 
 export type DatasetSummaryProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };
 
 export const DatasetSummary = ({ dataset: { summary } }: DatasetSummaryProps) => (

@@ -71,7 +71,12 @@ export type {
 
 export {
   ContainerCoreErrorCodes,
+  type ContainerCoreErrorCode,
   type ValidationErrors,
+  type ServerErrorBody,
+  type ServiceError,
+  type SimpleServiceErrorBody,
+  type ValidationErrorBody,
 } from './shared/error-responses';
 
 export type { Publication, PublicationType } from './shared/publications';

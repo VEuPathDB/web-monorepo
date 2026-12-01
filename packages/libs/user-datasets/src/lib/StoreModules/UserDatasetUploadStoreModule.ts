@@ -1,17 +1,18 @@
 import * as upload from '../Actions/UserDatasetUploadActions';
 import * as form from '../Actions/DatasetMetadataFormActions';
 import * as util from '../Utils';
-import * as vdi from '../Service/Model';
 
 import { isEqual } from 'lodash';
 import { useSelector } from 'react-redux';
 import { StateSlice } from './types';
 import { defaultDatasetDetails } from '../Service/Model/constructors';
+import { PartialDatasetDetails, UploadContent } from '../vdi/requests';
+import { ValidationErrors } from '../vdi';
 
 export const key = 'userDatasetUpload';
 
 export interface DatasetFormState {
-  readonly datasetDetails: vdi.PartialDatasetDetails;
+  readonly datasetDetails: PartialDatasetDetails;
 
   readonly dataFileUrl?: string;
 
@@ -19,19 +20,19 @@ export interface DatasetFormState {
    * Index of data files that the user has selected keyed on the field name that
    * represents the file selection input.
    */
-  readonly dataFileSelections: Readonly<Record<string, ReadonlyArray<vdi.UploadContent>>>;
+  readonly dataFileSelections: Readonly<Record<string, ReadonlyArray<UploadContent>>>;
 
   /**
    * Index of documentation files that the user has selected keyed on the field
    * name that represents the file selection input.
    */
-  readonly documentFileSelections: Readonly<Record<string, ReadonlyArray<vdi.UploadContent>>>;
+  readonly documentFileSelections: Readonly<Record<string, ReadonlyArray<UploadContent>>>;
 
   /**
    * Index of data properties files that the user has selected keyed on the
    * field name that represents the file selection input.
    */
-  readonly dataPropertiesFileSelections: Readonly<Record<string, ReadonlyArray<vdi.UploadContent>>>;
+  readonly dataPropertiesFileSelections: Readonly<Record<string, ReadonlyArray<UploadContent>>>;
 }
 
 export const DefaultDatasetFormState: DatasetFormState = {
@@ -59,7 +60,7 @@ export interface State {
 
 export type BadUpload =
   | { type: 400; message: string }
-  | { type: 422; errors: vdi.ValidationErrors }
+  | { type: 422; errors: ValidationErrors }
   | { type: 500; message: string };
 
 export function reduce(state: State = {}, action: upload.Action | form.Action): State {
@@ -113,7 +114,7 @@ export function reduce(state: State = {}, action: upload.Action | form.Action): 
   }
 }
 
-function updateMetadata(oldState: State, updater: util.UnaryFunction<vdi.PartialDatasetDetails>): State {
+function updateMetadata(oldState: State, updater: util.UnaryFunction<PartialDatasetDetails>): State {
   return {
     ...oldState,
     formState: {

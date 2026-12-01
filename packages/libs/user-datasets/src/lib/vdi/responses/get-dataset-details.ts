@@ -4,7 +4,7 @@ import { datasetStatusInfo } from './shared/status-info';
 import { shareOffer } from './shared/shares';
 import { datasetPublicationType } from './shared/publications';
 import { datasetMetaBase } from './shared/dataset-meta-base';
-import { ccServerErrorBody, simpleContainerCoreErrorBody } from './shared/error-responses';
+import { serverErrorBody, simpleErrorBody } from './shared/error-responses';
 import { datasetTypeOutput, datasetVisibility, partialUser } from './shared/shared-fields';
 
 const datasetMetadataContentFlags = io.partial({
@@ -80,8 +80,8 @@ const datasetDetails = io.intersection([
 ]);
 
 export const datasetGetResponse = io.union([
-  simpleContainerCoreErrorBody,
-  ccServerErrorBody,
+  simpleErrorBody,
+  serverErrorBody,
   datasetDetails,
 ]);
 

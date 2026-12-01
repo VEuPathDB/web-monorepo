@@ -1,6 +1,6 @@
 import * as io from 'io-ts';
 import { StringArray } from './shared/shared-fields';
-import { ccServerErrorBody, simpleContainerCoreErrorBody } from './shared/error-responses';
+import { serverErrorBody, simpleErrorBody } from './shared/error-responses';
 
 const datasetOrganism = io.type({
   species: io.string,
@@ -147,8 +147,8 @@ const datasetMetadata = io.intersection([
 ]);
 
 export const getMetadataResponse = io.union([
-  simpleContainerCoreErrorBody,
-  ccServerErrorBody,
+  simpleErrorBody,
+  serverErrorBody,
   datasetMetadata,
 ]);
 export type DatasetMetadata = io.TypeOf<typeof datasetMetadata>;

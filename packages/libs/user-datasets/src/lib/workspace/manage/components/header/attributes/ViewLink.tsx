@@ -3,11 +3,11 @@ import React, { ReactElement } from 'react';
 import Link from '@veupathdb/wdk-client/lib/Components/Link';
 
 import { Attribute } from './Attribute';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
+import { DatasetDetails } from '../../../../../vdi';
 
 export type ViewLinkProps = {
   readonly isInstalled: boolean;
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 };
 
 export const ViewLink = ({

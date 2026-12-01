@@ -2,7 +2,7 @@ import * as io from 'io-ts';
 import { datasetTypeOutput, datasetVisibility, partialUser } from './shared/shared-fields';
 import { datasetStatusInfo } from './shared/status-info';
 import { StringArray } from './shared/shared-fields';
-import { ccServerErrorBody, simpleContainerCoreErrorBody } from './shared/error-responses';
+import { serverErrorBody, simpleErrorBody } from './shared/error-responses';
 
 const datasetListShareUser = io.type({
   userId: io.number,
@@ -38,8 +38,8 @@ export type DatasetListShareUser = io.TypeOf<typeof datasetListShareUser>;
 export type DatasetListEntry = io.TypeOf<typeof datasetListEntry>;
 
 export const getDatasetListResponse = io.union([
-  simpleContainerCoreErrorBody,
-  ccServerErrorBody,
+  simpleErrorBody,
+  serverErrorBody,
   io.readonlyArray(datasetListEntry),
 ]);
 export type GetDatasetListResponse = io.TypeOf<typeof getDatasetListResponse>;

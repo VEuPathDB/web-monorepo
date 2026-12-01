@@ -4,7 +4,6 @@ import * as Redux from 'react-redux';
 
 import * as Store from './ManagementViewStore';
 import * as Utils from '../../Utils';
-import * as VDI from '../../Service/Model';
 
 import {
   DatasetFetchState,
@@ -12,6 +11,8 @@ import {
   DatasetSearchesFetchState,
   DatasetSearchesFetchStatus
 } from './actions';
+import { DatasetDetails } from '../../vdi';
+import { ifDefined } from '../../Utils';
 
 
 type Selector<T> = Utils.Func<Store.State, T>;
@@ -30,12 +31,12 @@ export const useCommunityUpdateState = () =>
 export const useDatasetFetchState = (): DatasetFetchState =>
   useManagementViewState(({ datasetFetchState }) =>
     datasetFetchState ?? { status: DatasetFetchStatus.NotStarted });
-export const useFetchedDataset = (): Utils.Possible<VDI.DatasetGetResponseBody> =>
-  useManagementViewState(({ datasetFetchState }) =>
-    Utils.ifDefined(
-      datasetFetchState,
-      it => it.status === DatasetFetchStatus.Success ? it.dataset : undefined,
-    ))
+
+export const useFetchedDataset = (): Utils.Possible<DatasetDetails> =>
+  useManagementViewState(({ datasetFetchState }) => ifDefined(
+    datasetFetchState,
+    it => it.status === DatasetFetchStatus.Success ? it.dataset : undefined,
+  ));
 
 export const useDatasetSearchFetchState = (): DatasetSearchesFetchState =>
   useManagementViewState(({ datasetSearchesState }) =>

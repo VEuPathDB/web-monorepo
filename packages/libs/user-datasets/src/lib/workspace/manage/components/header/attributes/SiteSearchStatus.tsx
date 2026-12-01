@@ -1,11 +1,10 @@
 import React from 'react';
 
-import * as VDI from '../../../../../Service/Model';
-
 import { Attribute } from './Attribute';
+import { Visibility } from '../../../../../vdi';
 
 export type SiteSearchStatusProps = {
-  readonly visibility: VDI.DatasetVisibility;
+  readonly visibility: Visibility;
 };
 
 export const SiteSearchStatus = ({ visibility }: SiteSearchStatusProps) => (

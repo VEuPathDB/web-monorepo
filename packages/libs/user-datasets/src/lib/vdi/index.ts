@@ -8,11 +8,6 @@ export {
   ShareReceiptActions
 } from './requests'
 
-export type {
-  DatasetListEntry,
-  DatasetDetails,
-  ValidationErrors,
-  VdiServiceConfig,
-} from './responses';
+export * from './responses';
 
 export { vdiThunk, Datasets } from './utils';

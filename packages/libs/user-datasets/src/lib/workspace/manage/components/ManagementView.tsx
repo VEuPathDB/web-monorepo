@@ -1,11 +1,11 @@
 import React, { JSXElementConstructor } from 'react';
 import { ManagementViewHeader, ManagementViewHeaderProps } from './header/ManagementViewHeader';
 import { UserDatasetFiles } from '../../../Components/UserDatasetFiles';
-import { DatasetGetResponseBody } from '../../../Service/Model';
+import { DatasetDetails } from '../../../vdi';
 
 export type ManagementViewProps =
   {
-    readonly dataset: DatasetGetResponseBody;
+    readonly dataset: DatasetDetails;
     readonly modal?: JSXElementConstructor<any>;
     readonly postfixSections?: JSXElementConstructor<any>;
   }

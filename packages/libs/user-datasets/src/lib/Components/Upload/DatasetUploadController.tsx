@@ -1,7 +1,8 @@
+import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { NotFoundController } from '@veupathdb/wdk-client/lib/Controllers';
 
 import { UploadTypeMenu } from '../UploadTypeMenu';
-import { useVdiService, VdiServiceMetadata } from '../../Service';
+import { useVdiService } from '../../Service';
 import { parseDataTypeString } from '../../Common/Configuration/data-types';
 import { DatasetFormControllerConfig } from '../../Common/Forms/DatasetFormControllerConfig';
 import {
@@ -9,7 +10,7 @@ import {
   findDatasetTypeConfig,
 } from '../../Common/Configuration';
 import { UploadFormController } from './UploadFormController';
-import { Loading } from '@veupathdb/wdk-client/lib/Components';
+import { VdiServiceMetadata } from '../../vdi';
 
 export interface DatasetUploadControllerProps
   extends DatasetFormControllerConfig {

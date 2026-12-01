@@ -4,7 +4,6 @@ import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 
 import { VdiMetadata } from '../../../../../Service/utils/use-vdi';
 import { Possible } from '../../../../../Utils';
-import { DatasetGetResponseBody } from '../../../../../Service/Model';
 
 import { AvailableSearches } from './AvailableSearches';
 import { CreationTimestamp } from './CreationTimestamp';
@@ -21,10 +20,11 @@ import { SiteSearchStatus } from './SiteSearchStatus';
 import { UnifiedStatus } from './MergedStatus';
 import { ViewLink } from './ViewLink';
 import { Visibility } from './Visibility';
+import { DatasetDetails } from '../../../../../vdi';
 
 
 export type AttributeListProps = {
-  readonly dataset: DatasetGetResponseBody;
+  readonly dataset: DatasetDetails;
 
   readonly detailsPageTitle: string;
   readonly dataNoun: string;

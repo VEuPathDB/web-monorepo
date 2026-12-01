@@ -33,7 +33,7 @@ import {
   detailUpdateSuccess,
   detailUpdating,
 } from '../../Actions/UserDatasetsActions';
-import { DatasetGetResponseBody, VdiServiceMetadata } from '../../Service/Model';
+import { DatasetDetails, VdiServiceMetadata } from '../../vdi';
 
 export interface UpdateFormControllerProps extends DatasetFormControllerConfig {
   readonly datasetId: string;
@@ -46,7 +46,7 @@ export function UpdateFormController(
   props: UpdateFormControllerProps
 ): ReactElement {
   const vdi = useVdiService();
-  const [dataset, setDataset] = useState<DatasetGetResponseBody>();
+  const [dataset, setDataset] = useState<DatasetDetails>();
 
   const dispatch = useDispatch();
   const formState = useDatasetFormState();
