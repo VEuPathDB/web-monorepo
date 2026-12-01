@@ -96,8 +96,11 @@ export function isDerivedVariable(variable: VariableTreeNode): boolean {
 }
 
 /**
- * The derived variables that can be a plot's overlay: the categorical ones
- * in the study tree the plots see (which has them added by the provider).
+ * The derived variables that can be a plot's overlay: those whose metadata
+ * gives their levels (a vocabulary), because the overlay is built from those
+ * levels rather than from a distribution request. Derived variables reach
+ * the study tree as string variables (see `toVariableTreeNode`), added by
+ * the provider that wraps the plots.
  */
 export function derivedOverlayChoices(
   entities: StudyEntity[]
