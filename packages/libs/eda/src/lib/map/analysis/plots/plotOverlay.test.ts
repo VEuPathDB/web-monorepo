@@ -82,6 +82,25 @@ describe('resolveOverlay', () => {
     expect(result.overlayConfig).toBeUndefined();
     expect(result.note).toEqual(expect.any(String));
   });
+
+  it('gives no overlay, with a note naming it, for a derived variable this plot cannot use', () => {
+    expect(
+      resolveOverlay({ kind: 'derived', variable: region }, marker, derived, [
+        region,
+      ])
+    ).toEqual({
+      overlayConfig: undefined,
+      note: "Regions can't color this plot with its current variables, so it has no overlay.",
+    });
+  });
+
+  it('gives no overlay, with a note, when the marker variable cannot color this plot', () => {
+    const result = resolveOverlay({ kind: 'marker' }, marker, derived, [
+      { entityId: 'ENT_shop', variableId: 'species' },
+    ]);
+    expect(result.overlayConfig).toBeUndefined();
+    expect(result.note).toMatch(/marker variable can't color this plot/);
+  });
 });
 
 describe('isDerivedVariable', () => {

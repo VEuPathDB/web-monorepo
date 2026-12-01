@@ -4,8 +4,7 @@ import { StudyEntity } from '../../types/study';
 import { VariableDescriptor } from '../../types/variable';
 import {
   DataElementConstraintRecord,
-  filterConstraints,
-  disabledVariablesForInput,
+  incompatibleVariablesForInput,
   jointCandidateEntities,
   VariablesByInputName,
 } from '../../utils/data-element-constraints';
@@ -243,22 +242,15 @@ export function InputVariables(props: Props) {
       const map = inputs.reduce((map, input) => {
         // ignore invalid inputs
         if (invalidInputs.includes(input)) return map;
-        // For each input (ex. xAxisVariable), determine its constraints based on which patterns any other selected variables match.
-        const filteredConstraints =
-          constraints &&
-          filterConstraints(
-            selectedVariables,
-            entities,
-            constraints,
-            input.name
-          );
-
-        map[input.name] = disabledVariablesForInput(
+        // For each input (ex. xAxisVariable), the variables it can't take
+        // given the other selected variables
+        map[input.name] = incompatibleVariablesForInput(
           input.name,
           entities,
-          filteredConstraints,
+          constraints,
           dataElementDependencyOrder,
-          variablesForConstraints ?? selectedVariables
+          selectedVariables,
+          variablesForConstraints
         );
 
         return map;

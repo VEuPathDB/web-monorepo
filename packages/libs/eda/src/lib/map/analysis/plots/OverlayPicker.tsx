@@ -4,6 +4,8 @@ import {
   overlaySourceToValue,
   valueToOverlaySource,
 } from './overlayChoice';
+import { VariableDescriptor } from '../../../core/types/variable';
+import { isVariableIn } from './overlayCompatibility';
 import { DerivedOverlayChoice, PlotOverlaySource } from './plotOverlay';
 
 interface Props {
@@ -11,8 +13,14 @@ interface Props {
   onChange: (source: PlotOverlaySource) => void;
   /** name of the map's marker variable, if the markers have an overlay */
   markerVariableName: string | undefined;
+  /** the marker overlay's variable, to check it against `incompatible` */
+  markerVariable: VariableDescriptor | undefined;
   derived: DerivedOverlayChoice[];
+  /** variables that cannot color this plot, given its other inputs */
+  incompatible: VariableDescriptor[];
 }
+
+const INCOMPATIBLE_TITLE = "Can't be used with this plot's variables.";
 
 /**
  * Chooses what colors a plot: nothing, the map's marker variable (following
@@ -22,9 +30,12 @@ export function OverlayPicker({
   source,
   onChange,
   markerVariableName,
+  markerVariable,
   derived,
+  incompatible,
 }: Props) {
-  const markerUsable = markerVariableName != null;
+  const markerAvailable = markerVariableName != null;
+  const markerCompatible = !isVariableIn(markerVariable, incompatible);
   return (
     <label
       css={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}
@@ -38,27 +49,34 @@ export function OverlayPicker({
         <option value="none">No overlay</option>
         <option
           value="marker"
-          disabled={!markerUsable}
+          disabled={!markerAvailable || !markerCompatible}
           title={
-            markerUsable
-              ? undefined
-              : 'The current map markers have no variable to color by.'
+            !markerAvailable
+              ? 'The current map markers have no variable to color by.'
+              : !markerCompatible
+              ? INCOMPATIBLE_TITLE
+              : undefined
           }
         >
-          {markerUsable
+          {markerAvailable
             ? `Map marker variable (${markerVariableName})`
             : 'Map marker variable (not available for these markers)'}
         </option>
         {derived.length > 0 && (
           <optgroup label="Created in this analysis">
-            {derived.map(({ descriptor, displayName }) => (
-              <option
-                key={derivedValue(descriptor)}
-                value={derivedValue(descriptor)}
-              >
-                {displayName}
-              </option>
-            ))}
+            {derived.map(({ descriptor, displayName }) => {
+              const compatible = !isVariableIn(descriptor, incompatible);
+              return (
+                <option
+                  key={derivedValue(descriptor)}
+                  value={derivedValue(descriptor)}
+                  disabled={!compatible}
+                  title={compatible ? undefined : INCOMPATIBLE_TITLE}
+                >
+                  {displayName}
+                </option>
+              );
+            })}
           </optgroup>
         )}
       </select>

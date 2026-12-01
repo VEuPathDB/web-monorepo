@@ -3,6 +3,7 @@ import { OverlayConfig } from '../../../core';
 import { DERIVED_VARIABLES_CATEGORY_ID } from '../../../core/derivedVariables/metadata';
 import { StudyEntity, VariableTreeNode } from '../../../core/types/study';
 import { VariableDescriptor } from '../../../core/types/variable';
+import { isVariableIn } from './overlayCompatibility';
 
 /**
  * Where a map plot's overlay comes from. Saved in the map's app state, keyed
@@ -39,39 +40,52 @@ export function derivedVariableOverlayConfig(
 /**
  * The overlay config to send for a plot, and a note for the plot to show
  * when the chosen overlay cannot be used (the plot then has no overlay).
+ * `incompatible` lists the variables that cannot color this plot, given its
+ * other inputs (see `incompatibleOverlayVariables`).
  */
 export function resolveOverlay(
   source: PlotOverlaySource,
   markerOverlayConfig: OverlayConfig | undefined,
-  derived: DerivedOverlayChoice[]
+  derived: DerivedOverlayChoice[],
+  incompatible: VariableDescriptor[] = []
 ): { overlayConfig: OverlayConfig | undefined; note?: string } {
   switch (source.kind) {
     case 'none':
       return { overlayConfig: undefined };
     case 'marker':
-      return markerOverlayConfig == null
-        ? {
-            overlayConfig: undefined,
-            note: 'The map markers have no variable to color by, so this plot has no overlay.',
-          }
-        : { overlayConfig: markerOverlayConfig };
+      if (markerOverlayConfig == null)
+        return {
+          overlayConfig: undefined,
+          note: 'The map markers have no variable to color by, so this plot has no overlay.',
+        };
+      if (isVariableIn(markerOverlayConfig.overlayVariable, incompatible))
+        return {
+          overlayConfig: undefined,
+          note: "The map marker variable can't color this plot with its current variables, so it has no overlay.",
+        };
+      return { overlayConfig: markerOverlayConfig };
     case 'derived': {
       const match = derived.find(
         ({ descriptor }) =>
           descriptor.entityId === source.variable.entityId &&
           descriptor.variableId === source.variable.variableId
       );
-      return match == null
-        ? {
-            overlayConfig: undefined,
-            note: 'The variable used for this plot no longer exists, so it has no overlay.',
-          }
-        : {
-            overlayConfig: derivedVariableOverlayConfig(
-              match.descriptor,
-              match.vocabulary
-            ),
-          };
+      if (match == null)
+        return {
+          overlayConfig: undefined,
+          note: 'The variable used for this plot no longer exists, so it has no overlay.',
+        };
+      if (isVariableIn(match.descriptor, incompatible))
+        return {
+          overlayConfig: undefined,
+          note: `${match.displayName} can't color this plot with its current variables, so it has no overlay.`,
+        };
+      return {
+        overlayConfig: derivedVariableOverlayConfig(
+          match.descriptor,
+          match.vocabulary
+        ),
+      };
     }
   }
 }

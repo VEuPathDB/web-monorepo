@@ -17,7 +17,9 @@ describe('OverlayPicker', () => {
         source={{ kind: 'none' }}
         onChange={onChange}
         markerVariableName="Species"
+        markerVariable={{ entityId: 'e', variableId: 'species' }}
         derived={derived}
+        incompatible={[]}
       />
     );
     fireEvent.change(screen.getByRole('combobox'), {
@@ -35,10 +37,34 @@ describe('OverlayPicker', () => {
         source={{ kind: 'none' }}
         onChange={jest.fn()}
         markerVariableName={undefined}
+        markerVariable={undefined}
         derived={[]}
+        incompatible={[]}
       />
     );
     const option = screen.getByRole('option', { name: /map marker variable/i });
     expect((option as HTMLOptionElement).disabled).toBe(true);
+  });
+
+  it('disables the choices that cannot color this plot', () => {
+    render(
+      <OverlayPicker
+        source={{ kind: 'none' }}
+        onChange={jest.fn()}
+        markerVariableName="Species"
+        markerVariable={{ entityId: 'e', variableId: 'species' }}
+        derived={derived}
+        incompatible={[
+          { entityId: 'e', variableId: 'dv' },
+          { entityId: 'e', variableId: 'species' },
+        ]}
+      />
+    );
+    const regions = screen.getByRole('option', { name: 'Regions' });
+    const markerOption = screen.getByRole('option', {
+      name: /map marker variable/i,
+    });
+    expect((regions as HTMLOptionElement).disabled).toBe(true);
+    expect((markerOption as HTMLOptionElement).disabled).toBe(true);
   });
 });

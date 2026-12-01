@@ -13,6 +13,7 @@ import { Filter } from '../../../core/types/filter';
 import { GeoConfig } from '../../../core/types/geoConfig';
 import { VariableDescriptor } from '../../../core/types/variable';
 import { ComputationAppOverview } from '../../../core/types/visualization';
+import { useStudyEntities } from '../../../core/hooks/workspace';
 import { useElementWidth } from '../layout/useElementWidth';
 import { IconButton, mapUi } from '../layout/ui';
 import { MapPlotEntry } from './mapPlotList';
@@ -23,6 +24,7 @@ import {
   resolveOverlay,
 } from './plotOverlay';
 import { useMapPlotPlugins } from './mapPlotPlugins';
+import { incompatibleOverlayVariables } from './overlayCompatibility';
 
 const CARD_PADDING = 8;
 const MIN_PLOT_WIDTH = 300;
@@ -97,10 +99,28 @@ export function MapPlot({
     () => plotContainerStyles(bodyWidth),
     [bodyWidth]
   );
+  // the study tree here includes the derived variables (see PlotsPanel)
+  const entities = useStudyEntities();
+  const app = apps.find(({ name }) => name === computation.descriptor.type);
+  const overview = app?.visualizations.find(
+    ({ name }) => name === visualization.descriptor.type
+  );
+  // offer only overlays the plot can use with its other variables
+  const incompatible = useMemo(
+    () =>
+      incompatibleOverlayVariables(
+        visualization.descriptor.configuration,
+        entities,
+        overview?.dataElementConstraints,
+        overview?.dataElementDependencyOrder
+      ),
+    [visualization.descriptor.configuration, entities, overview]
+  );
   const { overlayConfig, note } = resolveOverlay(
     overlaySource,
     markerOverlay.overlayConfig,
-    derivedChoices
+    derivedChoices,
+    incompatible
   );
   const overlayHelp = useMemo(() => {
     switch (overlaySource.kind) {
@@ -146,11 +166,7 @@ export function MapPlot({
     // for this plot without being switched back on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overlayVariable]);
-  const app = apps.find(({ name }) => name === computation.descriptor.type);
   const computationPlugin = plugins[computation.descriptor.type];
-  const overview = app?.visualizations.find(
-    ({ name }) => name === visualization.descriptor.type
-  );
   const title = visualization.displayName || overview?.displayName || 'Plot';
 
   return (
@@ -205,7 +221,9 @@ export function MapPlot({
                   ? markerOverlay.variableName
                   : undefined
               }
+              markerVariable={markerOverlay.overlayConfig?.overlayVariable}
               derived={derivedChoices}
+              incompatible={incompatible}
             />
             {note != null && (
               <div css={{ color: mapUi.muted, fontSize: 12, marginTop: 4 }}>

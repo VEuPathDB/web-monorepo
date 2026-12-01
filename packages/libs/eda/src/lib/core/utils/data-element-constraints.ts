@@ -10,6 +10,35 @@ import { DataElementConstraint } from '../types/visualization';
 import { findEntityAndVariable } from './study-metadata';
 
 /**
+ * The variables an input cannot take, given what the other inputs have
+ * selected: the rule the variable pickers use to grey out their choices.
+ * `variablesForConstraints` (default: `selectedVariables`) are the
+ * selections the entity relationships are checked against.
+ */
+export function incompatibleVariablesForInput(
+  inputName: string,
+  /**
+   * entities must be in root-first order (pre-order)
+   */
+  entities: StudyEntity[],
+  constraints: DataElementConstraintRecord[] | undefined,
+  dataElementDependencyOrder: string[][] | undefined,
+  selectedVariables: VariablesByInputName,
+  variablesForConstraints: VariablesByInputName = selectedVariables
+): VariableDescriptor[] {
+  const filteredConstraints =
+    constraints &&
+    filterConstraints(selectedVariables, entities, constraints, inputName);
+  return disabledVariablesForInput(
+    inputName,
+    entities,
+    filteredConstraints,
+    dataElementDependencyOrder,
+    variablesForConstraints
+  );
+}
+
+/**
  * Returns a list of VariableDescriptors that are not compatible with the
  * current selectedVariables
  *
