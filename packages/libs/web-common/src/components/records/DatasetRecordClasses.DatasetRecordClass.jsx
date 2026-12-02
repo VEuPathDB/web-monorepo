@@ -115,21 +115,19 @@ export function RecordHeading(props) {
       <props.DefaultComponent {...props} />
       <div className="wdk-RecordOverview eupathdb-RecordOverview">
         <dl>
-          {primaryPublication && primaryPublication.pubmed_link ? (
-            <>
-              <dt>Primary publication</dt>
-              <dd>{renderPrimaryPublication(primaryPublication)}</dd>
-            </>
-          ) : null}
+          <>
+            <dt>Primary publication</dt>
+            <dd>
+              {primaryPublication && primaryPublication.pubmed_link
+                ? renderPrimaryPublication(primaryPublication)
+                : ' '}
+            </dd>
+          </>
 
-          {contact && institution ? (
-            <>
-              <dt>Primary contact</dt>
-              <dd>
-                {renderPrimaryContact(contact, institution, email, record)}
-              </dd>
-            </>
-          ) : null}
+          <>
+            <dt>Primary contact</dt>
+            <dd>{renderPrimaryContact(contact, institution, email, record)}</dd>
+          </>
 
           <dt>Summary</dt>
           <dd
