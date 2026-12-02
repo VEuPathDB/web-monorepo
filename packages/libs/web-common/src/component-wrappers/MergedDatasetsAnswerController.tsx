@@ -1,4 +1,4 @@
-import React, {
+import {
   useMemo,
   useState,
   useCallback,
@@ -105,7 +105,7 @@ export function createMergedDatasetsAnswerController(
     // Set when merging fails, so the page can say why instead of spinning forever.
     const [mergeError, setMergeError] = useState<string | null>(null);
 
-    const mergedState = useWdkService(
+    const mergedState: MergedState | null | undefined = useWdkService(
       async (wdkService) => {
         try {
           // 1. Fetch metadata (record classes, questions, and ontology)
