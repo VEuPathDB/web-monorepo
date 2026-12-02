@@ -150,7 +150,7 @@ export function createMergedDatasetsAnswerController(
             .map(getId)
             .toArray();
 
-          // 3a. Filter attributes to only those with result scope (plus primary_key)
+          // 3. Filter attributes to only those with result scope (plus primary_key)
           const allDatasetAttrs = fetchedDatasetRecordClass.attributes.filter(
             (attr) =>
               datasetResultAttributeNames.includes(attr.name) ||
@@ -163,19 +163,19 @@ export function createMergedDatasetsAnswerController(
                 attr.name === 'primary_key'
             );
 
-          // 3b. Harmonize ALL attributes (not just defaults) so Add Columns shows everything
+          // 4. Harmonize ALL attributes (not just defaults) so Add Columns shows everything
           const allHarmonizedAttributes = harmonizeAttributes(
             allDatasetAttrs,
             allUserDatasetAttrs
           );
           assertUniqueMergedIds(allHarmonizedAttributes);
 
-          // 4. Get question defaults to determine which to fetch initially
+          // 5. Get question defaults to determine which to fetch initially
           const datasetDefaultAttrNames = datasetQuestion.defaultAttributes;
           const userDatasetDefaultAttrNames =
             userDatasetQuestion.defaultAttributes;
 
-          // 5. Build list of default attributes to fetch from harmonized set
+          // 6. Build list of default attributes to fetch from harmonized set
           const harmonizedAttributes = allHarmonizedAttributes.filter(
             (attr) => {
               const inDatasetDefaults =
@@ -188,13 +188,13 @@ export function createMergedDatasetsAnswerController(
             }
           );
 
-          // Create modified attribute metadata that uses the merged internal id as the name
+          // 7. Create modified attribute metadata that uses the merged internal id as the name
           // (the dataset attribute name, else the user dataset one). Exception: keep
           // primary_key as 'primary_key' so WDK renders it as a link
           const harmonizedAttributesWithMergedIdAsKey =
             withMergedIdAsKey(harmonizedAttributes);
 
-          // 4. Determine default visible attributes (union of both question defaults)
+          // 8. Determine default visible attributes (union of both question defaults)
           // Use allHarmonizedAttributes here, not the filtered harmonizedAttributes
           const defaultVisibleDisplayNames = getDefaultVisibleAttributes(
             datasetQuestion,
@@ -204,7 +204,7 @@ export function createMergedDatasetsAnswerController(
             allHarmonizedAttributes
           );
 
-          // 5. Extract all native attribute names for each record type.
+          // 9. Extract all native attribute names for each record type.
           // Fetch every result-scope attribute, not just the question defaults:
           // the Add/Remove Columns panel offers all of them, and adding a column
           // does not trigger a re-fetch (the useWdkService deps below are empty),
@@ -228,7 +228,7 @@ export function createMergedDatasetsAnswerController(
             userDatasetAttrsToFetch.push('owner_is_veupathdb_curator');
           }
 
-          // 6. Fetch data in parallel (no server-side sorting; merged list is sorted client-side)
+          // 10. Fetch data in parallel (no server-side sorting; merged list is sorted client-side)
           const reportConfig = {
             tables: [],
             pagination: { offset: 0, numRecords: 4000 },
@@ -259,7 +259,7 @@ export function createMergedDatasetsAnswerController(
               }),
           ]);
 
-          // 7. Normalize records
+          // 11. Normalize records
           // Use allHarmonizedAttributes so all possible columns are initialized (prevents sorting errors)
           const allHarmonizedWithMergedIdAsKey = withMergedIdAsKey(
             allHarmonizedAttributes
@@ -277,7 +277,7 @@ export function createMergedDatasetsAnswerController(
             'userdataset'
           );
 
-          // 8. Merge
+          // 12. Merge
           const mergedRecords = [
             ...normalizedDatasets,
             ...normalizedUserDatasets,
