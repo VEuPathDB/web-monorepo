@@ -150,7 +150,7 @@ export function createMergedDatasetsAnswerController(
             .map(getId)
             .toArray();
 
-          // 3. Filter attributes to only those with result scope (plus primary_key)
+          // 3a. Filter attributes to only those with result scope (plus primary_key)
           const allDatasetAttrs = fetchedDatasetRecordClass.attributes.filter(
             (attr) =>
               datasetResultAttributeNames.includes(attr.name) ||
@@ -163,7 +163,7 @@ export function createMergedDatasetsAnswerController(
                 attr.name === 'primary_key'
             );
 
-          // 3. Harmonize ALL attributes (not just defaults) so Add Columns shows everything
+          // 3b. Harmonize ALL attributes (not just defaults) so Add Columns shows everything
           const allHarmonizedAttributes = harmonizeAttributes(
             allDatasetAttrs,
             allUserDatasetAttrs
