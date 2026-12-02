@@ -1,4 +1,4 @@
-import React, {
+import {
   useMemo,
   useState,
   useCallback,
@@ -64,9 +64,11 @@ export interface MergedDatasetsConfig {
   }) => ReactNode;
 }
 
-const DEFAULT_MERGED_SORTING = [
-  { attributeName: 'Date and Version', direction: 'DESC' as const },
-];
+// Default sort, by display name; resolved to the merged internal id once the
+// harmonized attributes are known.
+const DEFAULT_SORT_DISPLAY_NAME = 'Date and Version';
+
+type LocalSorting = Array<{ attributeName: string; direction: 'ASC' | 'DESC' }>;
 
 export function createMergedDatasetsAnswerController(
   config: MergedDatasetsConfig
@@ -88,9 +90,11 @@ export function createMergedDatasetsAnswerController(
     >(null);
     const DefaultComponent = props.DefaultComponent;
 
-    const [localSorting, setLocalSorting] = useState<
-      Array<{ attributeName: string; direction: 'ASC' | 'DESC' }>
-    >(DEFAULT_MERGED_SORTING);
+    // null until the user (or a prior Redux sort) chooses a sort; then the
+    // default is used (see localSorting below).
+    const [chosenSorting, setLocalSorting] = useState<LocalSorting | null>(
+      null
+    );
 
     // Store both record classes for custom cell rendering
     const [datasetRecordClass, setDatasetRecordClass] =
@@ -98,7 +102,10 @@ export function createMergedDatasetsAnswerController(
     const [userDatasetRecordClass, setUserDatasetRecordClass] =
       useState<RecordClass | null>(null);
 
-    const mergedState = useWdkService(
+    // Set when merging fails, so the page can say why instead of spinning forever.
+    const [mergeError, setMergeError] = useState<string | null>(null);
+
+    const mergedState: MergedState | null | undefined = useWdkService(
       async (wdkService) => {
         try {
           // 1. Fetch metadata (record classes, questions, and ontology)
@@ -156,18 +163,19 @@ export function createMergedDatasetsAnswerController(
                 attr.name === 'primary_key'
             );
 
-          // 3. Harmonize ALL attributes (not just defaults) so Add Columns shows everything
+          // 4. Harmonize ALL attributes (not just defaults) so Add Columns shows everything
           const allHarmonizedAttributes = harmonizeAttributes(
             allDatasetAttrs,
             allUserDatasetAttrs
           );
+          assertUniqueMergedIds(allHarmonizedAttributes);
 
-          // 4. Get question defaults to determine which to fetch initially
+          // 5. Get question defaults to determine which to fetch initially
           const datasetDefaultAttrNames = datasetQuestion.defaultAttributes;
           const userDatasetDefaultAttrNames =
             userDatasetQuestion.defaultAttributes;
 
-          // 5. Build list of default attributes to fetch from harmonized set
+          // 6. Build list of default attributes to fetch from harmonized set
           const harmonizedAttributes = allHarmonizedAttributes.filter(
             (attr) => {
               const inDatasetDefaults =
@@ -180,12 +188,13 @@ export function createMergedDatasetsAnswerController(
             }
           );
 
-          // Create modified attribute metadata that uses displayName as the name
-          // Exception: keep primary_key as 'primary_key' so WDK renders it as a link
-          const harmonizedAttributesWithDisplayNameAsKey =
-            withDisplayNameAsKey(harmonizedAttributes);
+          // 7. Create modified attribute metadata that uses the merged internal id as the name
+          // (the dataset attribute name, else the user dataset one). Exception: keep
+          // primary_key as 'primary_key' so WDK renders it as a link
+          const harmonizedAttributesWithMergedIdAsKey =
+            withMergedIdAsKey(harmonizedAttributes);
 
-          // 4. Determine default visible attributes (union of both question defaults)
+          // 8. Determine default visible attributes (union of both question defaults)
           // Use allHarmonizedAttributes here, not the filtered harmonizedAttributes
           const defaultVisibleDisplayNames = getDefaultVisibleAttributes(
             datasetQuestion,
@@ -195,20 +204,21 @@ export function createMergedDatasetsAnswerController(
             allHarmonizedAttributes
           );
 
-          // 5. Extract all native attribute names for each record type.
+          // 9. Extract all native attribute names for each record type.
           // Fetch every result-scope attribute, not just the question defaults:
           // the Add/Remove Columns panel offers all of them, and adding a column
           // does not trigger a re-fetch (the useWdkService deps below are empty),
           // so any attribute missing here renders as an empty column with no error.
-          const allHarmonizedWithKeyForFetch = withDisplayNameAsKey(
+          // Also reused below (step 11) to normalize records.
+          const allHarmonizedWithMergedIdAsKey = withMergedIdAsKey(
             allHarmonizedAttributes
           );
 
-          const datasetAttrsToFetch = allHarmonizedWithKeyForFetch
+          const datasetAttrsToFetch = allHarmonizedWithMergedIdAsKey
             .map((a) => a.datasetAttrName)
             .filter((name): name is string => name !== null);
 
-          const userDatasetAttrsToFetch = allHarmonizedWithKeyForFetch
+          const userDatasetAttrsToFetch = allHarmonizedWithMergedIdAsKey
             .map((a) => a.userDatasetAttrName)
             .filter((name): name is string => name !== null);
 
@@ -219,7 +229,7 @@ export function createMergedDatasetsAnswerController(
             userDatasetAttrsToFetch.push('owner_is_veupathdb_curator');
           }
 
-          // 6. Fetch data in parallel (no server-side sorting; merged list is sorted client-side)
+          // 10. Fetch data in parallel (no server-side sorting; merged list is sorted client-side)
           const reportConfig = {
             tables: [],
             pagination: { offset: 0, numRecords: 4000 },
@@ -250,25 +260,21 @@ export function createMergedDatasetsAnswerController(
               }),
           ]);
 
-          // 7. Normalize records
-          // Use allHarmonizedAttributes so all possible columns are initialized (prevents sorting errors)
-          const allHarmonizedWithDisplayNameAsKey = withDisplayNameAsKey(
-            allHarmonizedAttributes
-          );
-
+          // 11. Normalize records
+          // Use allHarmonizedWithMergedIdAsKey (from step 9) so all possible columns are initialized (prevents sorting errors)
           const normalizedDatasets = normalizeRecords(
             datasetsAnswer.records,
-            allHarmonizedWithDisplayNameAsKey,
+            allHarmonizedWithMergedIdAsKey,
             'dataset'
           );
 
           const normalizedUserDatasets = normalizeRecords(
             userDatasetsAnswer.records,
-            allHarmonizedWithDisplayNameAsKey,
+            allHarmonizedWithMergedIdAsKey,
             'userdataset'
           );
 
-          // 8. Merge
+          // 12. Merge
           const mergedRecords = [
             ...normalizedDatasets,
             ...normalizedUserDatasets,
@@ -293,10 +299,10 @@ export function createMergedDatasetsAnswerController(
 
           const uiHarmonizedAttributes =
             datasetsAnswer.records.length === 0
-              ? allHarmonizedWithDisplayNameAsKey.filter(
+              ? allHarmonizedWithMergedIdAsKey.filter(
                   (attr) => !isDatasetOnlyColumn(attr)
                 )
-              : allHarmonizedWithDisplayNameAsKey;
+              : allHarmonizedWithMergedIdAsKey;
 
           const visibleDisplayNames = defaultVisibleDisplayNames.filter(
             (displayName) =>
@@ -307,22 +313,35 @@ export function createMergedDatasetsAnswerController(
 
           return {
             records: mergedRecords,
-            harmonizedAttributes: harmonizedAttributesWithDisplayNameAsKey,
+            harmonizedAttributes: harmonizedAttributesWithMergedIdAsKey,
             allHarmonizedAttributes: uiHarmonizedAttributes,
             defaultVisibleDisplayNames: visibleDisplayNames,
           };
         } catch (error) {
           console.error('Error fetching/merging datasets:', error);
+          setMergeError(error instanceof Error ? error.message : String(error));
           return null;
         }
       },
       [] // Empty deps - only fetch once on mount, don't re-fetch on sorting/column changes
     );
 
+    const localSorting: LocalSorting = useMemo(() => {
+      if (chosenSorting) return chosenSorting;
+      const defaultAttr = mergedState?.allHarmonizedAttributes.find(
+        (a) => a.displayName === DEFAULT_SORT_DISPLAY_NAME
+      );
+      return defaultAttr
+        ? [{ attributeName: defaultAttr.metadata.name, direction: 'DESC' }]
+        : [];
+    }, [chosenSorting, mergedState]);
+
     // Capture the Redux sort at mount time. If the user had previously sorted
     // this page in the same SPA session, Redux still holds that value.
     // We apply it once mergedState is available (needed for backend→display name mapping).
-    const initialReduxSortingRef = useRef(props.stateProps.displayInfo?.sorting);
+    const initialReduxSortingRef = useRef(
+      props.stateProps.displayInfo?.sorting
+    );
 
     useEffect(() => {
       if (!mergedState) return;
@@ -332,17 +351,18 @@ export function createMergedDatasetsAnswerController(
         (reduxSorting.length === 1 &&
           reduxSorting[0].attributeName === 'primary_key')
       ) {
-        return; // No meaningful prior sort; keep DEFAULT_MERGED_SORTING
+        return; // No meaningful prior sort; keep the default sort
       }
       setLocalSorting(
         reduxSorting.map((s: { attributeName: string; direction: string }) => {
           const found = mergedState.allHarmonizedAttributes.find(
             (a) =>
+              a.metadata.name === s.attributeName ||
               a.datasetAttrName === s.attributeName ||
               a.userDatasetAttrName === s.attributeName
           );
           return {
-            attributeName: found ? found.displayName : s.attributeName,
+            attributeName: found ? found.metadata.name : s.attributeName,
             direction: s.direction.toUpperCase() as 'ASC' | 'DESC',
           };
         })
@@ -359,14 +379,18 @@ export function createMergedDatasetsAnswerController(
 
     // Sort the merged list client-side so datasets and user datasets are
     // interleaved correctly rather than appearing as two separate sorted blocks.
-    // localSorting uses column keys (displayNames / 'primary_key') and is
-    // initialized to DEFAULT_MERGED_SORTING; updated on user sort changes.
+    // localSorting uses column keys (merged internal ids) and defaults to
+    // DEFAULT_SORT_DISPLAY_NAME; updated on user sort changes.
     const sortedRecords = useMemo(() => {
       if (!localSorting.length) return filteredRecords;
       return [...filteredRecords].sort((a, b) => {
         for (const s of localSorting) {
-          const aVal = String(a.attributes[s.attributeName] ?? '').toLowerCase();
-          const bVal = String(b.attributes[s.attributeName] ?? '').toLowerCase();
+          const aVal = String(
+            a.attributes[s.attributeName] ?? ''
+          ).toLowerCase();
+          const bVal = String(
+            b.attributes[s.attributeName] ?? ''
+          ).toLowerCase();
           if (aVal < bVal) return s.direction === 'ASC' ? -1 : 1;
           if (aVal > bVal) return s.direction === 'ASC' ? 1 : -1;
         }
@@ -531,6 +555,15 @@ export function createMergedDatasetsAnswerController(
       />
     );
 
+    if (mergeError) {
+      return (
+        <div className="wdk-AnswerError" role="alert">
+          <h3>Unable to display the merged datasets table</h3>
+          <p>{mergeError}</p>
+        </div>
+      );
+    }
+
     if (!mergedState) {
       return <Loading />;
     }
@@ -559,7 +592,7 @@ export function createMergedDatasetsAnswerController(
             const backendSorting = incomingSorting.flatMap((s) => {
               const found = mergedState.allHarmonizedAttributes.find(
                 (a) =>
-                  a.displayName === s.attributeName ||
+                  a.metadata.name === s.attributeName ||
                   a.datasetAttrName === s.attributeName ||
                   a.userDatasetAttrName === s.attributeName
               );
@@ -575,17 +608,13 @@ export function createMergedDatasetsAnswerController(
                   ]
                 : [];
             });
-            return props.dispatchProps.loadAnswer(
-              searchName,
-              recordClassName,
-              {
-                ...opts,
-                displayInfo: {
-                  ...opts.displayInfo,
-                  sorting: backendSorting,
-                },
-              }
-            );
+            return props.dispatchProps.loadAnswer(searchName, recordClassName, {
+              ...opts,
+              displayInfo: {
+                ...opts.displayInfo,
+                sorting: backendSorting,
+              },
+            });
           },
           changeSorting: (
             sorting: Array<{ attributeName: string; direction: 'ASC' | 'DESC' }>
@@ -602,10 +631,22 @@ export function createMergedDatasetsAnswerController(
         stateProps={{
           ...props.stateProps,
           records: sortedRecords,
+          // The filter field selector lists recordClass.attributes narrowed by
+          // displayInfo.attributes, so give it the merged attributes (keyed by
+          // the same ids as the normalized records).
+          recordClass: {
+            ...props.stateProps.recordClass,
+            attributes: mergedState.allHarmonizedAttributes.map(
+              (a) => a.metadata
+            ),
+          },
           allAttributes: allAttributesWithIcon,
           visibleAttributes: visibleAttributesWithIcon,
           displayInfo: {
             ...props.stateProps.displayInfo,
+            attributes: mergedState.allHarmonizedAttributes.map(
+              (a) => a.metadata.name
+            ),
             sorting: localSorting,
           },
           meta: {
@@ -706,9 +747,13 @@ function harmonizeAttributes(
 }
 
 // Returns a copy of the given harmonized attributes whose metadata.name is
-// set to displayName, so records can be normalized/keyed by displayName.
-// Exception: primary_key keeps the name 'primary_key' so WDK renders it as a link.
-function withDisplayNameAsKey(
+// set to a merged internal id: the dataset attribute name when there is one,
+// otherwise the user dataset attribute name. Records are normalized/keyed by
+// this id, so it matches the ids WDK's AnswerFilter puts in `filterAttributes`.
+// (Columns are paired across the two record classes by displayName, but display
+// names are for display only and must never be used as keys.)
+// primary_key keeps the name 'primary_key' so WDK renders it as a link.
+function withMergedIdAsKey(
   attrs: HarmonizedAttribute[]
 ): HarmonizedAttribute[] {
   return attrs.map((attr) => ({
@@ -719,9 +764,39 @@ function withDisplayNameAsKey(
         attr.datasetAttrName === 'primary_key' ||
         attr.userDatasetAttrName === 'primary_key'
           ? 'primary_key'
-          : attr.displayName,
+          : (attr.datasetAttrName ?? attr.userDatasetAttrName)!,
     },
   }));
+}
+
+// Records are keyed by merged id (see withMergedIdAsKey), so two different
+// columns must not share one. Fail loudly, naming the columns, rather than
+// letting one silently overwrite the other in every row.
+function assertUniqueMergedIds(attrs: HarmonizedAttribute[]): void {
+  const byId = new Map<string, HarmonizedAttribute[]>();
+  withMergedIdAsKey(attrs).forEach((attr) => {
+    const id = attr.metadata.name;
+    byId.set(id, [...(byId.get(id) ?? []), attr]);
+  });
+  const collisions = Array.from(byId.entries()).filter(
+    ([, group]) => group.length > 1
+  );
+  if (collisions.length === 0) return;
+
+  const details = collisions
+    .map(
+      ([id, group]) =>
+        `internal name "${id}" is used by ${group
+          .map((a) => `"${a.displayName}"`)
+          .join(' and ')}`
+    )
+    .join('; ');
+  throw new Error(
+    `Dataset and user dataset attributes clash: ${details}. ` +
+      `Columns are matched by display name, so attributes that share an ` +
+      `internal name must also share a display name. Rename one of them in ` +
+      `the dataset or userdataset record class.`
+  );
 }
 
 function normalizeRecords(
@@ -738,7 +813,7 @@ function normalizeRecords(
           ? attr.datasetAttrName
           : attr.userDatasetAttrName;
 
-      // Use metadata.name (which is now displayName) as the key
+      // Use metadata.name (the merged internal id) as the key
       const targetKey = attr.metadata.name;
 
       // If this record type doesn't have this attribute, set to null
