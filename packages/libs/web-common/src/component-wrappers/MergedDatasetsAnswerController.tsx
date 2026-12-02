@@ -102,6 +102,9 @@ export function createMergedDatasetsAnswerController(
     const [userDatasetRecordClass, setUserDatasetRecordClass] =
       useState<RecordClass | null>(null);
 
+    // Set when merging fails, so the page can say why instead of spinning forever.
+    const [mergeError, setMergeError] = useState<string | null>(null);
+
     const mergedState = useWdkService(
       async (wdkService) => {
         try {
@@ -165,6 +168,7 @@ export function createMergedDatasetsAnswerController(
             allDatasetAttrs,
             allUserDatasetAttrs
           );
+          assertUniqueMergedIds(allHarmonizedAttributes);
 
           // 4. Get question defaults to determine which to fetch initially
           const datasetDefaultAttrNames = datasetQuestion.defaultAttributes;
@@ -318,6 +322,7 @@ export function createMergedDatasetsAnswerController(
           };
         } catch (error) {
           console.error('Error fetching/merging datasets:', error);
+          setMergeError(error instanceof Error ? error.message : String(error));
           return null;
         }
       },
@@ -553,6 +558,15 @@ export function createMergedDatasetsAnswerController(
       />
     );
 
+    if (mergeError) {
+      return (
+        <div className="wdk-AnswerError" role="alert">
+          <h3>Unable to display the merged datasets table</h3>
+          <p>{mergeError}</p>
+        </div>
+      );
+    }
+
     if (!mergedState) {
       return <Loading />;
     }
@@ -756,6 +770,36 @@ function withMergedIdAsKey(
           : (attr.datasetAttrName ?? attr.userDatasetAttrName)!,
     },
   }));
+}
+
+// Records are keyed by merged id (see withMergedIdAsKey), so two different
+// columns must not share one. Fail loudly, naming the columns, rather than
+// letting one silently overwrite the other in every row.
+function assertUniqueMergedIds(attrs: HarmonizedAttribute[]): void {
+  const byId = new Map<string, HarmonizedAttribute[]>();
+  withMergedIdAsKey(attrs).forEach((attr) => {
+    const id = attr.metadata.name;
+    byId.set(id, [...(byId.get(id) ?? []), attr]);
+  });
+  const collisions = Array.from(byId.entries()).filter(
+    ([, group]) => group.length > 1
+  );
+  if (collisions.length === 0) return;
+
+  const details = collisions
+    .map(
+      ([id, group]) =>
+        `internal name "${id}" is used by ${group
+          .map((a) => `"${a.displayName}"`)
+          .join(' and ')}`
+    )
+    .join('; ');
+  throw new Error(
+    `Dataset and user dataset attributes clash: ${details}. ` +
+      `Columns are matched by display name, so attributes that share an ` +
+      `internal name must also share a display name. Rename one of them in ` +
+      `the dataset or userdataset record class.`
+  );
 }
 
 function normalizeRecords(
