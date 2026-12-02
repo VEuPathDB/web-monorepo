@@ -1,8 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { usePromise } from '@veupathdb/wdk-client/lib/Hooks/PromiseHook';
 import { safeHtml } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
+
+import { IFRAME_SANITIZE_CONFIG, withIframeAllowlist } from './iframeAllowlist';
 
 interface Props {
   url: string;
@@ -49,12 +51,15 @@ export default function ExternalContentController(props: Props) {
 
   if (content == null) return <Loading />;
 
-  return safeHtml(
-    content,
-    {
-      className: EXTERNAL_CONTENT_CONTROLLER_CLASSNAME,
-      ref,
-    },
-    'div'
+  return withIframeAllowlist(() =>
+    safeHtml(
+      content,
+      {
+        className: EXTERNAL_CONTENT_CONTROLLER_CLASSNAME,
+        ref,
+      },
+      'div',
+      IFRAME_SANITIZE_CONFIG
+    )
   );
 }
