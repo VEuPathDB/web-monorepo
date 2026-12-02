@@ -209,15 +209,16 @@ export function createMergedDatasetsAnswerController(
           // the Add/Remove Columns panel offers all of them, and adding a column
           // does not trigger a re-fetch (the useWdkService deps below are empty),
           // so any attribute missing here renders as an empty column with no error.
-          const allHarmonizedWithKeyForFetch = withMergedIdAsKey(
+          // Also reused below (step 11) to normalize records.
+          const allHarmonizedWithMergedIdAsKey = withMergedIdAsKey(
             allHarmonizedAttributes
           );
 
-          const datasetAttrsToFetch = allHarmonizedWithKeyForFetch
+          const datasetAttrsToFetch = allHarmonizedWithMergedIdAsKey
             .map((a) => a.datasetAttrName)
             .filter((name): name is string => name !== null);
 
-          const userDatasetAttrsToFetch = allHarmonizedWithKeyForFetch
+          const userDatasetAttrsToFetch = allHarmonizedWithMergedIdAsKey
             .map((a) => a.userDatasetAttrName)
             .filter((name): name is string => name !== null);
 
@@ -260,11 +261,7 @@ export function createMergedDatasetsAnswerController(
           ]);
 
           // 11. Normalize records
-          // Use allHarmonizedAttributes so all possible columns are initialized (prevents sorting errors)
-          const allHarmonizedWithMergedIdAsKey = withMergedIdAsKey(
-            allHarmonizedAttributes
-          );
-
+          // Use allHarmonizedWithMergedIdAsKey (from step 9) so all possible columns are initialized (prevents sorting errors)
           const normalizedDatasets = normalizeRecords(
             datasetsAnswer.records,
             allHarmonizedWithMergedIdAsKey,
