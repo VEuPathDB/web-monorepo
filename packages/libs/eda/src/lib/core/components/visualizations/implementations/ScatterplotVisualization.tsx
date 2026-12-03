@@ -761,6 +761,8 @@ function ScatterplotViz(props: VisualizationProps<Options>) {
           ),
           filteredCounts: filteredCounts.value,
           providedOverlayVariable,
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
           computationDescriptor: computation.descriptor,
           hideTrendlines: options?.hideTrendlines,
           overlayMin,

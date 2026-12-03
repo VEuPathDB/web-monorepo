@@ -373,6 +373,8 @@ function BarplotViz(props: VisualizationProps<Options>) {
           variable,
           filters,
           providedOverlayVariable,
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
         };
 
   const data = useCachedPromise(async (): Promise<

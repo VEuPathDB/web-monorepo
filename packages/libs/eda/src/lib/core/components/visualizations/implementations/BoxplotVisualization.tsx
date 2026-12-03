@@ -422,6 +422,8 @@ function BoxplotViz(props: VisualizationProps<Options>) {
           filteredCounts: filteredCounts.value,
           filters,
           providedOverlayVariable,
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
           computationDescriptor: computation.descriptor, // computation.visualizations is not stable
         };
 

@@ -642,6 +642,8 @@ function LineplotViz(props: VisualizationProps<Options>) {
           xAxisVariable,
           yAxisVariable,
           inputs, // includes providedOverlayVariable
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
           filters,
           filteredCounts: filteredCounts.value,
         };
