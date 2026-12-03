@@ -18,6 +18,9 @@ import { PlotScopeControl } from './PlotScopeControl';
 
 const NARROW_WIDTH = mapUi.selectionPanelWidth;
 const WIDE_WIDTH = 760;
+// the same objects every render, so a plot can memoize on its overlay source
+const MARKER_OVERLAY_SOURCE: PlotOverlaySource = { kind: 'marker' };
+const NO_OVERLAY_SOURCE: PlotOverlaySource = { kind: 'none' };
 
 interface Props {
   analysisState: AnalysisState;
@@ -179,8 +182,8 @@ function PlotList({
             overlaySource={
               plotOverlays?.[visualization.visualizationId] ??
               (markerOverlay.overlayConfig != null
-                ? { kind: 'marker' }
-                : { kind: 'none' })
+                ? MARKER_OVERLAY_SOURCE
+                : NO_OVERLAY_SOURCE)
             }
             onOverlaySourceChange={(source) =>
               onPlotOverlaysChange({

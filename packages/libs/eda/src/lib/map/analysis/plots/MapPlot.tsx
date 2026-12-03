@@ -116,11 +116,17 @@ export function MapPlot({
       ),
     [visualization.descriptor.configuration, entities, overview]
   );
-  const { overlayConfig, note } = resolveOverlay(
-    overlaySource,
-    markerOverlay.overlayConfig,
-    derivedChoices,
-    incompatible
+  // memoized: a derived overlay is a new object each time, and the plugins
+  // are rebuilt whenever the overlay config changes
+  const { overlayConfig, note } = useMemo(
+    () =>
+      resolveOverlay(
+        overlaySource,
+        markerOverlay.overlayConfig,
+        derivedChoices,
+        incompatible
+      ),
+    [overlaySource, markerOverlay.overlayConfig, derivedChoices, incompatible]
   );
   const overlayHelp = useMemo(() => {
     switch (overlaySource.kind) {
