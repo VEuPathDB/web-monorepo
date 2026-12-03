@@ -713,6 +713,10 @@ function MapAnalysisImpl(props: ImplProps) {
   // The marker overlay the plots can follow, live. Bubble markers have none
   // (their color is a size), and markers that can't be drawn have none. The
   // query key matches the marker layers', so the result is shared with them.
+  const isMarkerOverlayAvailable =
+    activeMarkerConfiguration != null &&
+    activeMarkerConfiguration.type !== 'bubble' &&
+    activeVariableIsOnLineage;
   const markerOverlayConfigQuery = useDistributionOverlayConfig(
     {
       studyId,
@@ -733,22 +737,21 @@ function MapAnalysisImpl(props: ImplProps) {
           ? activeMarkerConfiguration.selectedValues
           : undefined,
     },
-    {
-      enabled:
-        activeMarkerConfiguration != null &&
-        activeMarkerConfiguration.type !== 'bubble' &&
-        activeVariableIsOnLineage &&
-        isPlotsPanelOpen,
-    }
+    { enabled: isMarkerOverlayAvailable && isPlotsPanelOpen }
   );
   const markerOverlay = useMemo(
     () => ({
-      overlayConfig: markerOverlayConfigQuery.data,
+      // a disabled query keeps its last data (keepPreviousData), e.g. the pie
+      // overlay after switching to bubbles, so don't use it then
+      overlayConfig: isMarkerOverlayAvailable
+        ? markerOverlayConfigQuery.data
+        : undefined,
       variableName: findEntityAndVariable(
         activeMarkerConfiguration?.selectedVariable
       )?.variable.displayName,
     }),
     [
+      isMarkerOverlayAvailable,
       markerOverlayConfigQuery.data,
       findEntityAndVariable,
       activeMarkerConfiguration?.selectedVariable,
