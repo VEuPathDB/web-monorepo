@@ -167,7 +167,7 @@ export const AppState = t.intersection([
     plotsCollapsed: t.record(t.string, t.boolean),
     /** the right-hand drawer: which tab, or none. Unset: opens on the
      * Selection tab only if something is selected */
-    rightPanel: t.keyof({ selection: null, plots: null, none: null }),
+    rightDrawerTab: t.keyof({ selection: null, plots: null, none: null }),
     /** is the Plots tab in its wide form? */
     isPlotsPanelWide: t.boolean,
     /** is the legend collapsed to its header? */
@@ -185,15 +185,15 @@ export type AppState = t.TypeOf<typeof AppState>;
  * drawer has been opened or closed, it is open (on Selection) only if
  * something is selected.
  */
-export function openRightPanel({
-  rightPanel,
+export function activeRightDrawerTab({
+  rightDrawerTab,
   selection,
-}: Pick<AppState, 'rightPanel' | 'selection'>):
+}: Pick<AppState, 'rightDrawerTab' | 'selection'>):
   | 'selection'
   | 'plots'
   | undefined {
-  if (rightPanel === 'none') return undefined;
-  return rightPanel ?? (selection != null ? 'selection' : undefined);
+  if (rightDrawerTab === 'none') return undefined;
+  return rightDrawerTab ?? (selection != null ? 'selection' : undefined);
 }
 
 export function makeDefaultMarkerConfigurations(

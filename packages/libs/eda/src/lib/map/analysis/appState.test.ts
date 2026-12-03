@@ -2,7 +2,7 @@ import { isRight } from 'fp-ts/lib/Either';
 import {
   AppState,
   makeDefaultMarkerConfigurations,
-  openRightPanel,
+  activeRightDrawerTab,
 } from './appState';
 
 // A map UI state as saved by the previous (pre-redesign) map, including
@@ -184,7 +184,7 @@ describe('AppState page-layout fields', () => {
   it('decodes the saved layout of the right drawer, legend and notes', () => {
     const decoded = AppState.decode({
       ...base,
-      rightPanel: 'plots',
+      rightDrawerTab: 'plots',
       isPlotsPanelWide: true,
       plotsCollapsed: { v1: true },
       isLegendCollapsed: true,
@@ -194,22 +194,26 @@ describe('AppState page-layout fields', () => {
   });
 
   it('rejects an unknown right drawer tab', () => {
-    expect(isRight(AppState.decode({ ...base, rightPanel: 'other' }))).toBe(
+    expect(isRight(AppState.decode({ ...base, rightDrawerTab: 'other' }))).toBe(
       false
     );
   });
 });
 
-describe('openRightPanel', () => {
+describe('activeRightDrawerTab', () => {
   const selection = { geoEntityId: 'geo', prefixes: ['abc'] };
 
   it('is the saved tab, or closed when saved as none', () => {
-    expect(openRightPanel({ rightPanel: 'plots', selection })).toBe('plots');
-    expect(openRightPanel({ rightPanel: 'none', selection })).toBeUndefined();
+    expect(activeRightDrawerTab({ rightDrawerTab: 'plots', selection })).toBe(
+      'plots'
+    );
+    expect(
+      activeRightDrawerTab({ rightDrawerTab: 'none', selection })
+    ).toBeUndefined();
   });
 
   it('opens on Selection, when never set, only if something is selected', () => {
-    expect(openRightPanel({ selection })).toBe('selection');
-    expect(openRightPanel({})).toBeUndefined();
+    expect(activeRightDrawerTab({ selection })).toBe('selection');
+    expect(activeRightDrawerTab({})).toBeUndefined();
   });
 });

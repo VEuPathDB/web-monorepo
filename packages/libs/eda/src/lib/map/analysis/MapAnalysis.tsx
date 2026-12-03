@@ -43,7 +43,7 @@ import {
   MapSelection,
   MarkerConfiguration,
   MarkerType,
-  openRightPanel,
+  activeRightDrawerTab,
 } from './appState';
 import { useAppState } from './useAppState';
 import Subsetting from '../../workspace/Subsetting';
@@ -576,10 +576,11 @@ function MapAnalysisImpl(props: ImplProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNotesSheetActive]);
   // the right-hand drawer: the selection's records, or the plots, saved with
-  // the analysis (see openRightPanel)
-  const rightPanel: RightDrawerTab | undefined = openRightPanel(appState);
+  // the analysis (see activeRightDrawerTab)
+  const rightDrawerTab: RightDrawerTab | undefined =
+    activeRightDrawerTab(appState);
   // a function is given the latest open tab, not this render's
-  const setRightPanel = useCallback(
+  const setRightDrawerTab = useCallback(
     (
       next:
         | RightDrawerTab
@@ -587,14 +588,15 @@ function MapAnalysisImpl(props: ImplProps) {
         | ((current: RightDrawerTab | undefined) => RightDrawerTab | undefined)
     ) =>
       updateAppState((current) => ({
-        rightPanel:
-          (typeof next === 'function' ? next(openRightPanel(current)) : next) ??
-          'none',
+        rightDrawerTab:
+          (typeof next === 'function'
+            ? next(activeRightDrawerTab(current))
+            : next) ?? 'none',
       })),
     [updateAppState]
   );
-  const isSelectionPanelOpen = rightPanel === 'selection';
-  const isPlotsPanelOpen = rightPanel === 'plots';
+  const isSelectionPanelOpen = rightDrawerTab === 'selection';
+  const isPlotsPanelOpen = rightDrawerTab === 'plots';
   const closeSheet = useCallback(() => setActiveSheet(undefined), []);
 
   const handleRailSelect = (id: RailId) => {
@@ -668,8 +670,10 @@ function MapAnalysisImpl(props: ImplProps) {
   // selecting opens the Selection tab, but never takes over the Plots tab
   const openSelectionPanel = useCallback(
     () =>
-      setRightPanel((current) => (current === 'plots' ? current : 'selection')),
-    [setRightPanel]
+      setRightDrawerTab((current) =>
+        current === 'plots' ? current : 'selection'
+      ),
+    [setRightDrawerTab]
   );
   const showMarkerContextPopup = useCallback(
     (marker: MarkerSummary) =>
@@ -1256,13 +1260,13 @@ function MapAnalysisImpl(props: ImplProps) {
                           onClearSelection={selection.clearSelection}
                           isSelectionPanelOpen={isSelectionPanelOpen}
                           onToggleSelectionPanel={() =>
-                            setRightPanel(
+                            setRightDrawerTab(
                               isSelectionPanelOpen ? undefined : 'selection'
                             )
                           }
                           isPlotsPanelOpen={isPlotsPanelOpen}
                           onTogglePlotsPanel={() =>
-                            setRightPanel(
+                            setRightDrawerTab(
                               isPlotsPanelOpen ? undefined : 'plots'
                             )
                           }
@@ -1298,7 +1302,7 @@ function MapAnalysisImpl(props: ImplProps) {
                           </LegendCard>
                         )}
                       </div>
-                      {rightPanel != null && (
+                      {rightDrawerTab != null && (
                         <div
                           css={{
                             display: 'flex',
@@ -1309,8 +1313,8 @@ function MapAnalysisImpl(props: ImplProps) {
                           }}
                         >
                           <RightDrawerTabs
-                            active={rightPanel}
-                            onSelect={setRightPanel}
+                            active={rightDrawerTab}
+                            onSelect={setRightDrawerTab}
                           />
                           {isPlotsPanelOpen && (
                             <PlotsPanel
@@ -1336,7 +1340,7 @@ function MapAnalysisImpl(props: ImplProps) {
                               totalCounts={totalCounts}
                               filteredCounts={filteredCounts}
                               toggleStarredVariable={toggleStarredVariable}
-                              onClose={() => setRightPanel(undefined)}
+                              onClose={() => setRightDrawerTab(undefined)}
                             />
                           )}
                           {isSelectionPanelOpen && (
@@ -1356,7 +1360,7 @@ function MapAnalysisImpl(props: ImplProps) {
                                 setActiveSheet('create-variables')
                               }
                               onZoomTo={zoomTo}
-                              onClose={() => setRightPanel(undefined)}
+                              onClose={() => setRightDrawerTab(undefined)}
                             />
                           )}
                         </div>
