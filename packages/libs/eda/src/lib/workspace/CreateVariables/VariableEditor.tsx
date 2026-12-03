@@ -311,9 +311,8 @@ export function VariableEditor({
   }
 
   function save() {
-    // UI settings go first. Their setter is built with skipServerCreate =
-    // true, so if it ran second it would cancel the create of an unsaved
-    // analysis that setDerivedVariables schedules.
+    // UI settings don't save an unsaved analysis on their own; the derived
+    // variable below does (`true`), and that saves these settings too.
     analysisState.setVariableUISettings((current) =>
       writeGroupUISettings(
         current,
@@ -321,9 +320,6 @@ export function VariableEditor({
         drafts.map((d) => d.uiSettings)
       )
     );
-    // This also creates an unsaved analysis first: the setter is built with
-    // skipServerCreate = false (hooks/analysis.ts). The `true` argument is
-    // ignored by useSetter; it is passed to state the intent.
     analysisState.setDerivedVariables(
       (previous) => upsertSpec(previous, toStoredSpec(draft, entities)),
       true
@@ -335,7 +331,6 @@ export function VariableEditor({
 
   function confirmDelete() {
     setConfirmingDelete(false);
-    // UI settings first, as in save().
     analysisState.setVariableUISettings((current) =>
       writeGroupUISettings(current, spec.variableId, [])
     );
