@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { Route, Switch, Redirect, useHistory } from 'react-router';
 import { Link, useLocation, useRouteMatch } from 'react-router-dom';
 import { AnalysisState, useDataClient } from '../core';
@@ -30,6 +30,10 @@ export interface Props {
 }
 
 type GroupedAppsArray = [string, Computation[]][];
+
+function hasComputationOfType(computations: Computation[], type: string) {
+  return computations.some((c) => c.descriptor.type === type);
+}
 
 /**
  * Handles delegating to a UI component based on the route.
@@ -79,6 +83,33 @@ export function ComputationRoute(props: Props) {
     return Object.entries(groupingObject);
   }, [analysisState]);
 
+  // In single app mode the analysis needs a computation of that app. Adding
+  // one doesn't save a new analysis: just opening the page shouldn't.
+  const { analysis, setComputations } = analysisState;
+  const singleAppComputationMissing =
+    singleAppMode != null &&
+    analysis != null &&
+    !hasComputationOfType(analysis.descriptor.computations, singleAppMode);
+  useEffect(() => {
+    if (!singleAppComputationMissing || singleAppMode == null) return;
+    setComputations(
+      (computations) =>
+        // the check again, so a repeat run adds nothing
+        hasComputationOfType(computations, singleAppMode)
+          ? computations
+          : computations.concat(
+              createComputation(
+                singleAppMode,
+                undefined,
+                computations,
+                [],
+                singleAppMode === 'pass' ? 'pass-through' : singleAppMode
+              )
+            ),
+      false
+    );
+  }, [singleAppComputationMissing, singleAppMode, setComputations]);
+
   const history = useHistory();
   const onVisualizationCreated = useCallback(
     (visualizationId: string, computationId: string) => {
@@ -106,22 +137,8 @@ export function ComputationRoute(props: Props) {
               (c) => c.descriptor.type === singleAppMode
             );
 
-          if (singleAppComputation == null) {
-            analysisState.setComputations(
-              (computations) =>
-                computations.concat(
-                  createComputation(
-                    singleAppMode,
-                    undefined,
-                    computations,
-                    [],
-                    singleAppMode === 'pass' ? 'pass-through' : singleAppMode
-                  )
-                ),
-              false
-            );
-            return <Loading />;
-          }
+          // added by the effect above
+          if (singleAppComputation == null) return <Loading />;
 
           // Note: the pass app's id will be 'pass-through' for backwards compatability
           const singleAppComputationId = singleAppComputation.computationId;
