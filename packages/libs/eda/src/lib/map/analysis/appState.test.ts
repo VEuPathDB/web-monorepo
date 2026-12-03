@@ -1,5 +1,9 @@
 import { isRight } from 'fp-ts/lib/Either';
-import { AppState, makeDefaultMarkerConfigurations } from './appState';
+import {
+  AppState,
+  makeDefaultMarkerConfigurations,
+  openRightPanel,
+} from './appState';
 
 // A map UI state as saved by the previous (pre-redesign) map, including
 // the floating panel, mega-study and per-marker selection settings that
@@ -193,5 +197,19 @@ describe('AppState page-layout fields', () => {
     expect(isRight(AppState.decode({ ...base, rightPanel: 'other' }))).toBe(
       false
     );
+  });
+});
+
+describe('openRightPanel', () => {
+  const selection = { geoEntityId: 'geo', prefixes: ['abc'] };
+
+  it('is the saved tab, or closed when saved as none', () => {
+    expect(openRightPanel({ rightPanel: 'plots', selection })).toBe('plots');
+    expect(openRightPanel({ rightPanel: 'none', selection })).toBeUndefined();
+  });
+
+  it('opens on Selection, when never set, only if something is selected', () => {
+    expect(openRightPanel({ selection })).toBe('selection');
+    expect(openRightPanel({})).toBeUndefined();
   });
 });

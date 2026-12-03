@@ -180,6 +180,22 @@ export const AppState = t.intersection([
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export type AppState = t.TypeOf<typeof AppState>;
 
+/**
+ * The right-hand drawer's open tab, or undefined when it is closed. Until the
+ * drawer has been opened or closed, it is open (on Selection) only if
+ * something is selected.
+ */
+export function openRightPanel({
+  rightPanel,
+  selection,
+}: Pick<AppState, 'rightPanel' | 'selection'>):
+  | 'selection'
+  | 'plots'
+  | undefined {
+  if (rightPanel === 'none') return undefined;
+  return rightPanel ?? (selection != null ? 'selection' : undefined);
+}
+
 export function makeDefaultMarkerConfigurations(
   defaultVariable: VariableDescriptor
 ): MarkerConfiguration[] {

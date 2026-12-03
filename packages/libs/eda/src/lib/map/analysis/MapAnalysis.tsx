@@ -43,6 +43,7 @@ import {
   MapSelection,
   MarkerConfiguration,
   MarkerType,
+  openRightPanel,
 } from './appState';
 import { useAppState } from './useAppState';
 import Subsetting from '../../workspace/Subsetting';
@@ -320,7 +321,6 @@ function MapAnalysisImpl(props: ImplProps) {
     setPlotOverlays,
     setPlotControlsHidden,
     setPlotsCollapsed,
-    setRightPanel: saveRightPanel,
     setIsPlotsPanelWide,
     setIsLegendCollapsed,
     setIsNotesOpen,
@@ -575,26 +575,23 @@ function MapAnalysisImpl(props: ImplProps) {
       setIsNotesOpen(isNotesSheetActive);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNotesSheetActive]);
-  // the right-hand drawer: the selection's records, or the plots. It is
-  // saved with the analysis; until it has been set, it opens (on Selection)
-  // only if something is selected.
-  const savedRightPanel = appState.rightPanel;
-  const rightPanel: RightDrawerTab | undefined =
-    savedRightPanel === 'none'
-      ? undefined
-      : savedRightPanel ??
-        (appState.selection != null ? 'selection' : undefined);
+  // the right-hand drawer: the selection's records, or the plots, saved with
+  // the analysis (see openRightPanel)
+  const rightPanel: RightDrawerTab | undefined = openRightPanel(appState);
+  // a function is given the latest open tab, not this render's
   const setRightPanel = useCallback(
     (
       next:
         | RightDrawerTab
         | undefined
         | ((current: RightDrawerTab | undefined) => RightDrawerTab | undefined)
-    ) => {
-      const value = typeof next === 'function' ? next(rightPanel) : next;
-      saveRightPanel(value ?? 'none');
-    },
-    [rightPanel, saveRightPanel]
+    ) =>
+      updateAppState((current) => ({
+        rightPanel:
+          (typeof next === 'function' ? next(openRightPanel(current)) : next) ??
+          'none',
+      })),
+    [updateAppState]
   );
   const isSelectionPanelOpen = rightPanel === 'selection';
   const isPlotsPanelOpen = rightPanel === 'plots';
