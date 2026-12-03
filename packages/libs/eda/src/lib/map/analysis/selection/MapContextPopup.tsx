@@ -2,12 +2,13 @@
  * Map children (must be rendered inside <MapVEuMap>) for right-click
  * coordinate popups and programmatic zooming.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Popup, useMap, useMapEvents } from 'react-leaflet';
 import { LatLngBounds } from 'leaflet';
 import { Bounds } from '@veupathdb/components/lib/map/Types';
 import { Coordinates, TextButton, mapUi } from '../layout/ui';
 import { MarkerSummary } from '../mapTypes/types';
+import { boundsToRefit } from '../utils/viewportRestore';
 import { isPointLike, wrapLongitude } from '../utils/coordinates';
 
 export type ContextPopupTarget =
@@ -144,6 +145,36 @@ export function MapFitBounds({ request }: { request?: { bounds: Bounds } }) {
       { padding: [40, 40], maxZoom: 16 }
     );
   }, [map, request]);
+  return null;
+}
+
+/**
+ * Once, as the map first appears: if the window or panels are a different size
+ * from when the view was saved (or shared), fit the saved area to the map as it
+ * is now, so the same place is in view, if at another zoom level.
+ */
+export function MapRestoreView({ saved }: { saved?: Bounds }) {
+  const map = useMap();
+  // only the first value matters: later bounds are the user's own moves
+  const [initial] = useState(saved);
+  useEffect(() => {
+    if (initial == null) return;
+    map.invalidateSize({ pan: false });
+    const shown = map.getBounds();
+    const shownBounds = {
+      southWest: { lat: shown.getSouth(), lng: shown.getWest() },
+      northEast: { lat: shown.getNorth(), lng: shown.getEast() },
+    };
+    const target = boundsToRefit(shownBounds, initial);
+    if (target == null) return;
+    map.fitBounds(
+      new LatLngBounds(
+        [target.southWest.lat, target.southWest.lng],
+        [target.northEast.lat, target.northEast.lng]
+      ).pad(-0.01),
+      { animate: false }
+    );
+  }, [map, initial]);
   return null;
 }
 

@@ -18,6 +18,8 @@ const cx = makeClassNameHelper('CreateVariables');
 
 interface Props {
   analysisState: AnalysisState;
+  /** where variables made here can be used, for the note (default "Visualize") */
+  usedIn?: string;
 }
 
 type Selection =
@@ -25,7 +27,10 @@ type Selection =
   | { kind: 'new'; spec: FilterDefinedGroupsSpec };
 
 /** The "Create variables" tab: the analysis's grouping variables and an editor for one. */
-export default function CreateVariables({ analysisState }: Props) {
+export default function CreateVariables({
+  analysisState,
+  usedIn = 'Visualize',
+}: Props) {
   const { rootEntity } = useStudyMetadata();
   const derivedVariables = analysisState.analysis?.descriptor.derivedVariables;
   const { supported, unsupported } = useMemo(() => {
@@ -118,7 +123,7 @@ export default function CreateVariables({ analysisState }: Props) {
           }
         />
         <p className={cx('-Note')}>
-          Variables made here can be used in Visualize, not for subsetting.
+          Variables made here can be used in {usedIn}, not for subsetting.
         </p>
       </div>
       <div className={cx('-EditorPane')}>

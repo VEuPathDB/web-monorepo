@@ -1,6 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { Route, Switch, Redirect, useHistory } from 'react-router';
-import { Link, useRouteMatch } from 'react-router-dom';
+import { Link, useLocation, useRouteMatch } from 'react-router-dom';
 import { AnalysisState, useDataClient } from '../core';
 import { ComputationInstance } from '../core/components/computations/ComputationInstance';
 import { plugins } from '../core/components/computations/plugins';
@@ -17,6 +17,7 @@ import { Computation } from '../core/types/visualization';
 import Path from 'path';
 import { createComputation } from '../core/components/computations/Utils';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
+import { MapPlotsNotice } from './MapPlotsNotice';
 
 export interface Props {
   analysisState: AnalysisState;
@@ -24,9 +25,15 @@ export interface Props {
   filteredCounts: PromiseHookState<EntityCounts>;
   geoConfigs: GeoConfig[];
   singleAppMode?: string;
+  /** link to this analysis's map, if it has one */
+  mapLink?: string;
 }
 
 type GroupedAppsArray = [string, Computation[]][];
+
+function hasComputationOfType(computations: Computation[], type: string) {
+  return computations.some((c) => c.descriptor.type === type);
+}
 
 /**
  * Handles delegating to a UI component based on the route.
@@ -34,6 +41,7 @@ type GroupedAppsArray = [string, Computation[]][];
 export function ComputationRoute(props: Props) {
   const { analysisState, singleAppMode } = props;
   const { url } = useRouteMatch();
+  const { pathname } = useLocation();
   const dataClient = useDataClient();
   const { wdkService } = useNonNullableContext(WdkDependenciesContext);
 
@@ -75,6 +83,33 @@ export function ComputationRoute(props: Props) {
     return Object.entries(groupingObject);
   }, [analysisState]);
 
+  // In single app mode the analysis needs a computation of that app. Adding
+  // one doesn't save a new analysis: just opening the page shouldn't.
+  const { analysis, setComputations } = analysisState;
+  const singleAppComputationMissing =
+    singleAppMode != null &&
+    analysis != null &&
+    !hasComputationOfType(analysis.descriptor.computations, singleAppMode);
+  useEffect(() => {
+    if (!singleAppComputationMissing || singleAppMode == null) return;
+    setComputations(
+      (computations) =>
+        // the check again, so a repeat run adds nothing
+        hasComputationOfType(computations, singleAppMode)
+          ? computations
+          : computations.concat(
+              createComputation(
+                singleAppMode,
+                undefined,
+                computations,
+                [],
+                singleAppMode === 'pass' ? 'pass-through' : singleAppMode
+              )
+            ),
+      false
+    );
+  }, [singleAppComputationMissing, singleAppMode, setComputations]);
+
   const history = useHistory();
   const onVisualizationCreated = useCallback(
     (visualizationId: string, computationId: string) => {
@@ -102,22 +137,8 @@ export function ComputationRoute(props: Props) {
               (c) => c.descriptor.type === singleAppMode
             );
 
-          if (singleAppComputation == null) {
-            analysisState.setComputations(
-              (computations) =>
-                computations.concat(
-                  createComputation(
-                    singleAppMode,
-                    undefined,
-                    computations,
-                    [],
-                    singleAppMode === 'pass' ? 'pass-through' : singleAppMode
-                  )
-                ),
-              false
-            );
-            return <Loading />;
-          }
+          // added by the effect above
+          if (singleAppComputation == null) return <Loading />;
 
           // Note: the pass app's id will be 'pass-through' for backwards compatability
           const singleAppComputationId = singleAppComputation.computationId;
@@ -125,15 +146,25 @@ export function ComputationRoute(props: Props) {
           const plugin = apps[0] && plugins[apps[0].name];
           if (apps[0] == null || plugin == null)
             return <div>Cannot find app!</div>;
+          // the notice belongs on the list of visualizations, not on one of them
+          const isListPage = pathname.replace(/\/$/, '') === url;
           return (
-            <ComputationInstance
-              {...props}
-              baseUrl={url}
-              computationId={singleAppComputationId}
-              computationAppOverview={apps[0]}
-              visualizationPlugins={plugin.visualizationPlugins}
-              isSingleAppMode={!!singleAppMode}
-            />
+            <>
+              {isListPage && (
+                <MapPlotsNotice
+                  computations={analysisState.analysis.descriptor.computations}
+                  mapLink={props.mapLink}
+                />
+              )}
+              <ComputationInstance
+                {...props}
+                baseUrl={url}
+                computationId={singleAppComputationId}
+                computationAppOverview={apps[0]}
+                visualizationPlugins={plugin.visualizationPlugins}
+                isSingleAppMode={!!singleAppMode}
+              />
+            </>
           );
         } else {
           return (
@@ -154,6 +185,12 @@ export function ComputationRoute(props: Props) {
                       />
                     </Link>
                   </div>
+                  <MapPlotsNotice
+                    computations={
+                      analysisState.analysis?.descriptor.computations ?? []
+                    }
+                    mapLink={props.mapLink}
+                  />
                   {
                     /* 
                       Here we're mapping over the grouped apps such that the computation instances are

@@ -642,6 +642,8 @@ function LineplotViz(props: VisualizationProps<Options>) {
           xAxisVariable,
           yAxisVariable,
           inputs, // includes providedOverlayVariable
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
           filters,
           filteredCounts: filteredCounts.value,
         };
@@ -1663,6 +1665,10 @@ function LineplotViz(props: VisualizationProps<Options>) {
         {!hideInputsAndControls && (
           <InputVariables
             inputs={inputs}
+            // the map shows its own overlay picker instead
+            hiddenInputs={
+              options?.hideOverlayInput ? ['overlayVariable'] : undefined
+            }
             customSections={[
               {
                 title: (
@@ -2523,8 +2529,8 @@ function processZeroOverZeroData(
         // The odd key typecasting here is necessary because of a quirk of the
         // Array.includes function type
         if (
-          !arrayKeys.includes(key as typeof arrayKeys[number]) &&
-          !otherKeys.includes(key as typeof otherKeys[number])
+          !arrayKeys.includes(key as (typeof arrayKeys)[number]) &&
+          !otherKeys.includes(key as (typeof otherKeys)[number])
         )
           throw new Error(
             'Unexpected key in linePlotData series. If this is a new valid key, add it to one of the two key arrays in the code where this error is thrown.'
@@ -2549,7 +2555,7 @@ function processZeroOverZeroData(
           ...arrayKeys.reduce((newObj, arrayKey) => {
             newObj[arrayKey] = [];
             return newObj;
-          }, {} as Pick<LineplotResponse['lineplot']['data'][number], typeof arrayKeys[number]>),
+          }, {} as Pick<LineplotResponse['lineplot']['data'][number], (typeof arrayKeys)[number]>),
         };
         // We don't want error bars on 0/0 points
         delete zeroSeries['errorBars'];
@@ -2562,7 +2568,7 @@ function processZeroOverZeroData(
 
               if (array !== undefined && destinationArray !== undefined) {
                 const value = array[dataPointIndex];
-                (destinationArray as typeof value[]).push(value);
+                (destinationArray as (typeof value)[]).push(value);
               }
             });
           }

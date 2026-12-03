@@ -1,4 +1,9 @@
-import { Gesture, HighlightOff, ViewList } from '@material-ui/icons';
+import {
+  Gesture,
+  HighlightOff,
+  InsertChart,
+  ViewList,
+} from '@material-ui/icons';
 import { IconButton, mapUi } from '../layout/ui';
 
 interface Props {
@@ -10,6 +15,8 @@ interface Props {
   onClearSelection: () => void;
   isSelectionPanelOpen: boolean;
   onToggleSelectionPanel: () => void;
+  isPlotsPanelOpen: boolean;
+  onTogglePlotsPanel: () => void;
 }
 
 const modifierKey =
@@ -29,6 +36,8 @@ export function MapSelectionToolbar({
   onClearSelection,
   isSelectionPanelOpen,
   onToggleSelectionPanel,
+  isPlotsPanelOpen,
+  onTogglePlotsPanel,
 }: Props) {
   const hint = lassoActive
     ? `Drag around markers to select them (hold ${modifierKey} to add). Esc to cancel.`
@@ -102,6 +111,14 @@ export function MapSelectionToolbar({
           onClick={onToggleSelectionPanel}
         >
           <ViewList />
+        </IconButton>
+        <IconButton
+          title={isPlotsPanelOpen ? 'Hide the plots' : 'Show plots'}
+          label="Plots"
+          active={isPlotsPanelOpen}
+          onClick={onTogglePlotsPanel}
+        >
+          <InsertChart />
         </IconButton>
       </div>
       <div

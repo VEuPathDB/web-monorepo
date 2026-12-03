@@ -6,6 +6,11 @@
  * `onLassoFinished` and the tool switches itself off (`onDeactivated`).
  * Escape cancels. Unlike GeoShapeSelect (the lasso *filter* editor used in
  * the EDA subsetting UI), no shape is kept on the map afterwards.
+ *
+ * Both this and GeoShapeSelect import leaflet-lasso on purpose: they serve
+ * different lifecycles (a transient marker-selection gesture here, a persisted,
+ * editable filter shape there), so the little they share (the lasso event
+ * cast) is not worth a common abstraction.
  */
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
