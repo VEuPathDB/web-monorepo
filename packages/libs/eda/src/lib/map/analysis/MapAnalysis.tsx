@@ -672,7 +672,7 @@ function MapAnalysisImpl(props: ImplProps) {
   const openSelectionPanel = useCallback(
     () =>
       setRightPanel((current) => (current === 'plots' ? current : 'selection')),
-    []
+    [setRightPanel]
   );
   const showMarkerContextPopup = useCallback(
     (marker: MarkerSummary) =>
