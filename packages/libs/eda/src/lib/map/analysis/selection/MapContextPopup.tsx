@@ -8,7 +8,7 @@ import { LatLngBounds } from 'leaflet';
 import { Bounds } from '@veupathdb/components/lib/map/Types';
 import { Coordinates, TextButton, mapUi } from '../layout/ui';
 import { MarkerSummary } from '../mapTypes/types';
-import { needsRefit } from '../utils/viewportRestore';
+import { boundsToRefit } from '../utils/viewportRestore';
 import { isPointLike, wrapLongitude } from '../utils/coordinates';
 
 export type ContextPopupTarget =
@@ -165,11 +165,12 @@ export function MapRestoreView({ saved }: { saved?: Bounds }) {
       southWest: { lat: shown.getSouth(), lng: shown.getWest() },
       northEast: { lat: shown.getNorth(), lng: shown.getEast() },
     };
-    if (!needsRefit(shownBounds, initial)) return;
+    const target = boundsToRefit(shownBounds, initial);
+    if (target == null) return;
     map.fitBounds(
       new LatLngBounds(
-        [initial.southWest.lat, initial.southWest.lng],
-        [initial.northEast.lat, initial.northEast.lng]
+        [target.southWest.lat, target.southWest.lng],
+        [target.northEast.lat, target.northEast.lng]
       ).pad(-0.01),
       { animate: false }
     );
