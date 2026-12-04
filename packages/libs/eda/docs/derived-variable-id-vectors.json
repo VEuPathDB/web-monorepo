@@ -1,0 +1,181 @@
+{
+  "description": "Derived variable id test vectors. Byte-identical copies live in web-monorepo (packages/libs/eda/src/lib/core/derivedVariables/derived-variable-id-vectors.json) and service-eda (src/test/resources/derived-variable-id-vectors.json). See packages/libs/eda/docs/derived-variable-ids-design.md section 4.",
+  "vectors": [
+    {
+      "name": "basic filterDefinedGroups spec",
+      "studyId": "SCORECX01-1",
+      "studyVersion": "",
+      "spec": {
+        "entityId": "PCO_0000024",
+        "variableId": "not-hashed",
+        "functionName": "filterDefinedGroups",
+        "displayName": "Region",
+        "config": {
+          "unmappedValue": "Other",
+          "groups": [
+            {
+              "label": "East",
+              "filters": [
+                {
+                  "type": "stringSet",
+                  "entityId": "PCO_0000024",
+                  "variableId": "EUPATH_0000141",
+                  "stringSet": ["a", "b"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "canonical": "[\"dv1\",\"SCORECX01-1\",\"\",\"PCO_0000024\",\"filterDefinedGroups\",{\"groups\":[{\"filters\":[{\"entityId\":\"PCO_0000024\",\"stringSet\":[\"a\",\"b\"],\"type\":\"stringSet\",\"variableId\":\"EUPATH_0000141\"}],\"label\":\"East\"}],\"unmappedValue\":\"Other\"}]",
+      "id": "DV_e9270a9d7b1cf8ce1bbb8a89dec51249"
+    },
+    {
+      "name": "null studyVersion and another displayName give the basic id",
+      "studyId": "SCORECX01-1",
+      "studyVersion": null,
+      "spec": {
+        "entityId": "PCO_0000024",
+        "variableId": "not-hashed-either",
+        "functionName": "filterDefinedGroups",
+        "displayName": "Another name",
+        "config": {
+          "groups": [
+            {
+              "filters": [
+                {
+                  "variableId": "EUPATH_0000141",
+                  "stringSet": ["a", "b"],
+                  "entityId": "PCO_0000024",
+                  "type": "stringSet"
+                }
+              ],
+              "label": "East"
+            }
+          ],
+          "unmappedValue": "Other"
+        }
+      },
+      "canonical": "[\"dv1\",\"SCORECX01-1\",\"\",\"PCO_0000024\",\"filterDefinedGroups\",{\"groups\":[{\"filters\":[{\"entityId\":\"PCO_0000024\",\"stringSet\":[\"a\",\"b\"],\"type\":\"stringSet\",\"variableId\":\"EUPATH_0000141\"}],\"label\":\"East\"}],\"unmappedValue\":\"Other\"}]",
+      "id": "DV_e9270a9d7b1cf8ce1bbb8a89dec51249"
+    },
+    {
+      "name": "non-empty studyVersion",
+      "studyId": "SCORECX01-1",
+      "studyVersion": "2026-11-01",
+      "spec": {
+        "entityId": "PCO_0000024",
+        "variableId": "not-hashed",
+        "functionName": "filterDefinedGroups",
+        "displayName": "Region",
+        "config": {
+          "unmappedValue": "Other",
+          "groups": [
+            {
+              "label": "East",
+              "filters": [
+                {
+                  "type": "stringSet",
+                  "entityId": "PCO_0000024",
+                  "variableId": "EUPATH_0000141",
+                  "stringSet": ["a", "b"]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "canonical": "[\"dv1\",\"SCORECX01-1\",\"2026-11-01\",\"PCO_0000024\",\"filterDefinedGroups\",{\"groups\":[{\"filters\":[{\"entityId\":\"PCO_0000024\",\"stringSet\":[\"a\",\"b\"],\"type\":\"stringSet\",\"variableId\":\"EUPATH_0000141\"}],\"label\":\"East\"}],\"unmappedValue\":\"Other\"}]",
+      "id": "DV_f4c4d6a8d148945a6181512cf96c4e40"
+    },
+    {
+      "name": "null members dropped at every depth, null array elements kept",
+      "studyId": "S",
+      "studyVersion": "",
+      "spec": {
+        "entityId": "E",
+        "variableId": "x",
+        "functionName": "test",
+        "displayName": "Nulls",
+        "config": { "a": null, "b": { "c": null, "d": 1 }, "e": [null, 1, { "f": null }] }
+      },
+      "canonical": "[\"dv1\",\"S\",\"\",\"E\",\"test\",{\"b\":{\"d\":1},\"e\":[null,1,{}]}]",
+      "id": "DV_c393c6d842f6b80e1e06e7375f5462d0"
+    },
+    {
+      "name": "numbers in ECMAScript form",
+      "studyId": "S",
+      "studyVersion": "",
+      "spec": {
+        "entityId": "E",
+        "variableId": "x",
+        "functionName": "test",
+        "displayName": "Numbers",
+        "config": {
+          "int": 1,
+          "intDotZero": 1.0,
+          "half": 0.5,
+          "neg": -2.5,
+          "big": 1e21,
+          "small": 1e-7,
+          "negZero": -0
+        }
+      },
+      "canonical": "[\"dv1\",\"S\",\"\",\"E\",\"test\",{\"big\":1e+21,\"half\":0.5,\"int\":1,\"intDotZero\":1,\"neg\":-2.5,\"negZero\":0,\"small\":1e-7}]",
+      "id": "DV_83986563f808e830342f8129aa6a1c6c"
+    },
+    {
+      "name": "string escapes, non-ASCII and UTF-16 key order",
+      "studyId": "S",
+      "studyVersion": "",
+      "spec": {
+        "entityId": "E",
+        "variableId": "x",
+        "functionName": "test",
+        "displayName": "Strings",
+        "config": {
+          "z": "plain",
+          "é": "Région",
+          "Z": "quote\" backslash\\ newline\n tab\t ctrl\u0001",
+          "a": "emoji 😀",
+          "ﬁ": "ligature key",
+          "😀": "astral key"
+        }
+      },
+      "canonical": "[\"dv1\",\"S\",\"\",\"E\",\"test\",{\"Z\":\"quote\\\" backslash\\\\ newline\\n tab\\t ctrl\\u0001\",\"a\":\"emoji 😀\",\"z\":\"plain\",\"é\":\"Région\",\"😀\":\"astral key\",\"ﬁ\":\"ligature key\"}]",
+      "id": "DV_9304ba7e8dbc1029e7fbac642cfa2d7d"
+    },
+    {
+      "name": "empty config",
+      "studyId": "S",
+      "studyVersion": "",
+      "spec": {
+        "entityId": "E",
+        "variableId": "x",
+        "functionName": "test",
+        "displayName": "Empty",
+        "config": {}
+      },
+      "canonical": "[\"dv1\",\"S\",\"\",\"E\",\"test\",{}]",
+      "id": "DV_aa0bca6bfa476d84df633f8bb2db1fe8"
+    },
+    {
+      "name": "chained spec holding the basic vector's id",
+      "studyId": "SCORECX01-1",
+      "studyVersion": "",
+      "spec": {
+        "entityId": "PCO_0000024",
+        "variableId": "x",
+        "functionName": "categoricalRecoding",
+        "displayName": "Region code",
+        "config": {
+          "inputVariable": { "entityId": "PCO_0000024", "variableId": "DV_e9270a9d7b1cf8ce1bbb8a89dec51249" },
+          "rules": [{ "inputValues": ["East"], "outputValue": "E" }],
+          "unmappedValue": ""
+        }
+      },
+      "canonical": "[\"dv1\",\"SCORECX01-1\",\"\",\"PCO_0000024\",\"categoricalRecoding\",{\"inputVariable\":{\"entityId\":\"PCO_0000024\",\"variableId\":\"DV_e9270a9d7b1cf8ce1bbb8a89dec51249\"},\"rules\":[{\"inputValues\":[\"East\"],\"outputValue\":\"E\"}],\"unmappedValue\":\"\"}]",
+      "id": "DV_2f79485b54718a62911003f4bee43e49"
+    }
+  ]
+}
