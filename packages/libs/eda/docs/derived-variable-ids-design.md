@@ -21,7 +21,7 @@ comes next:
 - **Reuse.** Two analyses, or two users, who build the same DV should
   share it.
 
-An id that is a hash of the study id and the DV's definition gives all
+An id that is a hash of the study id, study version and the DV's definition gives all
 three: it is permanent (a definition never changes), unique (a
 different definition gets a different id), and the same wherever the
 same definition is built.
@@ -34,7 +34,7 @@ HSQLDB stub does.
 
 **Goals**
 
-- A DV's id is computed from its study and definition, identically by
+- A DV's id is computed from its study, study version and definition, identically by
   the client and the server.
 - Definitions are stored once, in a table keyed by that id, owned by no
   user.
@@ -124,10 +124,16 @@ HSQLDB stub does.
 
 ```
 id = "DV_" + lowercase hex of the first 16 bytes of
-     SHA-256( UTF-8( JCS( ["dv1", studyId, entityId, functionName, config] ) ) )
+     SHA-256( UTF-8( JCS( ["dv1", studyId, studyVersion, entityId, functionName, config] ) ) )
 ```
 
 - `studyId`: the real study id (§3), not the dataset id.
+- `studyVersion`: the analysis's `studyVersion`, or `""` when it is
+  absent or null. Study versioning is not in production: the client
+  always stores `''` (`core/types/analysis.ts:175`) and the server
+  doesn't require a value (`AnalysisDetailWithUser.java:79`, "TODO: will
+  eventually need to be non-empty"). So every id today is computed with
+  `""`.
 - `entityId`, `functionName`, `config`: from the DV's spec.
 - `"dv1"`: a version tag, so the canonical form can change later without
   new ids colliding with old ones.
@@ -144,8 +150,10 @@ id = "DV_" + lowercase hex of the first 16 bytes of
 - `displayName` and `description`: renaming must not change the id, and
   they are the user's own text, kept per analysis (§5).
 - `variableId`: it is the output.
-- Study version: a definition doesn't depend on the release. A future
-  materialised table keys on (DV id, study version).
+
+The study version is included, not left out: a new release can drop or
+change a variable a DV reads, so the same definition on two releases is
+two different variables.
 
 ### 4.3 Consequences
 
@@ -156,6 +164,9 @@ id = "DV_" + lowercase hex of the first 16 bytes of
   ids. That loses reuse, never correctness. Normalising them later means
   a new version tag.
 - Editing a DV changes its id. Renaming it doesn't.
+- Once versioning is live, moving an analysis to a new study version
+  changes all its DV ids, and the client rewrites them as it does after
+  an edit (§9). Nothing does this today.
 - A DV whose `config` names another DV holds that DV's id, so a change
   to the inner DV changes the outer DV's id. Cycles can't be written.
 - Two DVs in one analysis with the same definition get the same id.
@@ -163,9 +174,10 @@ id = "DV_" + lowercase hex of the first 16 bytes of
 
 ### 4.4 Shared test vectors
 
-One JSON file of `{ studyId, spec, id }` cases is checked into both
-repos, byte-identical, and run by both test suites. It covers at least:
-key order, nested objects, a `null` member, integers written with and
+One JSON file of `{ studyId, studyVersion, spec, id }` cases is checked
+into both repos, byte-identical, and run by both test suites. It covers
+at least: an empty and a non-empty `studyVersion`, a missing
+`studyVersion` giving the same id as `""`, key order, nested objects, a `null` member, integers written with and
 without `.0`, a fraction, an exponent, non-ASCII and escaped
 characters in strings, an empty `config`, and a chained spec whose
 `config` holds another vector's id.
@@ -180,6 +192,7 @@ Tables, in `edauser`, in both `us/postgres/createDbSchema.sql` and
 CREATE TABLE derived_variable (
   variable_id   VARCHAR(35) NOT NULL PRIMARY KEY,  -- DV_ + 32 hex
   study_id      VARCHAR(50) NOT NULL,              -- real study id
+  study_version VARCHAR(50) NOT NULL,              -- '' until versioning exists
   entity_id     VARCHAR(50) NOT NULL,
   function_name VARCHAR(256) NOT NULL,
   config        TEXT NOT NULL,                     -- canonical JSON of config
@@ -283,8 +296,9 @@ is not found (404 for the single form; left out of the bulk form's
 result). Ids not matching `DV_` + 32 hex are rejected with 400 before
 any query.
 
-The response holds only `{ variableId, studyId, entityId, functionName,
-config }`: no `created_at`, no names, no reference count, so it reveals
+The URLs name the study but not the version: the version is already
+part of the id. The response holds only `{ variableId, studyId,
+studyVersion, entityId, functionName, config }`: no `created_at`, no names, no reference count, so it reveals
 nothing about who else uses a definition.
 
 There is no endpoint to create, edit or delete a single DV. Renaming is
@@ -298,8 +312,13 @@ an analysis save.
   so a mismatched id can't fill a shared cache with wrong data.
 - **Materialised tables** can be named from the id (35 characters,
   inside Postgres's 63-byte identifier limit with a short prefix).
-  Definitions never change, so these tables expire on their own schedule
-  rather than following definition deletes.
+  Definitions never change, and the id already names the study version,
+  so these tables expire on their own schedule rather than following
+  definition deletes.
+- **Study versioning**, when it reaches production, must give the
+  analysis a non-empty `studyVersion`, and the client must recompute and
+  rewrite DV ids when an analysis moves to a new version (§4.3).
+  Analyses still on `""` keep their ids.
 - **Chained DVs** need the merge-service ordering fix (non-goals).
 
 ## 9. Client behaviour
