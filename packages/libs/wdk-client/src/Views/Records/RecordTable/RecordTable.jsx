@@ -17,6 +17,7 @@ import {
   areTermsInStringRegexString,
   parseSearchQueryString,
 } from '../../../Utils/SearchUtils';
+import { Tooltip } from '@veupathdb/coreui';
 import { ErrorBoundary } from '../../../Controllers';
 import { stripHTML } from '../../../Utils/DomUtils';
 import './RecordTable.css';
@@ -126,8 +127,15 @@ class RecordTable extends Component {
   }
 
   render() {
-    const { value, childRow, expandedRows, onExpandedRowsChange, className } =
-      this.props;
+    const {
+      value,
+      childRow,
+      expandedRows,
+      onExpandedRowsChange,
+      className,
+      toggleChildRowOnRowClick,
+      thumbnailTooltip,
+    } = this.props;
     const { sort } = this.state;
     const displayableAttributes = this.getDisplayableAttributes(this.props);
     const columns = this.getColumns(this.props);
@@ -179,6 +187,21 @@ class RecordTable extends Component {
           ...(name === 'thumbnail'
             ? {
                 className: 'wdk-DataTableCell__thumbnail',
+                ...(thumbnailTooltip != null
+                  ? {
+                      renderCell: ({ value, row }) => (
+                        <Tooltip
+                          title={thumbnailTooltip(
+                            expandedRows?.includes(
+                              this.sortIndexMap.get(row)
+                            ) ?? false
+                          )}
+                        >
+                          {safeHtml(value ?? '', null, 'div')}
+                        </Tooltip>
+                      ),
+                    }
+                  : null),
               }
             : null),
         };
@@ -302,6 +325,7 @@ class RecordTable extends Component {
       options: {
         toolbar: isOrthologTableWithData ? false : true,
         childRow: childRow ? this.wrappedChildRow : undefined,
+        toggleChildRowOnRowClick: childRow ? toggleChildRowOnRowClick : false,
         className: 'wdk-DataTableContainer',
         getRowId: (rowData) => this.sortIndexMap.get(rowData),
         showCount: mesaReadyRows.length > 2,
@@ -380,6 +404,13 @@ RecordTable.propTypes = {
   onDraw: PropTypes.func,
   searchTerm: PropTypes.string,
   onSearchTermChange: PropTypes.func,
+  /** Clicking anywhere in a row (not just the arrow) toggles its child row */
+  toggleChildRowOnRowClick: PropTypes.bool,
+  /**
+   * If given, the thumbnail column shows a tooltip on hover.
+   * Called with whether the row is currently expanded.
+   */
+  thumbnailTooltip: PropTypes.func,
 };
 
 export default wrappable(pure(RecordTable));

@@ -70,6 +70,13 @@ export interface MesaStateProps<
     childRow?: (props: ChildRowProps<Row>) => ReactElement<ChildRowProps<Row>>;
     getRowId?: (row: Row) => string | number;
     /**
+     * When true (and `childRow` is in use), clicking anywhere in a row
+     * toggles its child row, not just the expansion arrow. Clicks on
+     * interactive elements (links, buttons, form controls) and clicks
+     * that end a text selection are ignored.
+     */
+    toggleChildRowOnRowClick?: boolean;
+    /**
      * Renders the node in the left margin of the table.
      * This can be useful for rendering a graphic that
      * aligns with table rows, etc.

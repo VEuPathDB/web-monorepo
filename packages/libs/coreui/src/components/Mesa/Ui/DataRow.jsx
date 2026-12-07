@@ -11,11 +11,16 @@ const dataRowClass = makeClassifier('DataRow');
 const EXTRA_COLUMNS_FOR_EXPAND_AND_SELECT = 2;
 const EXTRA_COLUMNS_FOR_EXPAND = 1;
 
+// Clicks on (or inside) these don't toggle the child row
+const INTERACTIVE_ELEMENT_SELECTOR =
+  'a, button, input, select, textarea, label, [role="button"]';
+
 class DataRow extends React.PureComponent {
   constructor(props) {
     super(props);
     this.state = { expanded: false };
     this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleParentRowClick = this.handleParentRowClick.bind(this);
     this.handleRowMouseOver = this.handleRowMouseOver.bind(this);
     this.handleRowMouseOut = this.handleRowMouseOut.bind(this);
     this.expandRow = this.expandRow.bind(this);
@@ -38,6 +43,47 @@ class DataRow extends React.PureComponent {
     const { options } = this.props;
     if (!options.inline || options.inlineUseTooltips) return;
     this.setState({ expanded: false });
+  }
+
+  hasExpansionColumn() {
+    const { options, eventHandlers, uiState } = this.props;
+    return (
+      options?.childRow != null &&
+      eventHandlers?.onExpandedRowsChange != null &&
+      uiState?.expandedRows != null &&
+      options?.getRowId != null
+    );
+  }
+
+  isRowClickTogglingChildRow() {
+    return (
+      this.props.options?.toggleChildRowOnRowClick === true &&
+      this.hasExpansionColumn()
+    );
+  }
+
+  /**
+   * Toggles the child row when the user clicks anywhere in the (parent) row,
+   * unless they clicked something interactive or were selecting text.
+   */
+  handleChildRowToggleClick(event) {
+    if (!this.isRowClickTogglingChildRow()) return;
+    if (event.target.closest?.(INTERACTIVE_ELEMENT_SELECTOR)) return;
+    if (window.getSelection?.()?.toString()) return;
+
+    const { row, options, eventHandlers, uiState } = this.props;
+    const rowId = options.getRowId(row);
+    const { expandedRows } = uiState;
+    eventHandlers.onExpandedRowsChange(
+      expandedRows.includes(rowId)
+        ? expandedRows.filter((id) => id !== rowId)
+        : expandedRows.concat(rowId)
+    );
+  }
+
+  handleParentRowClick(event) {
+    this.handleChildRowToggleClick(event);
+    this.handleRowClick();
   }
 
   handleRowClick() {
@@ -71,7 +117,7 @@ class DataRow extends React.PureComponent {
     const { row, rowIndex, columns, options, eventHandlers, uiState } =
       this.props;
     const { expanded } = this.state;
-    const { columnDefaults, childRow, getRowId } = options ? options : {};
+    const { columnDefaults, getRowId } = options ? options : {};
     const inline = options.inline ? !expanded : false;
 
     const hasSelectionColumn =
@@ -79,11 +125,8 @@ class DataRow extends React.PureComponent {
       typeof eventHandlers.onRowSelect === 'function' &&
       typeof eventHandlers.onRowDeselect === 'function';
 
-    const hasExpansionColumn =
-      childRow != null &&
-      eventHandlers?.onExpandedRowsChange != null &&
-      uiState?.expandedRows != null &&
-      getRowId != null;
+    const hasExpansionColumn = this.hasExpansionColumn();
+    const isRowClickTogglingChildRow = this.isRowClickTogglingChildRow();
 
     const showChildRow =
       hasExpansionColumn && uiState.expandedRows.includes(getRowId(row));
@@ -113,10 +156,13 @@ class DataRow extends React.PureComponent {
           id={getRowId ? 'row_id_' + getRowId(row) : undefined}
           className={className
             .concat(showChildRow ? ' _childIsExpanded' : '')
-            .concat(hasExpansionColumn ? ' _isExpandable' : '')}
+            .concat(hasExpansionColumn ? ' _isExpandable' : '')
+            .concat(
+              isRowClickTogglingChildRow ? ' _togglesChildRowOnClick' : ''
+            )}
           tabIndex={this.props.options.onRowClick ? -1 : undefined}
           style={rowStyle}
-          onClick={this.handleRowClick}
+          onClick={this.handleParentRowClick}
           onMouseOver={this.handleRowMouseOver}
           onMouseOut={this.handleRowMouseOut}
         >

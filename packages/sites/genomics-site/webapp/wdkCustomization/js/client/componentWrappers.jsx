@@ -30,6 +30,7 @@ import { BinaryOperationsContext } from '@veupathdb/wdk-client/lib/Utils/Operati
 import { apiBinaryOperations } from './components/strategies/ApiBinaryOperations';
 import { StepDetailsActionContext } from '@veupathdb/wdk-client/lib/Views/Strategy/StepDetailsDialog';
 import { apiActions } from './components/strategies/ApiStepDetailsActions';
+import { getDefaultTableState } from './components/records/recordTableStates';
 
 import { VEuPathDBHomePage } from './components/homepage/VEuPathDBHomePage';
 import { BlockRecordAttributeSection } from '@veupathdb/wdk-client/lib/Views/Records/RecordAttributes/RecordAttributeSection';
@@ -369,6 +370,18 @@ export function RecordTableDescription(DefaultComponent) {
 }
 
 export const RecordTable = makeDynamicWrapper('RecordTable');
+
+/** Use per-table defaults (e.g., no rows expanded) until the user changes the table */
+export function RecordTableSection(DefaultComponent) {
+  return function ApiRecordTableSection(props) {
+    return (
+      <DefaultComponent
+        {...props}
+        tableState={props.tableState ?? getDefaultTableState(props.table.name)}
+      />
+    );
+  };
+}
 
 function getGbrowseContext(attributeName) {
   return Gbrowse.contexts.find(
