@@ -666,7 +666,7 @@ export type ReportConfig = TypeOf<typeof reportConfig>;
 
 export const shortReportResponse = intersection([
   type({
-    jobID: string,
+    jobId: string,
     reportID: string,
     config: union([reportConfig, nullType]),
     status: ioJobStatus,
