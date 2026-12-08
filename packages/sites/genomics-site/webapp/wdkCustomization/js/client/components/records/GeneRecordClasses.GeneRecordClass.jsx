@@ -558,8 +558,33 @@ const UDTranscriptomicsChildRow = makeDatasetGraphChildRow({
   DatasetGraphComponent: DatasetGraph,
 });
 
+// GeneTranscripts columns shown only in the JBrowse gene popup (the embed-record
+// route), not on the full gene page.
+const GENE_TRANSCRIPTS_POPUP_ONLY_COLUMNS = [
+  'five_prime_utr',
+  'segments',
+  'coordinates',
+  'three_prime_utr',
+];
+
+function isEmbedRecordRoute() {
+  return window.location.pathname.includes('/embed-record/');
+}
+
 export function RecordTable(props) {
   switch (props.table.name) {
+    case 'GeneTranscripts': {
+      if (isEmbedRecordRoute()) return <props.DefaultComponent {...props} />;
+      const table = {
+        ...props.table,
+        attributes: props.table.attributes.filter(
+          (attribute) =>
+            !GENE_TRANSCRIPTS_POPUP_ONLY_COLUMNS.includes(attribute.name)
+        ),
+      };
+      return <props.DefaultComponent {...props} table={table} />;
+    }
+
     case 'ExpressionGraphs':
     case 'ProteinExpressionGraphs':
     case 'eQTLPhenotypeGraphs':
