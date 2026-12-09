@@ -56,11 +56,13 @@ export interface MergedDatasetsConfig {
   userDatasetRecordClassName: string;
   userDatasetQuestionName: string;
   /**
-   * Optional hook returning a predicate applied (client-side) to the merged
-   * records, in addition to the source-category filter. Sites without
-   * organism preferences (e.g. clinepi) omit it and show every record.
+   * Hook returning a predicate applied (client-side) to the merged records,
+   * in addition to the source-category filter. It is called unconditionally
+   * on every render, so it must be a stable hook (config is fixed at creation).
+   * Sites with no record-level filtering (e.g. clinepi, which has no organism
+   * preferences) can pass `useShowAllRecords`.
    */
-  useRecordFilter?: () => (record: NormalizedRecord) => boolean;
+  useRecordFilter: () => (record: NormalizedRecord) => boolean;
   renderPrimaryKeyCellContent: (cellProps: {
     value: unknown;
     attribute: AttributeField;
@@ -76,12 +78,19 @@ const DEFAULT_SORT_DISPLAY_NAME = 'Date and Version';
 
 type LocalSorting = Array<{ attributeName: string; direction: 'ASC' | 'DESC' }>;
 
+const showAllRecords = () => true;
+
+/** A `useRecordFilter` that keeps every record (stable identity). */
+export function useShowAllRecords() {
+  return showAllRecords;
+}
+
 export function createMergedDatasetsAnswerController(
   config: MergedDatasetsConfig
 ): ComponentType<any> {
   return function MergedDatasetsAnswer(props: any) {
     const { visibility, setVisibility } = useDatasetSourceFilter();
-    const recordFilter = config.useRecordFilter?.();
+    const recordFilter = config.useRecordFilter();
 
     const toSourceInfo = useCallback(
       (record: NormalizedRecord) => ({
@@ -382,7 +391,7 @@ export function createMergedDatasetsAnswerController(
       return mergedState.records.filter(
         (record) =>
           visibility[getDatasetCategory(toSourceInfo(record))] &&
-          (recordFilter == null || recordFilter(record))
+          recordFilter(record)
       );
     }, [mergedState, visibility, toSourceInfo, recordFilter]);
 
