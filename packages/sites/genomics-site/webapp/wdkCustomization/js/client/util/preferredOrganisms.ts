@@ -62,3 +62,43 @@ export function isPreferredDataset(
     return preferredOrganisms.has(organism) || organism === 'ALL';
   });
 }
+
+/**
+ * Applies organism preferences to a value of the merged All Datasets table's
+ * Organism column (`organism_prefix`). The value is HTML: one organism per
+ * `<br>`-separated line, e.g. "<i>Neurospora crassa</i> OR74A". Records with
+ * no organism are always shown.
+ *
+ * The special values below are borrowed from other organism-preference checks
+ * and have not been confirmed to occur in `organism_prefix` itself:
+ * - 'ALL' mirrors `isPreferredDataset` above, where it appears in the
+ *   `organism` column of a curated dataset's Version table.
+ * - 'Unspecified' and 'Multiple organisms' mirror the user-dataset check in
+ *   InternalGeneDataset.tsx, which applies them to the raw `ref_organism`
+ *   attribute (defaulting to 'Unspecified' when it is empty).
+ * They are harmless if never present; remove them if they prove unnecessary.
+ */
+export function isPreferredOrganismPrefix(
+  organismPrefix: unknown,
+  preferredOrganisms: Set<string>
+) {
+  if (typeof organismPrefix !== 'string') {
+    return true;
+  }
+
+  const organisms = organismPrefix
+    .split(/<br\s*\/?>/i)
+    .map((line) => line.replace(/<[^>]*>/g, '').trim())
+    .filter((organism) => organism !== '');
+
+  return (
+    organisms.length === 0 ||
+    organisms.some(
+      (organism) =>
+        preferredOrganisms.has(organism) ||
+        organism === 'ALL' ||
+        organism === 'Unspecified' ||
+        organism === 'Multiple organisms'
+    )
+  );
+}

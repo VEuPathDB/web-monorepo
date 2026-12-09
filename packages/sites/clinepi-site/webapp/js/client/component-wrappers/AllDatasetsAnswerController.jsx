@@ -3,13 +3,17 @@ import { Link } from 'react-router-dom';
 import { safeHtml } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
 import { makeEdaRoute } from '@veupathdb/web-common/lib/routes';
 import { useEda } from '@veupathdb/web-common/lib/config';
-import { createMergedDatasetsAnswerController } from '@veupathdb/web-common/lib/component-wrappers/MergedDatasetsAnswerController';
+import {
+  createMergedDatasetsAnswerController,
+  useShowAllRecords,
+} from '@veupathdb/web-common/lib/component-wrappers/MergedDatasetsAnswerController';
 
 export const MergedDatasetsAnswer = createMergedDatasetsAnswerController({
   datasetRecordClassName: 'dataset',
   datasetQuestionName: 'AllDatasets',
   userDatasetRecordClassName: 'userdataset',
   userDatasetQuestionName: 'AllUserDatasets',
+  useRecordFilter: useShowAllRecords,
   renderPrimaryKeyCellContent: ({
     value,
     record,
