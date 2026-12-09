@@ -55,6 +55,12 @@ export interface MergedDatasetsConfig {
   datasetQuestionName: string;
   userDatasetRecordClassName: string;
   userDatasetQuestionName: string;
+  /**
+   * Optional hook returning a predicate applied (client-side) to the merged
+   * records, in addition to the source-category filter. Sites without
+   * organism preferences (e.g. clinepi) omit it and show every record.
+   */
+  useRecordFilter?: () => (record: NormalizedRecord) => boolean;
   renderPrimaryKeyCellContent: (cellProps: {
     value: unknown;
     attribute: AttributeField;
@@ -75,6 +81,7 @@ export function createMergedDatasetsAnswerController(
 ): ComponentType<any> {
   return function MergedDatasetsAnswer(props: any) {
     const { visibility, setVisibility } = useDatasetSourceFilter();
+    const recordFilter = config.useRecordFilter?.();
 
     const toSourceInfo = useCallback(
       (record: NormalizedRecord) => ({
@@ -373,9 +380,11 @@ export function createMergedDatasetsAnswerController(
     const filteredRecords = useMemo(() => {
       if (!mergedState) return [];
       return mergedState.records.filter(
-        (record) => visibility[getDatasetCategory(toSourceInfo(record))]
+        (record) =>
+          visibility[getDatasetCategory(toSourceInfo(record))] &&
+          (recordFilter == null || recordFilter(record))
       );
-    }, [mergedState, visibility, toSourceInfo]);
+    }, [mergedState, visibility, toSourceInfo, recordFilter]);
 
     // Sort the merged list client-side so datasets and user datasets are
     // interleaved correctly rather than appearing as two separate sorted blocks.
