@@ -371,13 +371,16 @@ export function RecordTableDescription(DefaultComponent) {
 
 export const RecordTable = makeDynamicWrapper('RecordTable');
 
-/** Use per-table defaults (e.g., no rows expanded) until the user changes the table */
+/** Until the user changes a table, expand its row only if it has exactly one */
 export function RecordTableSection(DefaultComponent) {
   return function ApiRecordTableSection(props) {
     return (
       <DefaultComponent
         {...props}
-        tableState={props.tableState ?? getDefaultTableState(props.table.name)}
+        tableState={
+          props.tableState ??
+          getDefaultTableState(props.record.tables[props.table.name]?.length)
+        }
       />
     );
   };

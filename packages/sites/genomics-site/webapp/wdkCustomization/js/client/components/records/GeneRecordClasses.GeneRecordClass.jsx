@@ -1996,7 +1996,7 @@ const TranscriptionSummaryForm = connect(
   ({ record }) => ({
     expressionGraphsTableState:
       record.tableStates?.ExpressionGraphs ??
-      getDefaultTableState('ExpressionGraphs'),
+      getDefaultTableState(record.record?.tables?.ExpressionGraphs?.length),
   }),
   {
     updateSectionVisibility: RecordActions.updateSectionVisibility,
