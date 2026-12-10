@@ -572,7 +572,6 @@ export function RecordTable(props) {
         <props.DefaultComponent
           {...props}
           childRow={ExpressionChildRow}
-          toggleChildRowOnRowClick
           thumbnailTooltip={expressionGraphThumbnailTooltip}
         />
       );

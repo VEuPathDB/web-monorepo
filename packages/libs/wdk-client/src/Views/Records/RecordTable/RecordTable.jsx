@@ -325,7 +325,10 @@ class RecordTable extends Component {
       options: {
         toolbar: isOrthologTableWithData ? false : true,
         childRow: childRow ? this.wrappedChildRow : undefined,
-        toggleChildRowOnRowClick: childRow ? toggleChildRowOnRowClick : false,
+        // On by default for any table with child rows; pass `false` to opt out
+        toggleChildRowOnRowClick: childRow
+          ? toggleChildRowOnRowClick ?? true
+          : false,
         className: 'wdk-DataTableContainer',
         getRowId: (rowData) => this.sortIndexMap.get(rowData),
         showCount: mesaReadyRows.length > 2,
@@ -404,7 +407,10 @@ RecordTable.propTypes = {
   onDraw: PropTypes.func,
   searchTerm: PropTypes.string,
   onSearchTermChange: PropTypes.func,
-  /** Clicking anywhere in a row (not just the arrow) toggles its child row */
+  /**
+   * Clicking anywhere in a row (not just the arrow) toggles its child row.
+   * Defaults to true when `childRow` is given; pass `false` to opt out.
+   */
   toggleChildRowOnRowClick: PropTypes.bool,
   /**
    * If given, the thumbnail column shows a tooltip on hover.
