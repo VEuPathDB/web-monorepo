@@ -935,7 +935,7 @@ function getUserDatasetRecords(
     .map((userDatasetRecord) => {
       const attrs = userDatasetRecord.attributes;
       const exploreSearchUrl: AttributeValue | undefined =
-        userDatasetRecord.tables?.ExploreWebsiteSearches?.[0]?.url;
+        userDatasetRecord.tables.ExploreWebsiteSearches?.[0]?.url;
 
       if (typeof attrs.dataset_id !== 'string') {
         throw new Error(
