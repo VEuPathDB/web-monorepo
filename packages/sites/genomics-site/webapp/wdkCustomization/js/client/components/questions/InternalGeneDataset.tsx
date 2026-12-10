@@ -784,14 +784,24 @@ function getInternalQuestions(answer: Answer, outputRecordClassName: string) {
 function getUserDatasetInternalQuestions(
   answer: Answer
 ): UserDatasetQuestionRecord[] {
-  return answer.records.flatMap((record: any) => {
-    const exploreSearches = record.tables?.ExploreWebsiteSearches;
+  return answer.records.flatMap((record) => {
+    const exploreSearches = record.tables.ExploreWebsiteSearches;
     if (!Array.isArray(exploreSearches)) {
       throw new Error(
         `ExploreWebsiteSearches table missing for UserDataset ${record.attributes.dataset_id}`
       );
     }
-    return exploreSearches.map((search: any) => {
+
+    const datasetName = record.attributes.dataset_id;
+    if (typeof datasetName !== 'string') {
+      throw new Error(
+        `User dataset record ${JSON.stringify(
+          record
+        )} is missing required attribute fields`
+      );
+    }
+
+    return exploreSearches.map((search: Record<string, AttributeValue>) => {
       // A search with no url is not explorable - treat it as a service defect
       // rather than reconstructing a link from the dataset id.
       if (typeof search.url !== 'string' || search.url === '') {
@@ -800,11 +810,23 @@ function getUserDatasetInternalQuestions(
         );
       }
 
+      if (
+        typeof search.question_name !== 'string' ||
+        typeof search.dataset_id !== 'string' ||
+        typeof search.record_class !== 'string'
+      ) {
+        throw new Error(
+          `ExploreWebsiteSearches entry ${JSON.stringify(
+            search
+          )} for UserDataset ${datasetName} is missing required attribute fields`
+        );
+      }
+
       return {
         question_name: search.question_name,
         dataset_id: search.dataset_id,
         record_class: search.record_class,
-        dataset_name: record.attributes.dataset_id,
+        dataset_name: datasetName,
         url: search.url,
       };
     });
@@ -906,12 +928,41 @@ function getUserDatasetRecords(
 
   return answer.records
     .filter(
-      ({ attributes: { dataset_id } }: any) =>
+      ({ attributes: { dataset_id } }) =>
         Object.keys(questionNamesByDatasetAndCategory[`${dataset_id}`] || {})
           .length > 0
     )
-    .map((userDatasetRecord: any) => {
+    .map((userDatasetRecord) => {
       const attrs = userDatasetRecord.attributes;
+      const exploreSearchUrl: AttributeValue | undefined =
+        userDatasetRecord.tables.ExploreWebsiteSearches?.[0]?.url;
+
+      if (typeof attrs.dataset_id !== 'string') {
+        throw new Error(
+          `User dataset record ${JSON.stringify(
+            userDatasetRecord
+          )} is missing required attribute fields`
+        );
+      }
+
+      // Optional attributes may be absent or null, but must not be links
+      if (
+        (attrs.summary != null && typeof attrs.summary !== 'string') ||
+        (attrs.ref_organism != null &&
+          typeof attrs.ref_organism !== 'string') ||
+        (attrs.ref_organism_formatted != null &&
+          typeof attrs.ref_organism_formatted !== 'string') ||
+        (attrs.primary_contact_name != null &&
+          typeof attrs.primary_contact_name !== 'string') ||
+        (attrs.owner_name != null && typeof attrs.owner_name !== 'string') ||
+        (exploreSearchUrl != null && typeof exploreSearchUrl !== 'string')
+      ) {
+        throw new Error(
+          `User dataset record ${JSON.stringify(
+            userDatasetRecord
+          )} has an attribute that is not a string`
+        );
+      }
 
       // Check if organism is preferred (for UserDatasets, check ref_organism attribute)
       const organism = attrs.ref_organism || 'Unspecified';
@@ -919,8 +970,9 @@ function getUserDatasetRecords(
       const isPreferred =
         organism === 'Multiple organisms' ||
         organism === 'Unspecified' ||
-        preferredOrganismsSet.has(organism);
-
+        // ref_organism is comma-space separated when there are multiple organisms
+        // (see the RefOrganism query in userDatasetRecordQueries.xml)
+        organism.split(', ').some((org) => preferredOrganismsSet.has(org));
       const contactName = attrs.primary_contact_name || attrs.owner_name;
 
       return {
@@ -930,7 +982,7 @@ function getUserDatasetRecords(
         }`,
         organism_prefix: organismFormatted,
         dataset_id: attrs.dataset_id,
-        summary: attrs.summary,
+        summary: attrs.summary ?? '',
         build_number_introduced: '',
         publications: [],
         searches: displayCategoryOrder
@@ -952,7 +1004,7 @@ function getUserDatasetRecords(
         owner_is_veupathdb_curator: parseYesNo(
           attrs.owner_is_veupathdb_curator
         ),
-        search_url: userDatasetRecord.tables?.ExploreWebsiteSearches?.[0]?.url,
+        search_url: exploreSearchUrl ?? undefined,
       };
     });
 }

@@ -1,4 +1,9 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
+import {
+  usePreferredOrganismsState,
+  usePreferredOrganismsEnabledState,
+} from '@veupathdb/preferred-organisms/lib/hooks/preferredOrganisms';
+import { isPreferredOrganismPrefix } from '../util/preferredOrganisms';
 import RecordLink from '@veupathdb/wdk-client/lib/Views/Records/RecordLink';
 import { renderAttributeValue } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
 import { AttributeValue } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
@@ -9,6 +14,24 @@ export const MergedDatasetsAnswer = createMergedDatasetsAnswerController({
   datasetQuestionName: 'AllDatasets',
   userDatasetRecordClassName: 'userdataset',
   userDatasetQuestionName: 'AllUserDatasets',
+  useRecordFilter: () => {
+    const [preferredOrganisms] = usePreferredOrganismsState();
+    const [preferredOrganismsEnabled] = usePreferredOrganismsEnabledState();
+    const preferredSet = useMemo(
+      () => new Set(preferredOrganisms),
+      [preferredOrganisms]
+    );
+
+    return useCallback(
+      (record) =>
+        !preferredOrganismsEnabled ||
+        isPreferredOrganismPrefix(
+          record.attributes.organism_prefix,
+          preferredSet
+        ),
+      [preferredOrganismsEnabled, preferredSet]
+    );
+  },
   renderPrimaryKeyCellContent: ({ value, recordClass, record }) => {
     if (value == null) {
       return null;

@@ -55,6 +55,14 @@ export interface MergedDatasetsConfig {
   datasetQuestionName: string;
   userDatasetRecordClassName: string;
   userDatasetQuestionName: string;
+  /**
+   * Hook returning a predicate applied (client-side) to the merged records,
+   * in addition to the source-category filter. It is called unconditionally
+   * on every render, so it must be a stable hook (config is fixed at creation).
+   * Sites with no record-level filtering (e.g. clinepi, which has no organism
+   * preferences) can pass `useShowAllRecords`.
+   */
+  useRecordFilter: () => (record: NormalizedRecord) => boolean;
   renderPrimaryKeyCellContent: (cellProps: {
     value: unknown;
     attribute: AttributeField;
@@ -70,11 +78,19 @@ const DEFAULT_SORT_DISPLAY_NAME = 'Date and Version';
 
 type LocalSorting = Array<{ attributeName: string; direction: 'ASC' | 'DESC' }>;
 
+const showAllRecords = () => true;
+
+/** A `useRecordFilter` that keeps every record (stable identity). */
+export function useShowAllRecords() {
+  return showAllRecords;
+}
+
 export function createMergedDatasetsAnswerController(
   config: MergedDatasetsConfig
 ): ComponentType<any> {
   return function MergedDatasetsAnswer(props: any) {
     const { visibility, setVisibility } = useDatasetSourceFilter();
+    const recordFilter = config.useRecordFilter();
 
     const toSourceInfo = useCallback(
       (record: NormalizedRecord) => ({
@@ -373,9 +389,11 @@ export function createMergedDatasetsAnswerController(
     const filteredRecords = useMemo(() => {
       if (!mergedState) return [];
       return mergedState.records.filter(
-        (record) => visibility[getDatasetCategory(toSourceInfo(record))]
+        (record) =>
+          visibility[getDatasetCategory(toSourceInfo(record))] &&
+          recordFilter(record)
       );
-    }, [mergedState, visibility, toSourceInfo]);
+    }, [mergedState, visibility, toSourceInfo, recordFilter]);
 
     // Sort the merged list client-side so datasets and user datasets are
     // interleaved correctly rather than appearing as two separate sorted blocks.

@@ -178,7 +178,7 @@ function StandardBlastResult(
           to={{
             pathname: '/contact-us',
             search: new URLSearchParams({
-              ctx: 'multi-blast job ' + reportResult.value.report.jobID,
+              ctx: 'multi-blast job ' + reportResult.value.report.jobId,
             }).toString(),
           }}
         >
