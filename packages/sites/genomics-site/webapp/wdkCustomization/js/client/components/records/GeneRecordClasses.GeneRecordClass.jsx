@@ -50,7 +50,7 @@ import { LinksPosition } from '@veupathdb/coreui/lib/components/inputs/checkboxe
 import { AlphaFoldRecordSection } from './AlphaFoldAttributeSection';
 import { AiExpressionSummary } from './AiExpressionSummary';
 import { StrainMsaForm } from '../common/StrainMsaForm';
-import { DEFAULT_TABLE_STATE } from '@veupathdb/wdk-client/lib/StoreModules/RecordStoreModule';
+import { getDefaultTableState } from './recordTableStates';
 import { Link } from 'react-router-dom';
 import { useNonNullableContext } from '@veupathdb/wdk-client/lib/Hooks/NonNullableContext';
 import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
@@ -560,9 +560,22 @@ const UDTranscriptomicsChildRow = makeDatasetGraphChildRow({
   DatasetGraphComponent: DatasetGraph,
 });
 
+const expressionGraphThumbnailTooltip = (isExpanded) =>
+  isExpanded
+    ? 'Click to hide the larger graph and details'
+    : 'Click for a larger graph and more details';
+
 export function RecordTable(props) {
   switch (props.table.name) {
     case 'ExpressionGraphs':
+      return (
+        <props.DefaultComponent
+          {...props}
+          childRow={ExpressionChildRow}
+          thumbnailTooltip={expressionGraphThumbnailTooltip}
+        />
+      );
+
     case 'ProteinExpressionGraphs':
     case 'eQTLPhenotypeGraphs':
       return (
@@ -1982,7 +1995,8 @@ class OrthologsForm extends SortKeyTable {
 const TranscriptionSummaryForm = connect(
   ({ record }) => ({
     expressionGraphsTableState:
-      record.tableStates?.ExpressionGraphs ?? DEFAULT_TABLE_STATE,
+      record.tableStates?.ExpressionGraphs ??
+      getDefaultTableState(record.record?.tables?.ExpressionGraphs?.length),
   }),
   {
     updateSectionVisibility: RecordActions.updateSectionVisibility,
