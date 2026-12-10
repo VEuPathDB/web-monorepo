@@ -401,18 +401,20 @@ function RecordOverview(props) {
             <Shortcuts {...props} instanceFields={instanceFields} />
           </div>
           <div className="eupathdb-RecordOverviewItem">
-            Also see{' '}
             {isEmbedRecord ? (
-              <a
-                href={`${webAppUrl}/app/record/gene/${record.attributes['source_id']}`}
-                target="_blank"
-              >
-                {r('source_id')}
-              </a>
+              <>
+                See {r('source_id')} on{' '}
+                <a
+                  href={`${webAppUrl}/app/record/gene/${record.attributes['source_id']}`}
+                  target="_blank"
+                >
+                  Gene Page
+                </a>{' '}
+                or{' '}
+              </>
             ) : (
-              r('source_id')
-            )}{' '}
-            in the{' '}
+              <>Also see {r('source_id')} in the </>
+            )}
             <a href={record.attributes['jbrowseLink']} target="_blank">
               Genome Browser
             </a>
