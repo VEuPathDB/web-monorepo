@@ -1,3 +1,4 @@
+import { Public } from '@material-ui/icons';
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,28 +25,42 @@ export const EdaLinkout = ({ dataset }: EdaLinkoutProps): ReactElement => {
   const wdkDatasetId = diyUserDatasetIdToWdkRecordId(dataset.datasetId);
   const { workspaceUrl, mapUrl } = fetchEdaStudyMetadata(wdkDatasetId);
 
-  return (
-    <Attribute label="Explore">
-      <ul className="eda-linkout">
-        {!workspaceUrl ? null : (
-          <li>
-            <Link to={workspaceUrl}>Browse and visualize</Link>
-            <br />
-          </li>
-        )}
-        {!workspaceUrl ? null : (
-          <li>
-            <Link to={`${workspaceUrl}/details`}>User dataset details</Link>
-          </li>
-        )}
-        {!mapUrl ? null : (
-          <li>
-            <Link to={mapUrl}>
-              <i className="ebrc-icon-edaIcon"></i> Explore in MapVEu
-            </Link>
-          </li>
-        )}
-      </ul>
-    </Attribute>
-  );
+  const links: Array<ReactElement> = [];
+
+  if (workspaceUrl || mapUrl) {
+    links.push(
+      <Attribute label="Explore">
+        <ul className="eda-linkout">
+          {!workspaceUrl ? null : (
+            <li>
+              <Link to={workspaceUrl}>
+                <i className="ebrc-icon-edaIcon"></i> Dataset Explorer
+              </Link>
+              <br />
+            </li>
+          )}
+          {!mapUrl ? null : (
+            <li>
+              <Link to={mapUrl}>
+                <Public
+                  fontSize="inherit"
+                  style={{ opacity: 0.75, verticalAlign: '-2px' }}
+                />{' '}
+                Map Explorer
+              </Link>
+            </li>
+          )}
+        </ul>
+      </Attribute>
+    );
+  }
+
+  if (workspaceUrl)
+    links.push(
+      <Attribute label="View">
+        <Link to={`${workspaceUrl}/details`}>Dataset details</Link>
+      </Attribute>
+    );
+
+  return <>{links}</>;
 };

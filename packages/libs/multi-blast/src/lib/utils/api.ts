@@ -205,7 +205,7 @@ export class BlastApi extends FetchClientWithCredentials {
         path: REPORTS_PATH,
         method: 'POST',
         body: {
-          jobID: jobId,
+          jobId: jobId,
           ...reportConfig,
         },
         transformResponse: ioTransformer(createReportResponse),

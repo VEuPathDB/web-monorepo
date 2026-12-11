@@ -103,6 +103,7 @@ export function RecordHeading(props) {
     organism_prefix,
     newcategory,
     megabase_pairs,
+    genecount,
     study_access,
     custom_download_tab,
   } = attributes;
@@ -115,27 +116,37 @@ export function RecordHeading(props) {
       <props.DefaultComponent {...props} />
       <div className="wdk-RecordOverview eupathdb-RecordOverview">
         <dl>
-          {primaryPublication && primaryPublication.pubmed_link ? (
-            <>
-              <dt>Primary publication</dt>
-              <dd>{renderPrimaryPublication(primaryPublication)}</dd>
-            </>
-          ) : null}
-
-          {contact && institution ? (
-            <>
-              <dt>Primary contact</dt>
-              <dd>
-                {renderPrimaryContact(contact, institution, email, record)}
-              </dd>
-            </>
-          ) : null}
-
+          <dt>Primary publication</dt>
+          <dd>
+            {primaryPublication && primaryPublication.pubmed_link
+              ? renderPrimaryPublication(primaryPublication)
+              : ' '}
+          </dd>
+          <dt>Primary contact</dt>
+          <dd>
+            {contact
+              ? renderPrimaryContact(contact, institution, email, record)
+              : ' '}
+          </dd>
           <dt>Summary</dt>
           <dd
             style={{ whiteSpace: 'normal' }}
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(summary) }}
           />
+
+          {attributes.newcategory === 'Genomes' ? (
+            <>
+              <dt>Gene count</dt>
+              <dd>{genecount ? genecount : ' '}</dd>
+            </>
+          ) : null}
+
+          {attributes.newcategory === 'Genomes' ? (
+            <>
+              <dt>Megabase pairs</dt>
+              <dd>{megabase_pairs ? megabase_pairs : ' '}</dd>
+            </>
+          ) : null}
         </dl>
       </div>
     </>
