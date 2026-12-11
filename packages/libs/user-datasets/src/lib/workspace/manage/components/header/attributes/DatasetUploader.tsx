@@ -1,16 +1,15 @@
 import React from 'react';
-
 import { Attribute } from './Attribute';
-import { datasetUserFullName } from '../../../../../Utils/formatting';
-import { DatasetUser } from '../../../../../vdi';
+import { PartialUser } from '@veupathdb/vdi-client';
+import { Datasets } from '../../../../../vdi';
 
 export type DatasetUploaderProps = {
-  readonly user: DatasetUser;
+  readonly user: PartialUser;
   readonly isOwner: boolean;
 };
 
 export const DatasetUploader = ({ user, isOwner }: DatasetUploaderProps) => (
   <Attribute label="Uploaded by">
-    {isOwner ? 'Me' : datasetUserFullName(user)}
+    {isOwner ? 'Me' : Datasets.userFullName(user)}
   </Attribute>
 );

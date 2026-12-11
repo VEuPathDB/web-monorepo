@@ -1,7 +1,5 @@
+import { DatasetId as VdiId } from '@veupathdb/vdi-client';
 import React from 'react';
-
-import { DatasetId as VdiId } from '../../../../../vdi';
-
 import { Attribute } from './Attribute';
 
 export type DatasetIdProps = {

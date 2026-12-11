@@ -1,8 +1,7 @@
-import { DatasetListEntry, Datasets } from '../../../vdi';
-import { Func } from '../../../util/types';
+import { DatasetListEntry } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import { JMap } from '../../../util/collections';
-import { datasetUserFullName } from '../../../Utils/formatting';
+import { Func, newJMap } from '../../../util';
+import { Datasets } from '../../../vdi';
 import { TableRow } from './TableRow';
 
 const SELF_NAME = 'Me';
@@ -10,12 +9,15 @@ const SELF_NAME = 'Me';
 export const makeRowGenerator = function* (
   userId: number,
   datasets: ReadonlyArray<DatasetListEntry>,
-  isCommunityEnabled: boolean,
+  isCommunityEnabled: boolean
 ): Generator<TableRow> {
-  const projectDisplayNames = JMap<string, string>();
+  const projectDisplayNames = newJMap<string, string>();
 
-  const nameMapper: Func<string, string> = projectId =>
-    projectDisplayNames.computeIfAbsent(projectId, it => projectIdToDisplayName(it) ?? it);
+  const nameMapper: Func<string, string> = (projectId) =>
+    projectDisplayNames.computeIfAbsent(
+      projectId,
+      (it) => projectIdToDisplayName(it) ?? it
+    );
 
   for (const dataset of datasets) {
     const isOwned = dataset.owner.userId === userId;
@@ -27,10 +29,10 @@ export const makeRowGenerator = function* (
       type: dataset.type,
       installTargets: dataset.installTargets.map(nameMapper),
       status: dataset.status,
-      ownerName: isOwned ? SELF_NAME : datasetUserFullName(dataset.owner),
+      ownerName: isOwned ? SELF_NAME : Datasets.userFullName(dataset.owner),
       isOwned: isOwned,
       sharedWith: isOwned
-        ? dataset.shares?.map(datasetUserFullName)?.join(', ') ?? ''
+        ? dataset.shares?.map(Datasets.userFullName)?.join(', ') ?? ''
         : SELF_NAME,
       isPublic: isCommunityEnabled && Datasets.isPublic(dataset),
       created: dataset.created,

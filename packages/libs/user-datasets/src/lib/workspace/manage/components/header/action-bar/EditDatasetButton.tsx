@@ -1,13 +1,13 @@
 import React from 'react';
 import { useHistory, useRouteMatch } from 'react-router-dom';
-import { ThemedUpdateButton } from '../../../../../Components/ThemedUpdateButton';
+import { UpdateButton } from '../../../../../common/components/UpdateButton';
 
 export const EditDatasetButton = (): React.ReactElement => {
   const { path } = useRouteMatch();
   const history = useHistory();
 
   return (
-    <ThemedUpdateButton
+    <UpdateButton
       buttonText="Edit my dataset"
       onPress={() => history.push({ pathname: path + '/edit' })}
     />

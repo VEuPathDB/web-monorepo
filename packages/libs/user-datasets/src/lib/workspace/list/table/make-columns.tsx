@@ -1,33 +1,34 @@
-import React from 'react';
-import { Dispatch } from 'redux';
-
-import { MesaColumn } from '@veupathdb/coreui/lib/components/Mesa/types';
-import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import { Link, SaveableTextEditor } from '@veupathdb/wdk-client/lib/Components';
 import { Public } from '@material-ui/icons';
 import { Tooltip } from '@veupathdb/coreui';
-
-import { DatasetPatchRequest, PatchValueType, VdiServiceConfig } from '../../../vdi';
+import { MesaColumn } from '@veupathdb/coreui/lib/components/Mesa/types';
+import {
+  PatchDatasetRequest,
+  PatchValueType,
+  ServiceConfig,
+} from '@veupathdb/vdi-client';
+import { Link, SaveableTextEditor } from '@veupathdb/wdk-client/lib/Components';
+import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
+import React from 'react';
+import { Dispatch } from 'redux';
+import DatasetStatus from '../../../common/components/DatasetStatus';
+import { DateTime } from '../../../common/components/DateTime';
 import { DataNoun } from '../../../Common/Configuration';
 import { projectId } from '../../../config';
-import { DateTime } from '../../../Components/DateTime';
-import { formatFileSize } from '../../../Utils/formatting';
-import UserDatasetStatus from '../../../Components/UserDatasetStatus';
-
-import { TableRow } from './TableRow';
+import { formatFileSize } from '../../../public/formatting';
 import { updateDataset } from '../actions';
+import { TableRow } from './TableRow';
 
 export const makeColumns = (
   baseUrl: string,
   dispatch: Dispatch,
   isCommunityEnabled: boolean,
-  vdiConfig: VdiServiceConfig,
-  dataNoun: DataNoun,
+  vdiConfig: ServiceConfig,
+  dataNoun: DataNoun
 ): Array<MesaColumn<TableRow>> => {
   const updateRow = (
     { datasetId }: TableRow,
-    key: keyof DatasetPatchRequest,
-    value: PatchValueType<DatasetPatchRequest[typeof key]>,
+    key: keyof PatchDatasetRequest,
+    value: PatchValueType<PatchDatasetRequest[typeof key]>
   ) => {
     dispatch(updateDataset(datasetId, { [key]: { value } }));
   };
@@ -47,7 +48,7 @@ export const makeColumns = (
             value={row.name}
             multiLine={true}
             rows={2}
-            onSave={name => updateRow(row, 'name', name)}
+            onSave={(name) => updateRow(row, 'name', name)}
             readOnly={!row.isOwned}
             displayValue={(value: string) => (
               <>
@@ -70,7 +71,7 @@ export const makeColumns = (
             <SaveableTextEditor
               rows={Math.max(2, Math.floor(row.summary.length / 22))}
               multiLine={true}
-              onSave={value => updateRow(row, 'summary', value)}
+              onSave={(value) => updateRow(row, 'summary', value)}
               value={row.summary}
               readOnly={!row.isOwned}
             />
@@ -81,11 +82,18 @@ export const makeColumns = (
     {
       key: 'type',
       name: 'Data type',
-      helpText: 'The data type classifies the dataset according to the'
-        + ' biological characteristics and structure of the data it contains.',
+      helpText:
+        'The data type classifies the dataset according to the' +
+        ' biological characteristics and structure of the data it contains.',
       sortable: true,
-      renderCell: ({ row: { type: { category, version } } }) => (
-        <span>{category} <span className="faded">({version})</span></span>
+      renderCell: ({
+        row: {
+          type: { category, version },
+        },
+      }) => (
+        <span>
+          {category} <span className="faded">({version})</span>
+        </span>
       ),
     },
     {
@@ -102,15 +110,11 @@ export const makeColumns = (
         'Indicates the current status of dataset import and installation.',
       style: { textAlign: 'center' },
       renderCell: ({ row }) => (
-        <UserDatasetStatus
-          baseUrl={baseUrl}
+        <DatasetStatus
           linkToDataset={true}
           useTooltip={true}
           userDataset={row}
-          projectId={projectId}
           displayName={currentProjectName}
-          dataNoun={dataNoun}
-          vdiConfig={vdiConfig}
         />
       ),
     },
@@ -118,9 +122,12 @@ export const makeColumns = (
       key: 'ownerName',
       name: 'Uploaded by',
       sortable: true,
-      renderCell: ({ row }) => row.isOwned
-        ? <span className="faded">{row.ownerName}</span>
-        : <span>{row.ownerName}</span>,
+      renderCell: ({ row }) =>
+        row.isOwned ? (
+          <span className="faded">{row.ownerName}</span>
+        ) : (
+          <span>{row.ownerName}</span>
+        ),
     },
     {
       key: 'sharedWith',
@@ -133,20 +140,20 @@ export const makeColumns = (
   ];
 
   if (isCommunityEnabled) {
-    columns.push(
-      {
-        key: 'isPublic',
-        name: 'Visibility',
-        sortable: true,
-        helpText: `Indicates if the ${dataNoun.singular} is visible to the community.`,
-        style: { textAlign: 'center' },
-        renderCell: () => (
-          <Tooltip title={`This ${dataNoun.singular} is visible to the community.`}>
-            <Public className="Community-visible" />
-          </Tooltip>
-        ),
-      },
-    );
+    columns.push({
+      key: 'isPublic',
+      name: 'Visibility',
+      sortable: true,
+      helpText: `Indicates if the ${dataNoun.singular} is visible to the community.`,
+      style: { textAlign: 'center' },
+      renderCell: () => (
+        <Tooltip
+          title={`This ${dataNoun.singular} is visible to the community.`}
+        >
+          <Public className="Community-visible" />
+        </Tooltip>
+      ),
+    });
   }
 
   columns.push(
@@ -167,11 +174,11 @@ export const makeColumns = (
       key: 'size',
       name: 'Size',
       helpText: `The dataset size. Users can store up to ${formatFileSize(
-        vdiConfig.api.userMaxStorageSize,
+        vdiConfig.api.userMaxStorageSize
       )} of data in their “My Datasets” workspace.`,
       sortable: true,
       renderCell: ({ row }) => formatFileSize(row.size),
-    },
+    }
   );
 
   return columns;

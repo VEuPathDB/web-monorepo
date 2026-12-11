@@ -1,28 +1,11 @@
-import { SetDatasetStateAction } from './fetch-dataset';
-import { SetSearchStateAction } from './fetch-searches';
-import { SetCommunityStateAction } from './set-public';
+import { InferAction } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
+import * as Community from './set-public';
+import * as FetchDataset from './fetch-dataset';
+import * as FetchSearches from './fetch-searches';
 
-export type Action =
-  | SetDatasetStateAction
-  | SetSearchStateAction
-  | SetCommunityStateAction
-  ;
+type Action =
+  | InferAction<typeof Community.Action>
+  | InferAction<typeof FetchDataset.Action>
+  | InferAction<typeof FetchSearches.Action>;
 
-export {
-  fetchDataset,
-  setDatasetFetchState,
-  DatasetFetchStatus,
-  type DatasetFetchState,
-} from './fetch-dataset';
-
-export {
-  fetchSearches,
-  setSearchFetchState,
-  DatasetSearchesFetchStatus,
-  type DatasetSearchesFetchState,
-} from './fetch-searches';
-
-export {
-  setCommunityUpdateState,
-  type CommunityUpdateActionState,
-} from './set-public';
+export { type Action, Community, FetchDataset, FetchSearches };

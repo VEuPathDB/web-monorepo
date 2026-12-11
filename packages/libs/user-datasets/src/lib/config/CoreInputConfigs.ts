@@ -1,0 +1,22 @@
+import { ReactNode } from 'react';
+import { Producer } from '../util';
+
+import { InputConfig } from './InputConfig';
+
+export type CoreInputConfigs = {
+  readonly name?: InputConfig;
+
+  readonly summary?: InputConfig;
+
+  readonly dependencies?: string;
+
+  readonly datasetProperties?: {
+    readonly label: ReactNode;
+    readonly helpText?: Producer<ReactNode>;
+  };
+
+  readonly samplesDescription?: {
+    readonly label: ReactNode;
+    readonly helpText?: Producer<ReactNode>;
+  };
+};

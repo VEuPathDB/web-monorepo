@@ -1,16 +1,15 @@
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import React from 'react';
-import Lodash from 'lodash';
-
-import { DataNoun } from '../../../Common/Configuration';
-import UserDatasetSharingModal from '../../../Components/Sharing/UserDatasetSharingModal';
-import { useSelector } from 'react-redux';
-import { StateSlice } from '../../../StoreModules/types';
-import { shareUserDatasets, unshareUserDataset, updateUserDatasetDetail } from '../../../Actions/UserDatasetsActions';
-import { Runnable } from '../../../Utils';
-import { DatasetDetails } from '../../../vdi';
+import {
+  shareUserDatasets,
+  unshareUserDataset,
+} from '../../../Actions/UserDatasetsActions';
+import { UserDatasetSharingModal } from '../../../common/components';
+import { Runnable } from '../../../util';
+import { useShareState } from '../../list/hooks';
+import { useWorkspaceContext } from '../../WorkspaceContext';
 
 export type DatasetSharingModalProps = {
-  readonly dataNoun: DataNoun;
   readonly onClose: Runnable;
   readonly dataset: DatasetDetails;
 };
@@ -19,36 +18,26 @@ export type DatasetSharingModalProps = {
  * Ugly wrapper around the user dataset sharing modal class component to provide
  * values from hooks.
  */
-export const DatasetSharingModalWrapper = (props: DatasetSharingModalProps): React.ReactElement => {
+export const DatasetSharingModalWrapper = ({
+  dataset,
+  onClose,
+}: DatasetSharingModalProps): React.ReactElement => {
   const {
     user,
-    shareError,
-    shareSuccessful,
-    sharingDatasetPending,
-  } = useSelector(
-    ({
-      globalData: { user },
-      userDatasetDetail: { shareError, shareSuccessful, sharingDatasetPending },
-    }: StateSlice) => ({
-      user,
-      shareError,
-      shareSuccessful,
-      sharingDatasetPending
-    }),
-    Lodash.isEqual,
-  );
+    workspaceConfig: { dataNoun },
+  } = useWorkspaceContext();
+  const state = useShareState();
 
   return (
     <UserDatasetSharingModal
-      {...props}
-      user={user!}
       context="datasetDetails"
-      shareError={shareError}
-      shareSuccessful={shareSuccessful}
-      sharingDatasetPending={sharingDatasetPending}
+      dataset={dataset}
+      dataNoun={dataNoun}
+      onClose={onClose}
+      shareState={state}
       shareUserDatasets={shareUserDatasets}
       unshareUserDataset={unshareUserDataset}
-      updateUserDatasetDetail={updateUserDatasetDetail}
+      user={user!}
     />
   );
 };

@@ -1,83 +1,89 @@
 import {
-  PartialDatasetDetails,
-  DatasetPostResponseBody,
-  DatasetUploads, UploadContent
-} from '../Model';
-import { DatasetUpload, VdiService } from '../../vdi/VdiService';
-import { BadUpload } from '../../StoreModules';
-import { Consumer, Func, isNonBlank } from '../../Utils';
+  PostDatasetDetails,
+  PostDatasetRequest,
+  PostDatasetResponse,
+  VdiClient,
+} from '@veupathdb/vdi-client';
+import {
+  Consumer,
+  FileReferenceType,
+  FileRefMap,
+  FileRefs,
+  ifDefined,
+  ifPresent,
+  Mutable,
+} from '../../util';
 import { sanitizeFileName } from '../utils/sanitization';
 import { cleanDatasetDetails } from './payload-cleanup';
 
-export interface NewDatasetSubmission {
-  readonly service: VdiService;
+export type Uploads = {
+  readonly metadata: PostDatasetDetails;
+  readonly varPropsFiles?: FileRefMap;
+  readonly documentFiles?: FileRefMap;
+} & ({ readonly dataUrl: string } | { readonly dataFiles: FileRefMap });
+
+export const newDatasetSubmission = (context: Uploads): PostDatasetRequest => {
+  const entries: Mutable<Partial<PostDatasetRequest>> =
+    'dataUrl' in context
+      ? { dataUrl: context.dataUrl }
+      : { dataFiles: convertFiles(context.dataFiles) };
+
+  entries.metadata = context.metadata;
+  entries.variablePropertiesFiles = ifPresent(
+    context.varPropsFiles,
+    convertFiles
+  );
+
+  return entries as PostDatasetRequest;
+};
+
+export type NewDatasetSubmission = {
+  readonly service: VdiClient;
 
   readonly onProgress?: Consumer<number>;
-  readonly onSuccess?: Consumer<DatasetPostResponseBody>;
-  readonly onError?: Consumer<BadUpload>;
 
-  readonly details: PartialDatasetDetails;
-  readonly uploads: DatasetUploads;
-}
+  readonly details: PostDatasetDetails;
 
-export async function submitNewDataset({
+  readonly uploads: Uploads;
+};
+
+export const submitNewDataset = async ({
   service,
   details,
   uploads,
   ...req
-}: NewDatasetSubmission) {
-  const combinedUploads: DatasetUpload[] = [];
-
-  if (isNonBlank(uploads.url)) {
-    combinedUploads.push(convertUrl(uploads.url));
-  } else {
-    appendFiles(uploads.dataFiles, convertDataFile, combinedUploads);
-  }
-
-  appendFiles(uploads.documentFiles, convertDocumentFile, combinedUploads);
-  appendFiles(
-    uploads.dataPropertiesFiles,
-    convertPropertiesFile,
-    combinedUploads
-  );
+}: NewDatasetSubmission): Promise<PostDatasetResponse> => {
+  const data =
+    'dataUrl' in uploads
+      ? { dataUrl: uploads.dataUrl }
+      : { dataFiles: convertFiles(uploads.dataFiles!) };
 
   const scrubbedDetails = cleanDatasetDetails(details);
 
-  await service.postDataset(
-    scrubbedDetails,
-    combinedUploads,
-    req.onProgress,
-    req.onSuccess,
-    req.onError
+  const onProgress = req.onProgress
+    ? (cur: number, total: number) =>
+        req.onProgress!(Math.floor((cur / total) * 100))
+    : undefined;
+
+  return service.postDataset(
+    {
+      ...data,
+      // Payload should have been validated before getting here.  There's no
+      // turning back now!
+      metadata: scrubbedDetails as PostDatasetDetails,
+      documentFiles: ifDefined(uploads.documentFiles, convertFiles),
+      variablePropertiesFiles: ifDefined(uploads.varPropsFiles, convertFiles),
+    },
+    onProgress
   );
-}
+};
 
-function appendFiles(
-  fileList: Iterable<UploadContent> | undefined,
-  converter: Func<File, DatasetUpload>,
-  combinedUploads: DatasetUpload[]
-) {
-  if (fileList == null) {
-    return;
-  }
+const convertFiles = (files: FileRefMap): Array<File> => {
+  const out = [];
 
-  for (const file of fileList) {
-    combinedUploads.push(converter(sanitizeFileName(file.toFile())));
-  }
-}
+  for (const [, file] of FileRefs.iterator(files))
+    if (file.type !== FileReferenceType.RemoteReference)
+      out.push(sanitizeFileName(file.toFile()));
 
-function convertDocumentFile(file: File): DatasetUpload {
-  return { type: 'docFile', file };
-}
-
-function convertPropertiesFile(file: File): DatasetUpload {
-  return { type: 'dataPropertiesFile', file };
-}
-
-function convertDataFile(file: File): DatasetUpload {
-  return { type: 'dataFile', file };
-}
-
-function convertUrl(url: string): DatasetUpload {
-  return { type: 'url', url };
-}
+  return out;
+};

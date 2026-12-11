@@ -1,18 +1,16 @@
-import { ReactElement, useCallback } from 'react';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
+import { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-
-import { Consumer, Runnable } from '../../../Utils';
-import { DataNoun } from '../../../Common/Configuration';
 import {
   SharableDataset,
   ShareCallback,
   UnshareCallback,
   UserDatasetSharingModal,
-} from '../../../Components/Sharing/UserDatasetSharingModal';
-
+} from '../../../common/components';
+import { DataNoun } from '../../../Common/Configuration';
+import { Consumer, Runnable } from '../../../util';
+import { Share, Update } from '../actions';
 import { useShareState } from '../hooks';
-import { Share } from '../actions';
 
 export type SharingModalProps<T extends SharableDataset> = {
   readonly closeSharingModal: Runnable;
@@ -37,37 +35,28 @@ export const SharingModal = <T extends SharableDataset>({
     (datasets, recipients) => {
       dispatch(Share.shareDatasets(datasets, recipients));
     },
-    [dispatch],
+    [dispatch]
   );
 
   const unshareDataset: UnshareCallback = useCallback(
     (datasetId, recipientId) => {
-      dispatch(Share.unshareDataset(datasetId, recipientId));
+      dispatch(Share.unshareDatasets([datasetId], recipientId));
     },
-    [dispatch],
+    [dispatch]
   );
 
   return (
     <UserDatasetSharingModal
       user={user}
       datasets={selectedDatasets}
+      updateDatasetListItem={Update.updateDataset}
       deselectDataset={onDeselectRow}
       shareUserDatasets={shareDatasets}
       context="datasetsList"
       unshareUserDataset={unshareDataset}
       onClose={closeSharingModal}
       dataNoun={dataNoun}
-      sharingDatasetPending={state.status === Share.Status.Pending}
-      shareSuccessful={
-        state.status === Share.Status.NotStarted
-          ? undefined
-          : state.status === Share.Status.Success
-      }
-      shareError={
-        state.status === Share.Status.Error
-          ? new Error(state.messages.join(', '))
-          : undefined
-      }
+      shareState={state}
     />
   );
 };

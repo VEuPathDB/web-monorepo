@@ -1,12 +1,12 @@
 import React from 'react';
-import * as Utils from '../../../../../Utils';
-import { ThemedGrantAccessButton } from '../../../../../Components/ThemedGrantAccessButton';
+import { ThemedGrantAccessButton } from '../../../../../common/components/ThemedGrantAccessButton';
+import { Runnable } from '../../../../../util';
 import { CommunityPromotability } from '../../../model';
 
 export type GrantAccessButtonProps = {
   readonly dataNoun: string;
-  readonly openPromotionModal: Utils.Runnable;
-  readonly openSharingModal: Utils.Runnable;
+  readonly openPromotionModal: Runnable;
+  readonly openSharingModal: Runnable;
   readonly enableCommunityPromotion: boolean;
   readonly promotability: CommunityPromotability;
 };

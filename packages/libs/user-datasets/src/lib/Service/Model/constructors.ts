@@ -1,9 +1,11 @@
+import {
+  PartialDatasetPostDetails,
+  ValidationInfo,
+} from '@veupathdb/vdi-client';
 import { projectId } from '../../config';
+import { ReadonlyRecord } from '../../util';
 
-import { PartialDatasetDetails } from './request-types';
-import { ValidationErrors } from './response-decoders';
-
-export function defaultDatasetDetails(): PartialDatasetDetails {
+export function defaultDatasetDetails(): PartialDatasetPostDetails {
   return {
     origin: 'direct-upload',
     visibility: 'private',
@@ -12,8 +14,8 @@ export function defaultDatasetDetails(): PartialDatasetDetails {
 }
 
 export function createValidationError(
-  errors: Record<string, string[]>
-): ValidationErrors {
+  errors: ReadonlyRecord<string, ReadonlyArray<string>>
+): ValidationInfo {
   return {
     general: [],
     byKey: errors,

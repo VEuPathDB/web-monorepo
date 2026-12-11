@@ -1,8 +1,7 @@
-import React from 'react';
-
 import { Checkbox } from '@veupathdb/wdk-client/lib/Components';
-import { Consumer } from '../../../Utils';
+import React from 'react';
 import { DataNoun } from '../../../Common/Configuration';
+import { Consumer } from '../../../util';
 
 export type ProjectToggleProps = {
   readonly dataNoun: DataNoun;
@@ -22,12 +21,8 @@ export const ProjectToggle = ({
     style={{ flex: '0 0 auto', padding: '0 10px' }}
   >
     <label>
-      <Checkbox
-        value={filterByProject}
-        onChange={setFilterByProject}
-      />{' '}
-      Only show {dataNoun.plural.toLowerCase()} related to{' '}
-      <b>{projectName}</b>
+      <Checkbox value={filterByProject} onChange={setFilterByProject} /> Only
+      show {dataNoun.plural.toLowerCase()} related to <b>{projectName}</b>
     </label>
   </div>
 );

@@ -1,12 +1,11 @@
-import Lodash from 'lodash';
 import { MesaSortObject } from '@veupathdb/coreui/lib/components/Mesa/types';
-
-import { Func, Optional } from '../../../util/types';
+import Lodash from 'lodash';
+import { Func, Optional } from '../../../util';
 import { TableRow } from './TableRow';
 
 export const sortRows = (
   sort: Optional<MesaSortObject<keyof TableRow>>,
-  rows: ReadonlyArray<TableRow>,
+  rows: ReadonlyArray<TableRow>
 ): Array<TableRow> => {
   if (!sort) {
     return [...rows];
@@ -17,7 +16,9 @@ export const sortRows = (
   return sort.direction === 'asc' ? sorted : Lodash.reverse(sorted);
 };
 
-const getColumnSortValueMapper = (key: keyof TableRow): Func<TableRow, TableRow[typeof key]> => {
+const getColumnSortValueMapper = (
+  key: keyof TableRow
+): Func<TableRow, TableRow[typeof key]> => {
   switch (key) {
     case 'type':
       return ({ type }) => type.category.toLowerCase();
@@ -26,7 +27,8 @@ const getColumnSortValueMapper = (key: keyof TableRow): Func<TableRow, TableRow[
       return ({ installTargets }) => installTargets[0].toLowerCase();
 
     case 'sharedWith':
-      return ({ sharedWith }): string => sharedWith.length > 0 ? sharedWith : '\uFFFF';
+      return ({ sharedWith }): string =>
+        sharedWith.length > 0 ? sharedWith : '\uFFFF';
 
     default:
       return (row) => {
@@ -37,9 +39,12 @@ const getColumnSortValueMapper = (key: keyof TableRow): Func<TableRow, TableRow[
         }
 
         switch (typeof it) {
-          case 'string': return it;
-          case 'number': return it;
-          default: return String(it);
+          case 'string':
+            return it;
+          case 'number':
+            return it;
+          default:
+            return String(it);
         }
       };
   }

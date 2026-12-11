@@ -1,16 +1,13 @@
-import React, { ReactElement, useMemo } from 'react';
-
-import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { SearchBox } from '@veupathdb/coreui';
-
+import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
+import React, { ReactElement, useMemo } from 'react';
 import { useUserDatasetRouterContext } from '../../../Controllers/UserDatasetRouterContext';
-import { Consumer, Runnable } from '../../../Utils';
-
+import { Consumer, Runnable } from '../../../util';
 import { TableRow } from '../table';
-import { SharingModal } from './SharingModal';
-import { QuotaUsage } from './QuotaUsage';
 import { ProjectToggle } from './ProjectToggle';
+import { QuotaUsage } from './QuotaUsage';
 import { RowCountHints } from './RowCountHints';
+import { SharingModal } from './SharingModal';
 
 export type Props = {
   readonly closeSharingModal: Runnable;
@@ -57,13 +54,15 @@ export const TableControls = ({
   }
 
   if (isSharingModalOpen && selectedDatasets.length > 0) {
-    stack.push(<SharingModal
-      closeSharingModal={closeSharingModal}
-      dataNoun={dataNoun}
-      onDeselectRow={deselectRow}
-      selectedDatasets={selectedDatasets}
-      user={user}
-    />)
+    stack.push(
+      <SharingModal
+        closeSharingModal={closeSharingModal}
+        dataNoun={dataNoun}
+        onDeselectRow={deselectRow}
+        selectedDatasets={selectedDatasets}
+        user={user}
+      />
+    );
   }
 
   stack.push(
@@ -89,7 +88,7 @@ export const TableControls = ({
         projectName={projectName}
         filterByProject={filterByProject}
         setFilterByProject={setFilterByProject}
-      />,
+      />
     );
   }
 
@@ -106,9 +105,7 @@ export const TableControls = ({
 const calcDataSize = (datasets: ReadonlyArray<TableRow>): number => {
   let size = 0;
 
-  for (const dataset of datasets)
-    if (dataset.isOwned)
-      size += dataset.size;
+  for (const dataset of datasets) if (dataset.isOwned) size += dataset.size;
 
   return size;
 };

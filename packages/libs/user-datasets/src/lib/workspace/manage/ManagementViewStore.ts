@@ -1,41 +1,29 @@
-import * as Core from '@veupathdb/wdk-client/lib/Core/State/Types';
-import * as Actions from './actions';
+import { Action, Community, FetchDataset, FetchSearches } from './actions';
 
-
-export type ManagementViewState = {
-  readonly datasetFetchState?: Actions.DatasetFetchState;
-  readonly datasetSearchesState?: Actions.DatasetSearchesFetchState;
-  readonly communityUpdateState?: Actions.CommunityUpdateActionState;
+export type State = {
+  readonly fetchDataset: FetchDataset.State;
+  readonly fetchSearches: FetchSearches.State;
+  readonly communityUpdate: Community.State;
 };
 
-export type State = Pick<Core.RootState, 'globalData'>
-  & {
-    readonly managementView?: ManagementViewState;
-  };
-
-export function reduce(state: State, { type, payload }: Actions.Action): State {
-  switch (type) {
-    case Actions.setCommunityUpdateState.type:
-      return patchState(state, { communityUpdateState: payload });
-
-    case Actions.setDatasetFetchState.type:
-      return patchState(state, { datasetFetchState: payload });
-
-    case Actions.setSearchFetchState.type:
-      return patchState(state, { datasetSearchesState: payload })
-
-    default:
-      console.warn(`unrecognized action type: ${type}`);
-      return state;
-  }
-}
-
-const patchState = (state: State, patch: Partial<ManagementViewState>): State => ({
-  ...state,
-  managementView: {
-    ...state.managementView,
-    ...patch,
-  },
+export const initState = (): State => ({
+  fetchDataset: { status: FetchDataset.Status.NotStarted },
+  fetchSearches: { status: FetchSearches.Status.NotStarted },
+  communityUpdate: { status: Community.Status.NotStarted },
 });
 
-export default State;
+export const reduce = (state: State = initState(), action: Action): State => {
+  switch (action.type) {
+    case Community.Action.type:
+      return { ...state, communityUpdate: action.payload };
+
+    case FetchDataset.Action.type:
+      return { ...state, fetchDataset: action.payload };
+
+    case FetchSearches.Action.type:
+      return { ...state, fetchSearches: action.payload };
+
+    default:
+      return state;
+  }
+};

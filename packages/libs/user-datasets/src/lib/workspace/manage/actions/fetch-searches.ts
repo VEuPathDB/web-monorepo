@@ -1,49 +1,38 @@
-import { InferAction, makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
+import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
+import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { identity } from 'lodash';
 import { getUserDatasetSearches } from '../../../Service/Datasets/getUserDatasetSearches';
-import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 
-export enum DatasetSearchesFetchStatus {
+export enum Status {
   NotStarted,
   Pending,
   Success,
   Error,
 }
 
-export type DatasetSearchesFetchState =
-  | { readonly status: (
-    | DatasetSearchesFetchStatus.NotStarted
-    | DatasetSearchesFetchStatus.Pending
-    | DatasetSearchesFetchStatus.Error
-    ) }
+export type State =
+  | { readonly status: Status.NotStarted | Status.Pending | Status.Error }
   | {
-    readonly status: DatasetSearchesFetchStatus.Success;
-    readonly searches: ReadonlyArray<Question>;
-  }
-  ;
+      readonly status: Status.Success;
+      readonly searches: ReadonlyArray<Question>;
+    };
 
-export const setSearchFetchState = makeActionCreator(
+export const Action = makeActionCreator(
   'ud/management/searches',
-  identity<DatasetSearchesFetchState>,
+  identity<State>
 );
 
-export type SetSearchStateAction = InferAction<typeof setSearchFetchState>;
-
-export const setFetchSearchesPending = () =>
-  setSearchFetchState({ status: DatasetSearchesFetchStatus.Pending });
-export const setFetchSearchesError = () =>
-  setSearchFetchState({ status: DatasetSearchesFetchStatus.Error });
-export const setFetchSearchesSuccess = (searches: ReadonlyArray<Question>) =>
-  setSearchFetchState({ status: DatasetSearchesFetchStatus.Success, searches });
-
 export const fetchSearches = (datasetType: string) => [
-  setFetchSearchesPending(),
+  Action({ status: Status.Pending }),
   async ({ wdkService }: EpicDependencies) => {
     try {
-      return setFetchSearchesSuccess(await getUserDatasetSearches(wdkService, datasetType));
-    } catch (e) {
-      return setFetchSearchesError();
+      return Action({
+        status: Status.Success,
+        searches: await getUserDatasetSearches(wdkService, datasetType),
+      });
+    } catch (_) {
+      return Action({ status: Status.Error });
     }
-  }
+  },
 ];

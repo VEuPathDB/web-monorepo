@@ -1,13 +1,11 @@
-import React, { ReactElement } from 'react';
-
-import { Attribute } from './Attribute';
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import Link from '@veupathdb/wdk-client/lib/Components/Link';
-
-import { diyUserDatasetIdToWdkRecordId } from '../../../../../Utils/diyDatasets';
-import { isEmpty } from 'lodash';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
-import { Possible } from '../../../../../Utils';
-import { DatasetDetails } from '../../../../../vdi';
+import { isEmpty } from 'lodash';
+import React, { ReactElement } from 'react';
+import { Possible } from '../../../../../util';
+import { diyUserDatasetIdToWdkRecordId } from '../../../../../public/diyDatasets';
+import { Attribute } from './Attribute';
 
 export type AvailableSearchesProps = {
   readonly dataset: DatasetDetails;
@@ -18,17 +16,17 @@ export const AvailableSearches = ({
   dataset,
   questions,
 }: AvailableSearchesProps): ReactElement =>
-  isEmpty(questions)
-    ? <></>
-    : (
-      <Attribute label="Available searches">
-        <ul>
-          {questions!.map(it => (
-            <AvailableSearch key={it.fullName} dataset={dataset} question={it} />
-          ))}
-        </ul>
-      </Attribute>
-    );
+  isEmpty(questions) ? (
+    <></>
+  ) : (
+    <Attribute label="Available searches">
+      <ul>
+        {questions!.map((it) => (
+          <AvailableSearch key={it.fullName} dataset={dataset} question={it} />
+        ))}
+      </ul>
+    </Attribute>
+  );
 
 // Individual List Item
 
@@ -39,23 +37,19 @@ type AvailableSearchProps = {
 
 const AvailableSearch = ({
   dataset,
-  question: {
-    displayName,
-    outputRecordClassName,
-    paramNames,
-    urlSegment,
-  },
+  question: { displayName, outputRecordClassName, paramNames, urlSegment },
 }: AvailableSearchProps): ReactElement => {
   let url = `/search/${outputRecordClassName}/${urlSegment}`;
 
-  const ps = paramNames.filter(it => it.match(/ataset/));
+  const ps = paramNames.filter((it) => it.match(/ataset/));
 
   if (ps.length === 1) {
     url += `?param.${ps[0]}=`;
 
-    url += ps[0] === 'eda_dataset_id'
-      ? diyUserDatasetIdToWdkRecordId(dataset.datasetId)
-      : dataset.datasetId;
+    url +=
+      ps[0] === 'eda_dataset_id'
+        ? diyUserDatasetIdToWdkRecordId(dataset.datasetId)
+        : dataset.datasetId;
 
     if (dataset.type.name === 'genelist') {
       url += '&autoRun';
@@ -67,4 +61,4 @@ const AvailableSearch = ({
       <Link to={url}>{displayName}</Link>
     </li>
   );
-}
+};

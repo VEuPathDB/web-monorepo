@@ -1,4 +1,4 @@
-import { BiConsumer, Consumer } from '../../Utils';
+import { BiConsumer, Consumer } from '../../util';
 
 export type XHRMethod = 'POST' | 'PUT' | 'PATCH';
 

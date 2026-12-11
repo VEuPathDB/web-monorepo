@@ -1,41 +1,25 @@
-import { DatasetListEntry } from '../../../vdi';
+import { DatasetListEntry, isNotVdiError } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { ifDefined } from '../../../Utils';
-import { isNonErrorResponse, vdiThunk } from '../../../vdi/utils';
+import { ifDefined, using } from '../../../util';
+import { ReadActionState, States } from '../../../util/vdi';
+import { vdiThunk } from '../../../vdi';
 
-export enum Status {
-  NotStarted,
-  Pending,
-  Success,
-  Error,
-}
+export type State = ReadActionState<ReadonlyArray<DatasetListEntry>>;
 
-export type State =
-  | { readonly status: (
-    | Status.NotStarted
-    | Status.Pending
-    | Status.Error
-  ) }
-  | {
-    readonly status: Status.Success;
-    readonly datasets: ReadonlyArray<DatasetListEntry>;
-  }
-  ;
-
-export const Action = makeActionCreator("ud/list/fetch", identity<State>);
+export const Action = makeActionCreator('ud/list/fetch', identity<State>);
 
 export const fetchDatasetList = (projectFilter?: string) => [
-  Action({ status: Status.Pending }),
-  vdiThunk(async vdi => {
-    try {
-      const result = await vdi.getDatasetList(ifDefined(projectFilter, it => ({ install_target: it })));
-
-      return isNonErrorResponse(result)
-        ? Action({ status: Status.Success, datasets: result })
-        : Action({ status: Status.Error });
-    } catch (e) {
-      return Action({ status: Status.Error });
-    }
-  }),
+  Action(States.Pending),
+  vdiThunk(async (vdi) =>
+    using(
+      await vdi.getDatasetList(
+        ifDefined(projectFilter, (it) => ({ install_target: it }))
+      ),
+      (result) =>
+        isNotVdiError(result)
+          ? Action(States.success(result))
+          : Action(States.error(result))
+    )
+  ),
 ];

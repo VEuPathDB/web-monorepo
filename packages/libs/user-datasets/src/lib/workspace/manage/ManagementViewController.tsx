@@ -1,32 +1,46 @@
-import React, { JSXElementConstructor, ReactElement, useCallback, useEffect, useMemo } from 'react';
-import { useDispatch } from 'react-redux';
-import { useHistory, useLocation } from 'react-router-dom';
-
-import NotFound from '@veupathdb/wdk-client/lib/Views/NotFound/NotFound';
+import { DatasetDetails, DatasetId, VdiClient } from '@veupathdb/vdi-client';
+import { transitionToInternalPage } from '@veupathdb/wdk-client/lib/Actions/RouterActions';
 import Loading from '@veupathdb/wdk-client/lib/Components/Loading';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
-import { transitionToInternalPage } from '@veupathdb/wdk-client/lib/Actions/RouterActions';
-
+import NotFound from '@veupathdb/wdk-client/lib/Views/NotFound/NotFound';
+import React, {
+  JSXElementConstructor,
+  ReactElement,
+  useCallback,
+  useEffect,
+  useMemo,
+} from 'react';
+import { useDispatch } from 'react-redux';
+import { useHistory, useLocation } from 'react-router-dom';
+import { DatasetTypeConfig } from '../../Common/Configuration';
 import { projectId } from '../../config';
-import { DatasetTypeConfig, findDatasetTypeConfig, promotedTypeConfigs } from '../../Common/Configuration';
-import { UserDatasetCommunityModal } from '../../Components/Sharing/UserDatasetCommunityModal';
-import { UpdateFormController } from '../../Components/Update/UpdateFormController';
 import { useUserDatasetRouterContext } from '../../Controllers/UserDatasetRouterContext';
-import { VdiService } from '../../Service';
-import { ifDefined, isNonEmpty, Nullable, Optional, Possible, useToggle } from '../../Utils';
-
-import { DatasetFetchStatus, DatasetSearchesFetchStatus, fetchDataset } from './actions';
+import {
+  findDatasetTypeConfig,
+  ifDefined,
+  isNonEmpty,
+  Nullable,
+  Optional,
+  Possible,
+  promotedTypeConfigs,
+} from '../../util';
+import { useToggle } from '../../public';
+import { UpdateFormController } from '../update/UpdateFormController';
+import { FetchDataset, FetchSearches } from './actions';
+import { fetchDataset } from './actions/fetch-dataset';
+import { BigwigPostfixSections } from './components/bigwig';
 import { AllDatasetsLink } from './components/header/AllDatasetsLink';
+import { MakePublicModal } from './components/MakePublicModal';
 import { ManagementView } from './components/ManagementView';
 import { DatasetSharingModalWrapper } from './components/SharingModal';
+import {
+  useDatasetFetchState,
+  useDatasetSearchFetchState,
+} from './ManagementViewHooks';
 import { CommunityPromotability } from './model';
-import { useDatasetFetchState, useDatasetSearchFetchState } from './ManagementViewHooks';
-import { BigwigPostfixSections } from './components/bigwig';
-import { DatasetDetails, DatasetId } from '../../vdi';
-
 
 export type ManagementViewControllerProps = {
-  readonly currentUser: User
+  readonly currentUser: User;
 
   /**
    * VDI-generated ID of the dataset being viewed.
@@ -63,63 +77,65 @@ export const ManagementViewController = ({
     vdiService,
     ...routerContext
   } = useUserDatasetRouterContext();
-  const { plugins, serviceInfo } = vdiMetadata;
+  const { plugins } = vdiMetadata;
 
   const location = useLocation();
   const history = useHistory();
 
   const datasetFetch = useDatasetFetchState();
-  const dataset = datasetFetch.status === DatasetFetchStatus.Success
-    ? datasetFetch.dataset
-    : undefined;
-  const isOwner = ifDefined(dataset, it => it.owner.userId === currentUser.id, false);
+  const dataset =
+    datasetFetch.status === FetchDataset.Status.Success
+      ? datasetFetch.dataset
+      : undefined;
+  const isOwner = ifDefined(
+    dataset,
+    (it) => it.owner.userId === currentUser.id,
+    false
+  );
 
   const searchFetch = useDatasetSearchFetchState();
-  const searches = searchFetch.status === DatasetSearchesFetchStatus.Success
-    ? searchFetch.searches
-    : undefined;
+  const searches =
+    searchFetch.status === FetchSearches.Status.Success
+      ? searchFetch.searches
+      : undefined;
 
   const datasetTypes = useMemo(
     () => Array.from(promotedTypeConfigs(baseDatasetTypeConfigs, plugins)),
     [baseDatasetTypeConfigs, plugins]
   );
 
-  const vdiTypeConfig = ifDefined(
-    dataset?.type,
-    it => findDatasetTypeConfig(it, datasetTypes)
+  const vdiTypeConfig = ifDefined(dataset?.type, (it) =>
+    findDatasetTypeConfig(it, datasetTypes)
   );
 
   const singularDataNoun = dataNoun.singular.toLowerCase();
 
   const isInstalled = dataset != null && testIsInstalled(dataset);
 
-  const handleDelete = useCallback(
-    () => {
-      if (vdiService && dataset)
-        deleteDataset(vdiService, isOwner, singularDataNoun, dataset)
-          .then(() => dispatch(transitionToInternalPage(baseUrl)));
-    },
-    [vdiService, dataset, isOwner, singularDataNoun, baseUrl, dispatch],
-  );
+  const handleDelete = useCallback(() => {
+    if (vdiService && dataset)
+      deleteDataset(vdiService, isOwner, singularDataNoun, dataset).then(() =>
+        dispatch(transitionToInternalPage(baseUrl))
+      );
+  }, [vdiService, dataset, isOwner, singularDataNoun, baseUrl, dispatch]);
 
   const [sharingModalVisible, showSharingModal, hideSharingModal] = useToggle();
   const [publicModalVisible, showPublicModal, hidePublicModal] = useToggle();
 
-  useEffect(
-    () => { dispatch(fetchDataset(datasetId)); },
-    [datasetId, dispatch],
-  );
+  useEffect(() => {
+    dispatch(fetchDataset(datasetId));
+  }, [datasetId, dispatch]);
 
   switch (datasetFetch.status) {
-    case DatasetFetchStatus.NotFound:
-      return <NotFound>{showAllDatasetsLink && (<AllDatasetsLink />)}</NotFound>;
+    case FetchDataset.Status.NotFound:
+      return <NotFound>{showAllDatasetsLink && <AllDatasetsLink />}</NotFound>;
 
-    case DatasetFetchStatus.Error:
+    case FetchDataset.Status.Error:
       // FIXME: show user something indicating that we done goofed
-      throw new Error("we done goofed");
+      throw new Error('we done goofed');
 
     case undefined:
-    case DatasetFetchStatus.Pending:
+    case FetchDataset.Status.Pending:
     default:
       if (!dataset) {
         return <Loading />;
@@ -133,18 +149,14 @@ export const ManagementViewController = ({
       <UpdateFormController
         datasetId={datasetId}
         closeModal={() => history.goBack()}
-        vdiConfig={serviceInfo}
         isPromotingToPublic={location.search.indexOf('updateToPublic') > -1}
         formConfigs={uploadFormConfigurators}
         datasetTypes={datasetTypes}
-        dataNoun={dataNoun}
-        enablePublicDatasets={routerContext.enablePublicUserDatasets}
       />
     );
   } else if (publicModalVisible) {
     modal = (
-      <UserDatasetCommunityModal
-        currentUser={currentUser}
+      <MakePublicModal
         dataset={dataset}
         onClose={hidePublicModal}
         onFixErrors={() => {
@@ -154,7 +166,6 @@ export const ManagementViewController = ({
             search: '?updateToPublic',
           });
         }}
-        dataNoun={dataNoun}
       />
     );
   } else if (sharingModalVisible) {
@@ -162,7 +173,6 @@ export const ManagementViewController = ({
       <DatasetSharingModalWrapper
         dataset={dataset}
         onClose={() => hideSharingModal()}
-        dataNoun={dataNoun}
       />
     );
   } else {
@@ -175,11 +185,13 @@ export const ManagementViewController = ({
     case 'bigwigs':
     case 'bigwigfiles':
     case 'rnaseq':
-      postfixSections = () => <BigwigPostfixSections
-        dataNoun={dataNoun}
-        isInstalled={isInstalled}
-        dataset={dataset}
-      />;
+      postfixSections = () => (
+        <BigwigPostfixSections
+          dataNoun={dataNoun}
+          isInstalled={isInstalled}
+          dataset={dataset}
+        />
+      );
       break;
   }
 
@@ -188,11 +200,9 @@ export const ManagementViewController = ({
       <ManagementView
         includeAllLink={showAllDatasetsLink}
         includeDatasetName={showDatasetNameAttribute}
-
         dataset={dataset}
         userIsOwner={isOwner}
         isEditable={vdiTypeConfig != null}
-
         isInstalled={isInstalled}
         dataNoun={singularDataNoun}
         enableCommunityPromotion={routerContext.enablePublicUserDatasets}
@@ -201,9 +211,12 @@ export const ManagementViewController = ({
         tryDeleteDataset={handleDelete}
         openPromotionModal={showPublicModal}
         openSharingModal={showSharingModal}
-        promotability={testCommunityPromotability(isInstalled, vdiTypeConfig, dataset)}
+        promotability={testCommunityPromotability(
+          isInstalled,
+          vdiTypeConfig,
+          dataset
+        )}
         vdiMetadata={vdiMetadata}
-
         postfixSections={postfixSections}
       />
       {modal}
@@ -214,18 +227,16 @@ export const ManagementViewController = ({
 const EDIT_MODAL_SUFFIX = '/edit';
 
 const makeEditPath = (baseUrl: string, datasetId: DatasetId) =>
-  `${baseUrl}/${datasetId}${EDIT_MODAL_SUFFIX}`
+  `${baseUrl}/${datasetId}${EDIT_MODAL_SUFFIX}`;
 
 const testCommunityPromotability = (
   isInstalled: boolean,
   typeConfig: Optional<DatasetTypeConfig>,
-  dataset: DatasetDetails,
+  dataset: DatasetDetails
 ): CommunityPromotability => {
-  if (isInstalled)
-    return CommunityPromotability.NotInstalled;
+  if (isInstalled) return CommunityPromotability.NotInstalled;
 
-  if (!typeConfig)
-    return CommunityPromotability.UnknownError;
+  if (!typeConfig) return CommunityPromotability.UnknownError;
 
   if (typeConfig.vdiConfig.usesDataProperties) {
     return isNonEmpty(dataset.files.datasetProperties)
@@ -237,23 +248,21 @@ const testCommunityPromotability = (
 };
 
 const testIsInstalled = ({
-  status: {
-    import: importStatus,
-    install: installStatuses = [],
-  }
+  status: { import: importStatus, install: installStatuses = [] },
 }: DatasetDetails): boolean =>
-  importStatus?.status === 'complete'
-    && installStatuses.some(
-      (it) => it.installTarget === projectId
-        && it.data?.status === 'complete'
-        && (it.meta == null || it.meta.status === 'complete')
-    );
+  importStatus?.status === 'complete' &&
+  installStatuses.some(
+    (it) =>
+      it.installTarget === projectId &&
+      it.data?.status === 'complete' &&
+      (it.meta == null || it.meta.status === 'complete')
+  );
 
 const deleteDataset = async (
-  vdi: VdiService,
+  vdi: VdiClient,
   isOwner: boolean,
   dataNoun: string,
-  { datasetId, visibility, shares }: DatasetDetails,
+  { datasetId, visibility, shares }: DatasetDetails
 ): Promise<boolean> => {
   let question: string;
 
@@ -266,19 +275,20 @@ const deleteDataset = async (
     const isShared = isNonEmpty(shares);
 
     if (isPublic) {
-      question += ' It will no longer be visible to the community'
-        + (isShared ? ', and' : '.');
+      question +=
+        ' It will no longer be visible to the community' +
+        (isShared ? ', and' : '.');
     }
 
     if (isShared) {
       const len = shares.length;
-      question += `${len} collaborator${len === 1 ? '' : 's'} you've shared`
-        + 'with will lose access.';
+      question +=
+        `${len} collaborator${len === 1 ? '' : 's'} you've shared` +
+        'with will lose access.';
     }
   }
 
   return window.confirm(question)
-    ? vdi.deleteDataset(datasetId)
-      .then(() => true)
+    ? vdi.deleteDataset(datasetId).then(() => true)
     : Promise.resolve(false);
-}
+};

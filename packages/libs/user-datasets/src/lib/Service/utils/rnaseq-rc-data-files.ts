@@ -6,10 +6,16 @@
  * docs/superpowers/specs/2026-07-30-rnaseq-rc-upload-contract.md.
  */
 
-import { newUploadContent, UploadContent } from '../Model';
 import { omit } from 'lodash';
-import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from '../../Common/Forms/form-constants';
-import { getSamplesDescription, UploadContentMap } from '../Model/utility-types';
+import {
+  FIELD_NAME_DATA_FILE,
+  FIELD_NAME_SAMPLE_INFO,
+} from '../../Common/Forms/form-constants';
+import {
+  getSamplesDescription,
+  UploadContentMap,
+} from '../Model/utility-types';
+import { newUploadContent, UploadContent } from '../../vdi';
 
 /** Cap on sample-info size, mirroring the wrangler plugin's own check. */
 export const SAMPLE_INFO_MAX_BYTES = 100000;
@@ -59,15 +65,19 @@ export function findDuplicateFileName(
 }
 
 export function buildRnaSeqRcDataFiles(
-  dataFiles: UploadContentMap,
+  dataFiles: UploadContentMap
 ): UploadContentMap {
-  const inputFiles = Object.values<UploadContent[]>(omit(dataFiles, SAMPLE_INFO_FIELD_NAME)).flat(2);
+  const inputFiles = Object.values<UploadContent[]>(
+    omit(dataFiles, SAMPLE_INFO_FIELD_NAME)
+  ).flat(2);
 
   if (inputFiles.length < 1)
     throw new Error('Please provide at least one count file.');
 
   if (inputFiles.length > 2)
-    throw new Error('Please provide at most two count files: a sense/antisense pair, or a single unstranded file.');
+    throw new Error(
+      'Please provide at most two count files: a sense/antisense pair, or a single unstranded file.'
+    );
 
   // sample-info.txt's generated name yields to the user's, since the
   // manifest carries the name-to-role mapping and nothing requires a
@@ -79,7 +89,8 @@ export function buildRnaSeqRcDataFiles(
   const sampleInfoName = deCollide(SAMPLE_INFO_NAME, taken);
   taken.add(sampleInfoName.toLowerCase());
 
-  const roles = inputFiles.length === 2 ? ['sense', 'antisense'] : ['unstranded'];
+  const roles =
+    inputFiles.length === 2 ? ['sense', 'antisense'] : ['unstranded'];
 
   const manifestLines = [
     ...inputFiles.map((file, i) => `${roles[i]}\t${file.name}`),
@@ -93,7 +104,7 @@ export function buildRnaSeqRcDataFiles(
     // Replace any existing entry for the samples description part with the new
     // entry and corrected name.
     [SAMPLE_INFO_FIELD_NAME]: [
-      newUploadContent(samplesDescription, sampleInfoName, 'text/plain')
+      newUploadContent(samplesDescription, sampleInfoName, 'text/plain'),
     ],
     [FIELD_NAME_DATA_FILE.toString()]: [
       newUploadContent(
@@ -101,8 +112,8 @@ export function buildRnaSeqRcDataFiles(
         // readLines warns on an unterminated final line.
         manifestLines.join('\n') + '\n',
         MANIFEST_NAME,
-        'text/plain',
-      )
+        'text/plain'
+      ),
     ],
   };
 }

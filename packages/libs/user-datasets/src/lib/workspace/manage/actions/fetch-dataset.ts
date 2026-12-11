@@ -1,9 +1,14 @@
-import { validateVdiCompatibleThunk } from '../../../Service';
-import { InferAction, makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
+import {
+  DatasetDetails,
+  DatasetId,
+  ErrorCodes,
+  isVdiError,
+} from '@veupathdb/vdi-client';
+import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { DatasetId, DatasetDetails } from '../../../vdi';
+import { vdiThunk } from '../../../vdi';
 
-export enum DatasetFetchStatus {
+export enum Status {
   NotStarted,
   Pending,
   Success,
@@ -11,50 +16,35 @@ export enum DatasetFetchStatus {
   Error,
 }
 
-export type DatasetFetchState =
-  | { readonly status: (
-    | DatasetFetchStatus.NotStarted
-    | DatasetFetchStatus.Pending
-    | DatasetFetchStatus.NotFound
-    | DatasetFetchStatus.Error
-  ) }
+export type State =
   | {
-    readonly status: DatasetFetchStatus.Success;
-    readonly dataset: DatasetDetails;
-  }
-  ;
+      readonly status:
+        | Status.NotStarted
+        | Status.Pending
+        | Status.NotFound
+        | Status.Error;
+    }
+  | {
+      readonly status: Status.Success;
+      readonly dataset: DatasetDetails;
+    };
 
-export const setDatasetFetchState = makeActionCreator(
-  "ud/managment/dataset",
-  identity<DatasetFetchState>,
+export const Action = makeActionCreator(
+  'ud/managment/dataset',
+  identity<State>
 );
 
-export const setDatasetFetchPending = () =>
-  setDatasetFetchState({ status: DatasetFetchStatus.Pending });
-export const setDatasetFetchNotFound = () =>
-  setDatasetFetchState({ status: DatasetFetchStatus.NotFound });
-export const setDatasetFetchSuccess = (dataset: DatasetDetails) =>
-  setDatasetFetchState({ status: DatasetFetchStatus.Success, dataset });
-export const setDatasetFetchError = () =>
-  setDatasetFetchState({ status: DatasetFetchStatus.Error });
-
-export type SetDatasetStateAction = InferAction<typeof setDatasetFetchState>;
-
 export const fetchDataset = (datasetId: DatasetId) => [
-  setDatasetFetchPending(),
-  validateVdiCompatibleThunk(async ({ wdkService: { vdi } }) => {
+  Action({ status: Status.Pending }),
+  vdiThunk(async (vdi) => {
     const result = await vdi.getDatasetDetails(datasetId);
 
-    // If the status field exists as a string, then it was an error response.
-    //
-    // The dataset details object also has a field named "status", but that field
-    // is an object.
-    if (typeof result.status === 'string') {
-      return result.status === 'not-found'
-        ? setDatasetFetchNotFound()
-        : setDatasetFetchError();
+    if (isVdiError(result)) {
+      return result.status === ErrorCodes.NotFound
+        ? Action({ status: Status.NotFound })
+        : Action({ status: Status.Error });
     }
 
-    return setDatasetFetchSuccess(result);
+    return Action({ status: Status.Success, dataset: result });
   }),
 ];

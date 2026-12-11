@@ -1,7 +1,6 @@
-import React from 'react';
-
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import Link from '@veupathdb/wdk-client/lib/Components/Link';
+import React from 'react';
 import { useRouteMatch } from 'react-router-dom';
 import { useUserDatasetRouterContext } from '../../../../Controllers/UserDatasetRouterContext';
 

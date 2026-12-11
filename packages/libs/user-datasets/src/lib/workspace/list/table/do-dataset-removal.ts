@@ -1,5 +1,5 @@
+import { DatasetId } from '@veupathdb/vdi-client';
 import { Dispatch } from 'redux';
-import { DatasetId } from '../../../vdi';
 import { DataNoun } from '../../../Common/Configuration';
 import { Delete, Share } from '../actions';
 import { TableRow } from './TableRow';
@@ -8,11 +8,12 @@ export const removeDatasets = (
   datasets: ReadonlyArray<TableRow>,
   dispatch: Dispatch,
   dataNoun: DataNoun,
-  userId: number,
+  userId: number
 ) => {
-  const [noun, pronoun] = datasets.length === 1
-    ? [`this ${dataNoun.singular.toLowerCase()}`, 'it']
-    : [`these ${dataNoun.plural.toLowerCase()}`, 'them'];
+  const [noun, pronoun] =
+    datasets.length === 1
+      ? [`this ${dataNoun.singular.toLowerCase()}`, 'it']
+      : [`these ${dataNoun.plural.toLowerCase()}`, 'them'];
 
   const datasetsToDelete: Array<DatasetId> = [];
   const sharesToHide: Array<DatasetId> = [];
@@ -21,7 +22,7 @@ export const removeDatasets = (
 
   for (const dataset of datasets) {
     if (dataset.isOwned) {
-      dataset.shares?.forEach(it => affectedUsers.add(it.userId));
+      dataset.shares?.forEach((it) => affectedUsers.add(it.userId));
       datasetsToDelete.push(dataset.datasetId);
     } else {
       sharesToHide.push(dataset.datasetId);

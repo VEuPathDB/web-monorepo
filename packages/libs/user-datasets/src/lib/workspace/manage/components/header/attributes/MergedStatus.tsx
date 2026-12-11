@@ -1,23 +1,26 @@
-import React, { ReactElement, useMemo } from 'react';
-
 import Icon from '@veupathdb/coreui/lib/components/Mesa/Components/Icon';
-
+import { DatasetDetails } from '@veupathdb/vdi-client';
+import React, { ReactElement, useMemo } from 'react';
+import { computeDatasetStatus } from '../../../../../common/components/DatasetStatus';
+import { VdiBundle } from '../../../../WorkspaceContext';
 import { Attribute } from './Attribute';
 
-import { computeDatasetStatus } from '../../../../../Components/UserDatasetStatus';
-import { VdiMetadata } from '../../../../../Service/utils/use-vdi';
-import { DatasetDetails } from '../../../../../vdi';
-
 export type UnifiedStatusProps = {
-  readonly dataset: DatasetDetails,
+  readonly dataset: DatasetDetails;
   readonly dataNoun: string;
-  readonly vdiMetadata: VdiMetadata;
+  readonly vdiMetadata: VdiBundle;
 };
 
 export const UnifiedStatus = ({
   dataset: { status },
   dataNoun,
-  vdiMetadata: { serviceInfo: { configuration: { daemons: { reconciler } } } },
+  vdiMetadata: {
+    serviceInfo: {
+      configuration: {
+        daemons: { reconciler },
+      },
+    },
+  },
 }: UnifiedStatusProps): ReactElement => {
   const statusContent = useMemo(
     () => computeDatasetStatus(status, dataNoun, reconciler),
@@ -29,5 +32,5 @@ export const UnifiedStatus = ({
       <Icon className="StatusIcon" fa={statusContent?.icon} />
       {statusContent?.content}
     </Attribute>
-  )
+  );
 };

@@ -1,15 +1,13 @@
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { JSXElementConstructor } from 'react';
-import { ManagementViewHeader, ManagementViewHeaderProps } from './header/ManagementViewHeader';
 import { UserDatasetFiles } from '../../../Components/UserDatasetFiles';
-import { DatasetDetails } from '../../../vdi';
+import { ManagementViewHeader, ManagementViewHeaderProps } from './header';
 
-export type ManagementViewProps =
-  {
-    readonly dataset: DatasetDetails;
-    readonly modal?: JSXElementConstructor<any>;
-    readonly postfixSections?: JSXElementConstructor<any>;
-  }
-  & ManagementViewHeaderProps;
+export type ManagementViewProps = {
+  readonly dataset: DatasetDetails;
+  readonly modal?: JSXElementConstructor<any>;
+  readonly postfixSections?: JSXElementConstructor<any>;
+} & ManagementViewHeaderProps;
 
 export const ManagementView = ({
   dataset,
@@ -21,9 +19,8 @@ export const ManagementView = ({
     <div className="dataset-management">
       <ManagementViewHeader dataset={dataset} {...props} />
       <UserDatasetFiles datasetId={dataset.datasetId} dataset={dataset} />
-      {Postfix && (<Postfix />)}
-      {Modal && (<Modal />)}
+      {Postfix && <Postfix />}
+      {Modal && <Modal />}
     </div>
   );
 };
-

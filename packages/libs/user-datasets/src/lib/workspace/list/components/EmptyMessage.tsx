@@ -1,9 +1,10 @@
 import React, { ReactElement } from 'react';
+import { useRouteMatch } from 'react-router-dom';
 import { DataNoun } from '../../../Common/Configuration';
-import { Runnable } from '../../../Utils';
+import { Runnable } from '../../../util';
+import { useWorkspaceContext } from '../../WorkspaceContext';
 import { TableRow } from '../table';
-import NoDatasetsMessage from '../../../Components/NoDatasetsMessage';
-import { useUserDatasetRouterContext } from '../../../Controllers/UserDatasetRouterContext';
+import { NoDatasetsMessage } from './NoDatasetsMessage';
 
 export type Props = {
   readonly allDatasets: ReadonlyArray<TableRow>;
@@ -28,7 +29,8 @@ export const EmptyMessage = ({
   searchText,
   hasDirectUpload,
 }: Props): ReactElement => {
-  const { baseUrl, helpRoute } = useUserDatasetRouterContext();
+  const { url: baseUrl } = useRouteMatch();
+  const { helpRoute } = useWorkspaceContext();
 
   if (allDatasets.length === 0) {
     return (
@@ -46,7 +48,11 @@ export const EmptyMessage = ({
           You have no <b>{projectName}</b> datasets.
         </p>
         <br />
-        <button type="button" className="btn btn-info" onClick={disableFilterByProject}>
+        <button
+          type="button"
+          className="btn btn-info"
+          onClick={disableFilterByProject}
+        >
           Show All User {dataNoun.plural}
         </button>
       </>

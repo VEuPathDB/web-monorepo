@@ -1,9 +1,7 @@
-import React, { ReactElement } from 'react';
-
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import Link from '@veupathdb/wdk-client/lib/Components/Link';
-
+import React, { ReactElement } from 'react';
 import { Attribute } from './Attribute';
-import { DatasetDetails } from '../../../../../vdi';
 
 export type ViewLinkProps = {
   readonly isInstalled: boolean;
@@ -14,9 +12,9 @@ export const ViewLink = ({
   isInstalled,
   dataset: { datasetId, type },
 }: ViewLinkProps): ReactElement =>
-  !isInstalled || type.name === 'isasimple' || type.name === 'stf'
-    ? <></>
-    : (
+  !isInstalled || type.name === 'isasimple' || type.name === 'stf' ? (
+    <></>
+  ) : (
     <Attribute label="View">
       <Link to={`/record/userdataset/EDAUD_${datasetId}`}>
         User dataset details

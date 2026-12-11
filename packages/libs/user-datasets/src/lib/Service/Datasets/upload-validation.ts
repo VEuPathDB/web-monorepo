@@ -1,87 +1,96 @@
-import { DatasetFormState } from '../../StoreModules';
+import {
+  PartialDatasetPostDetails,
+  ServiceInformation,
+} from '@veupathdb/vdi-client';
+import { isEmpty } from 'lodash';
 import { DatasetFormConfig } from '../../Common/Configuration';
-import { VdiServiceMetadata } from '../Model';
+import {
+  FileRefMap,
+  FileRefs,
+  ifDefined,
+  ifNotEmpty,
+  newJMap,
+  ReadonlyRecord,
+  using,
+} from '../../util';
+import { getSamplesDescription } from '../Model/utility-types';
 import {
   MANIFEST_NAME,
   SAMPLE_INFO_FIELD_NAME,
   SAMPLE_INFO_MAX_BYTES,
-  utf8ByteLength
+  utf8ByteLength,
 } from '../utils/rnaseq-rc-data-files';
-import { isEmpty } from 'lodash';
-import { getSamplesDescription } from '../Model/utility-types';
 
 /**
  * Validate the upload form state, performing basic checks that the user has
  * performed all required client-side-only form steps before attempting an
  * upload.
  */
-export function validateFormState(
-  { datasetDetails, dataFileSelections }: DatasetFormState,
-  formConfig: DatasetFormConfig,
-  vdiConfig: VdiServiceMetadata
-): Record<string, string[]> {
-  const keyedErrors: Record<string, string[]> = {};
+export const validateFormState = (
+  dataFiles: FileRefMap,
+  metadata: PartialDatasetPostDetails,
+  {
+    dataType: {
+      vdiConfig: { allowedFileExtensions: allowed },
+    },
+    dependencies,
+    prepareDataFiles,
+  }: DatasetFormConfig,
+  { features: { supportedArchiveTypes: archiveTypes } }: ServiceInformation
+): ReadonlyRecord<string, ReadonlyArray<string>> => {
+  const keyedErrors = newJMap<string, Array<string>>();
 
-  if (
-    formConfig.dependencies?.required === true &&
-    isEmpty(datasetDetails.dependencies)
-  ) {
-    keyedErrors['$.details.dependencies'] = ['selection is required'];
+  if (dependencies?.required === true && isEmpty(metadata.dependencies)) {
+    keyedErrors.set('$.details.dependencies', ['selection is required']);
   }
 
-  const samplesDescription = getSamplesDescription(dataFileSelections)?.value;
+  ifNotEmpty(getSamplesDescription(dataFiles), (description) => {
+    const descSize = utf8ByteLength(description);
 
-  if (
-    samplesDescription != null &&
-    utf8ByteLength(samplesDescription) > SAMPLE_INFO_MAX_BYTES
-  ) {
-    keyedErrors[SAMPLE_INFO_FIELD_NAME] = [
-      `too long: ${utf8ByteLength(
-        samplesDescription
-      ).toLocaleString()} bytes, maximum ${SAMPLE_INFO_MAX_BYTES.toLocaleString()}`,
-    ];
-  }
+    if (descSize > SAMPLE_INFO_MAX_BYTES) {
+      keyedErrors.set(SAMPLE_INFO_FIELD_NAME, [
+        `too long: ${descSize.toLocaleString()} bytes, maximum ${SAMPLE_INFO_MAX_BYTES.toLocaleString()}`,
+      ]);
+    }
+  });
 
   // Only forms that generate a manifest (currently rnaseqrc, via
   // `prepareDataFiles`) reserve this name - other dataset types have no
   // reason to reject a file merely named "manifest.tsv".
-  if (formConfig.prepareDataFiles != null) {
-    for (const [field, files] of Object.entries(dataFileSelections)) {
-      for (const file of files) {
-        if (file.name === MANIFEST_NAME) {
-          keyedErrors[field] = [
-            `"${MANIFEST_NAME}" is a reserved name (used internally for the manifest) - please rename your file`,
-          ];
-        }
+  ifDefined(prepareDataFiles, () => {
+    for (const [field, { name }] of FileRefs.iterator(dataFiles)) {
+      if (name === MANIFEST_NAME) {
+        keyedErrors.set(field, [
+          `"${MANIFEST_NAME}" is a reserved name (used internally for the manifest) - please rename your file`,
+        ]);
       }
     }
-  }
-
-  const allowed = formConfig.dataType.vdiConfig.allowedFileExtensions;
-  const archiveTypes = vdiConfig.features.supportedArchiveTypes;
+  });
 
   if (allowed.length > 0) {
     // An empty list means the backend "can't validate" and accepts anything;
     // mirror that rather than rejecting every file (as an empty list would
     // if compared with `.some`).
-    for (const [field, files] of Object.entries(dataFileSelections)) {
-      for (const file of files) {
-        if (hasAllowedExtension(file.name, archiveTypes) || hasAllowedExtension(file.name, allowed))
-          continue;
 
-        const errorMsg = `"${file.name}" is not an accepted file type - permitted types are ${allowed.join(', ')}`;
+    for (const [field, { name }] of FileRefs.iterator(dataFiles)) {
+      if (
+        hasAllowedExtension(name, archiveTypes) ||
+        hasAllowedExtension(name, allowed)
+      )
+        continue;
 
-        if (Array.isArray(keyedErrors[field])) {
-          keyedErrors[field].push(errorMsg)
-        } else {
-          keyedErrors[field] = [errorMsg];
-        }
-      }
+      keyedErrors
+        .computeIfAbsent(field, () => [])
+        .push(
+          `"${name}" is not an accepted file type - permitted types are ${allowed.join(
+            ', '
+          )}`
+        );
     }
   }
 
-  return keyedErrors;
-}
+  return Object.fromEntries(keyedErrors.entries());
+};
 
 /**
  * True if `name` ends with one of `allowedExtensions`, case-insensitively.
@@ -90,10 +99,10 @@ export function validateFormState(
  * logic rather than keeping a second, independently-maintained copy that
  * could drift from this one.
  */
-export function hasAllowedExtension(
+export const hasAllowedExtension = (
   name: string,
-  allowedExtensions: readonly string[]
-): boolean {
-  const lower = name.toLowerCase();
-  return allowedExtensions.some((ext) => lower.endsWith(ext.toLowerCase()));
-}
+  allowedExtensions: ReadonlyArray<string>
+): boolean =>
+  using(name.toLowerCase(), (lower) =>
+    allowedExtensions.some((ext) => lower.endsWith(ext.toLowerCase()))
+  );

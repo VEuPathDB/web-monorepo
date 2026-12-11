@@ -1,34 +1,20 @@
 import WdkService from '@veupathdb/wdk-client/lib/Service/WdkService';
 import { ActionThunk } from '@veupathdb/wdk-client/lib/Core/WdkMiddleware';
 import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
-import VdiService from '../VdiService';
+import { vdiServiceUrl } from '../../config';
 
 const vdiCompatibilityFlag = '__IS_VDI_COMPATIBLE_SERVICE';
 
 export interface VdiCompatibleWdkService extends WdkService {
   readonly [vdiCompatibilityFlag]: boolean;
-  readonly vdi: VdiService;
+  readonly vdiServiceUrl: string;
 }
 
-export type ServiceConfig = {
-  vdiServiceUrl: string;
-};
-
-export function wrapWdkService(
-  serviceConfig: ServiceConfig,
-  wdkService: WdkService
-): VdiCompatibleWdkService {
-  const vdiService = new VdiService(
-    { baseUrl: serviceConfig.vdiServiceUrl },
-    wdkService
-  );
-
-  return {
-    [vdiCompatibilityFlag]: true,
-    ...wdkService,
-    vdi: vdiService,
-  };
-}
+export const wrapWdkService = (wdk: WdkService): VdiCompatibleWdkService => ({
+  [vdiCompatibilityFlag]: true,
+  ...wdk,
+  vdiServiceUrl,
+});
 
 export function isVdiCompatibleWdkService(
   wdkService: WdkService
@@ -48,6 +34,9 @@ export interface VdiCompatibleEpicDependencies extends EpicDependencies {
   wdkService: VdiCompatibleWdkService;
 }
 
+/**
+ * @deprecated
+ */
 export function validateVdiCompatibleThunk<T>(
   thunk: ActionThunk<T, VdiCompatibleEpicDependencies>
 ): ActionThunk<T, VdiCompatibleEpicDependencies> {

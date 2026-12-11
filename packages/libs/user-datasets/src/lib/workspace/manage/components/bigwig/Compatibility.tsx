@@ -1,12 +1,15 @@
+import Mesa, { AnchoredTooltip } from '@veupathdb/coreui/lib/components/Mesa';
+import {
+  MesaColumn,
+  MesaStateProps,
+} from '@veupathdb/coreui/lib/components/Mesa/types';
+import { DatasetDependency, DatasetDetails } from '@veupathdb/vdi-client';
+import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { DataNoun } from '../../../../Common/Configuration';
 import { projectId } from '../../../../config';
-import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
-import { useSelector } from 'react-redux';
 import { StateSlice } from '../../../../StoreModules/types';
-import Mesa, { AnchoredTooltip } from '@veupathdb/coreui/lib/components/Mesa';
-import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
-import { DatasetDependency, DatasetDetails } from '../../../../vdi';
 
 export type CompatibilityProps = {
   readonly dataNoun: DataNoun;
@@ -19,7 +22,9 @@ export const Compatibility = ({
   dataset,
   isInstalled,
 }: CompatibilityProps) => {
-  const displayName = useSelector(({ globalData: { config } }: StateSlice) => config!.displayName!);
+  const displayName = useSelector(
+    ({ globalData: { config } }: StateSlice) => config!.displayName!
+  );
 
   const tableState: MesaStateProps<CompatibilityRow> = {
     columns: getTableColumns(dataset),
@@ -52,31 +57,32 @@ export const Compatibility = ({
   );
 };
 
-type CompatibilityRow = DatasetDependency & { readonly project?: string; }
+type CompatibilityRow = DatasetDependency & { readonly project?: string };
 
-const getTableColumns = ({ installTargets }: DatasetDetails): Array<MesaColumn<CompatibilityRow>> =>
-  [
-    {
-      key: 'project',
-      name: 'VEuPathDB Website',
-      renderCell: () => installTargets.join(', '),
-    },
-    {
-      key: 'resourceDisplayName',
-      name: 'Required Resource',
-      renderCell: ({ row }) => row.resourceDisplayName,
-    },
-    {
-      key: 'resourceVersion',
-      name: 'Required Resource Release',
-      renderCell: ({ row }) => row.resourceVersion,
-    },
-  ];
+const getTableColumns = ({
+  installTargets,
+}: DatasetDetails): Array<MesaColumn<CompatibilityRow>> => [
+  {
+    key: 'project',
+    name: 'VEuPathDB Website',
+    renderCell: () => installTargets.join(', '),
+  },
+  {
+    key: 'resourceDisplayName',
+    name: 'Required Resource',
+    renderCell: ({ row }) => row.resourceDisplayName,
+  },
+  {
+    key: 'resourceVersion',
+    name: 'Required Resource Release',
+    renderCell: ({ row }) => row.resourceVersion,
+  },
+];
 
 const getStatus = (
   dataNoun: DataNoun,
   { status, installTargets }: DatasetDetails,
-  isInstalled: boolean,
+  isInstalled: boolean
 ) => {
   /**
    * In VDI, we know a dataset is compatible when the site-specific's install
@@ -85,10 +91,12 @@ const getStatus = (
    * We know a dataset is incompatible when the site-specific's install status
    * indicates `missing-dependency`
    */
-  const currentStatus = status.install
-    ?.find((d) => d.installTarget === projectId);
+  const currentStatus = status.install?.find(
+    (d) => d.installTarget === projectId
+  );
 
-  const isTargetingCurrentSite = isInstalled || installTargets.includes(projectId);
+  const isTargetingCurrentSite =
+    isInstalled || installTargets.includes(projectId);
 
   const isIncompatible = currentStatus?.data?.status === 'missing-dependency';
 

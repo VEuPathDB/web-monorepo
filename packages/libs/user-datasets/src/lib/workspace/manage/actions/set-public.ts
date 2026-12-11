@@ -1,54 +1,34 @@
-import { InferAction, makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
+import {
+  DatasetId,
+  isVdiError,
+  ServiceError,
+  Visibility,
+} from '@veupathdb/vdi-client';
+import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
+import { using } from '../../../util';
+import { States, WriteActionState } from '../../../util/vdi';
+import { vdiThunk } from '../../../vdi';
 
-/**
- * Represents one or more errors that were encountered while attempting to
- * promote one or more datasets to community datasets.
- */
-export type CommunityPromotionError = {
-  /**
-   * Client-side exception message.
-   */
-  readonly clientError?: string;
+export type State = WriteActionState;
 
-  /**
-   * Misc service errors that are unrelated to dataset state validation.
-   */
-  readonly serviceErrors?: readonly string[];
-
-  /**
-   * Validation error messages.
-   */
-  readonly validationErrors?: readonly CommunityPromotionValidationError[];
-};
-
-export type CommunityPromotionValidationError = {
-  readonly datasetId: string;
-  readonly general: ReadonlyArray<string>;
-  readonly byField: Record<string, ReadonlyArray<string>>;
-};
-
-export enum CommunityUpdateActionStateType {
-  NotStarted,
-  Pending,
-  Success,
-  Error,
-}
-
-export type CommunityUpdateActionState =
-  | { readonly type: (
-    | CommunityUpdateActionStateType.NotStarted
-    | CommunityUpdateActionStateType.Pending
-    | CommunityUpdateActionStateType.Success
-  ) }
-  | {
-    readonly type: CommunityUpdateActionStateType.Error;
-    readonly error: CommunityPromotionError;
-  };
-
-export const setCommunityUpdateState = makeActionCreator(
-  "ud/mgmt/change-visibility/set-state",
-  identity<CommunityUpdateActionState>,
+export const Action = makeActionCreator(
+  'ud/mgmt/change-visibility',
+  identity<State>
 );
 
-export type SetCommunityStateAction = InferAction<typeof setCommunityUpdateState>;
+export const updateDatasetVisibility = (
+  datasetId: DatasetId,
+  visibility: Visibility
+) => [
+  Action(States.Pending),
+  vdiThunk(async (vdi) =>
+    using(
+      await vdi.patchDataset(datasetId, { visibility: { value: visibility } }),
+      (response) =>
+        isVdiError(response)
+          ? Action(States.error(response))
+          : Action(States.Success)
+    )
+  ),
+];

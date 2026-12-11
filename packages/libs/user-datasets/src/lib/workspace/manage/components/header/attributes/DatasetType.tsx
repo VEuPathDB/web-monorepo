@@ -1,7 +1,6 @@
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import React from 'react';
-
 import { Attribute } from './Attribute';
-import { DatasetDetails } from '../../../../../vdi';
 
 export type DatasetTypeProps = {
   readonly dataset: DatasetDetails;

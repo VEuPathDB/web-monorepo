@@ -1,7 +1,6 @@
-import React from 'react';
 import { IconAlt as Icon } from '@veupathdb/wdk-client/lib/Components';
-
-import { formatFileSize } from '../../../Utils/formatting';
+import React from 'react';
+import { formatFileSize } from '../../../public/formatting';
 
 export type QuotaUsageProps = {
   readonly totalDataSize: number;
@@ -19,5 +18,4 @@ export const QuotaUsage = ({
   </div>
 );
 
-const normalizePercentage = (value: number)=>
-  Math.floor(value * 100) / 100;
+const normalizePercentage = (value: number) => Math.floor(value * 100) / 100;

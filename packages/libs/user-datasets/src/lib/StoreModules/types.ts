@@ -1,11 +1,18 @@
 import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
+import { State as UserDatasetListState } from '../workspace/list/DatasetListStore';
+import { State as ManagementViewState } from '../workspace/manage/ManagementViewStore';
+import { State as UploadFormState } from '../workspace/create/store';
+import { State as UpdateFormState } from '../workspace/update/store';
+import { StoreModuleKey } from './index';
 
-import { State as UserDatasetDetailState } from './UserDatasetDetailStoreModule';
-import { State as UserDatasetListState } from '../workspace/list/DatasetListStoreModule';
-import { State as UserDatasetUploadState } from './UserDatasetUploadStoreModule';
+export type WorkspaceState = {
+  readonly managementView?: ManagementViewState;
+  readonly uploadForm?: UploadFormState;
+  readonly updateForm?: UpdateFormState;
 
-export interface StateSlice extends Pick<RootState, 'globalData'> {
-  userDatasetDetail: UserDatasetDetailState;
-  userDatasetList: UserDatasetListState;
-  userDatasetUpload: UserDatasetUploadState;
-}
+  readonly datasetListView?: UserDatasetListState;
+};
+
+export type StateSlice = Pick<RootState, 'globalData'> & {
+  readonly [StoreModuleKey]: WorkspaceState;
+};

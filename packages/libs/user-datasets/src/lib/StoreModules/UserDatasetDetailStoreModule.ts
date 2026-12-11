@@ -1,28 +1,13 @@
 import { FetchClientError } from '@veupathdb/http-utils';
+import { DatasetDetails, ServiceError } from '@veupathdb/vdi-client';
 import {
   Action,
-  DETAIL_LOADING,
-  DETAIL_RECEIVED,
-  DETAIL_ERROR,
   DETAIL_UPDATING,
   DETAIL_UPDATE_SUCCESS,
   DETAIL_UPDATE_ERROR,
-  DETAIL_REMOVING,
-  DETAIL_REMOVE_SUCCESS,
-  DETAIL_REMOVE_ERROR,
-  SHARING_SUCCESS,
-  SHARING_MODAL_OPEN,
-  SHARING_DATASET_PENDING,
-  SHARING_ERROR,
-  updateDatasetCommunityVisibilityError,
-  updateDatasetCommunityVisibilityPending,
-  updateDatasetCommunityVisibilitySuccess,
-  METADATA_LOADING,
-  METADATA_RECEIVED,
   SEARCHES_RECEIVED,
 } from '../Actions/UserDatasetsActions';
 
-import { DatasetGetResponseBody, VdiServiceMetadata } from '../Service/Model';
 import { CommunityPromotionError } from '../Components/Sharing/CommunityPromotionError';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 
@@ -34,7 +19,7 @@ export const key = 'userDatasetDetail';
  */
 export type UserDatasetEntry = {
   isLoading: boolean;
-  resource?: DatasetGetResponseBody;
+  resource?: DatasetDetails;
 };
 
 export interface State {
@@ -45,14 +30,13 @@ export interface State {
   sharingModalOpen: boolean;
   sharingDatasetPending: boolean;
   loadError?: FetchClientError;
-  updateError?: FetchClientError;
+  updateError?: ServiceError;
   removalError?: FetchClientError;
   shareError: Error | undefined;
   shareSuccessful: boolean | undefined;
   updateDatasetCommunityVisibilityPending: boolean;
   updateDatasetCommunityVisibilitySuccess: boolean;
   updateDatasetCommunityVisibilityError: undefined | CommunityPromotionError;
-  serviceMetadata?: VdiServiceMetadata;
   /**
    * Searches fetched fresh on install, tagged with the dataset type they were
    * fetched for. Preferred over the cached globalData.questions — which
@@ -78,7 +62,6 @@ const initialState: State = {
   updateDatasetCommunityVisibilityError: undefined,
   updateDatasetCommunityVisibilityPending: false,
   updateDatasetCommunityVisibilitySuccess: false,
-  serviceMetadata: undefined,
 };
 
 /**
@@ -89,29 +72,6 @@ const initialState: State = {
  */
 export function reduce(state: State = initialState, action: Action): State {
   switch (action.type) {
-    case DETAIL_LOADING:
-      return {
-        ...state,
-        userDatasetDetails: { isLoading: true },
-      };
-
-    case DETAIL_RECEIVED:
-      return {
-        ...state,
-        userDatasetLoading: false,
-        userDatasetDetails: {
-          isLoading: false,
-          resource: action.payload.userDataset,
-        },
-      };
-
-    case DETAIL_ERROR:
-      return {
-        ...state,
-        userDatasetLoading: false,
-        loadError: action.payload.error,
-      };
-
     case DETAIL_UPDATING:
       return {
         ...state,
@@ -134,19 +94,6 @@ export function reduce(state: State = initialState, action: Action): State {
         ...state,
         userDatasetUpdating: false,
         updateError: action.payload.error,
-      };
-
-    case DETAIL_REMOVING:
-      return {
-        ...state,
-        userDatasetRemoving: true,
-      };
-
-    case DETAIL_REMOVE_SUCCESS:
-      return {
-        ...state,
-        userDatasetRemoving: false,
-        removalError: undefined,
       };
 
     case DETAIL_REMOVE_ERROR:
@@ -182,15 +129,6 @@ export function reduce(state: State = initialState, action: Action): State {
         shareError: action.payload.shareError,
       };
 
-    case METADATA_LOADING:
-      return state;
-
-    case METADATA_RECEIVED:
-      return {
-        ...state,
-        serviceMetadata: action.payload,
-      };
-
     case SEARCHES_RECEIVED:
       return {
         ...state,
@@ -198,26 +136,6 @@ export function reduce(state: State = initialState, action: Action): State {
           userDatasetType: action.payload.userDatasetType,
           searches: action.payload.searches,
         },
-      };
-
-    case updateDatasetCommunityVisibilityError.type:
-      return {
-        ...state,
-        updateDatasetCommunityVisibilityPending: false,
-        updateDatasetCommunityVisibilityError: action.payload.errorMessage,
-      };
-
-    case updateDatasetCommunityVisibilityPending.type:
-      return {
-        ...state,
-        updateDatasetCommunityVisibilityPending: true,
-      };
-
-    case updateDatasetCommunityVisibilitySuccess.type:
-      return {
-        ...state,
-        updateDatasetCommunityVisibilityPending: false,
-        updateDatasetCommunityVisibilitySuccess: action.payload.success ?? true,
       };
 
     default:

@@ -4,9 +4,9 @@ import { ReactElement } from 'react';
 import { useCurrentUser } from '../../Hooks/global-state';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 
-export const ROUTES: ReadonlyArray<string> = [ '/:id', '/:id/edit' ];
+export const ManagementRoutes: ReadonlyArray<string> = ['/:id', '/:id/edit'];
 
-type RouteParams = { readonly id: string; };
+type RouteParams = { readonly id: string };
 
 /**
  * Renders the dataset details page (`/:id`), with the edit modal open when the
@@ -14,7 +14,9 @@ type RouteParams = { readonly id: string; };
  * so that opening the modal does not remount the page.
  */
 export const ManageOrEditDatasetRoute = ({
-  match: { params: { id: datasetId } }
+  match: {
+    params: { id: datasetId },
+  },
 }: RouteComponentProps<RouteParams>): ReactElement => {
   const user = useCurrentUser();
 
@@ -30,4 +32,4 @@ export const ManageOrEditDatasetRoute = ({
       showAllDatasetsLink={true}
     />
   );
-}
+};

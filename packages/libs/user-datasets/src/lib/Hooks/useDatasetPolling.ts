@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { DatasetStatusInfo } from '../Service/Model';
+import { StatusInfo } from '../vdi';
 import {
   getPollingDisposition,
   getPollingIntervalMs,
-} from '../Utils/polling-schedule';
+} from '../public/polling-schedule';
 
 interface UseDatasetPollingOptions {
-  status: DatasetStatusInfo | undefined;
+  status: StatusInfo | undefined;
   projectId: string;
   /** Refreshes the dataset. Rejections are swallowed; the loop retries. */
   onPoll: () => Promise<unknown>;

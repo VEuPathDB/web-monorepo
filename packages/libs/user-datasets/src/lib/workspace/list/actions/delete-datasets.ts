@@ -1,43 +1,31 @@
-import Lodash from 'lodash';
+import { DatasetId, isVdiError, ServiceError } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
-import { DatasetId, vdiThunk } from '../../../vdi';
+import Lodash from 'lodash';
+import { States, WriteActionState } from '../../../util/vdi';
+import { vdiThunk } from '../../../vdi';
 
-export enum Status {
-  NotStarted,
-  Pending,
-  Success,
-  Error,
-}
+export type State = WriteActionState<ReadonlyArray<ServiceError>>;
 
-export type State =
-  | { readonly status: (
-    | Status.NotStarted
-    | Status.Pending
-    | Status.Success
-  ) }
-  | {
-    readonly status: Status.Error;
-    readonly messages: ReadonlyArray<string>;
-  }
-  ;
-
-export const Action = makeActionCreator("ud/list/delete", Lodash.identity<State>);
+export const Action = makeActionCreator(
+  'ud/list/delete',
+  Lodash.identity<State>
+);
 
 export const deleteDatasets = (datasetIds: Iterable<DatasetId>) => [
-  Action({ status: Status.Pending }),
-  vdiThunk(async vdi => {
-    const messages: Array<string> = [];
+  Action(States.Pending),
+  vdiThunk(async (vdi) => {
+    const messages: Array<ServiceError> = [];
 
     for (const datasetId of datasetIds) {
-      try {
-        await vdi.deleteDataset(datasetId);
-      } catch (e) {
-        messages.push(String(e));
+      const res = await vdi.deleteDataset(datasetId);
+
+      if (isVdiError(res)) {
+        messages.push(res);
       }
     }
 
     return messages.length > 0
-      ? Action({ status: Status.Error, messages })
-      : Action({ status: Status.Success });
+      ? Action(States.error(messages))
+      : Action(States.Success);
   }),
 ];

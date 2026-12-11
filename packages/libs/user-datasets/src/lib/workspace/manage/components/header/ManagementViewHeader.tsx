@@ -1,22 +1,16 @@
 import React from 'react';
-
-import { AllDatasetsLink } from './AllDatasetsLink';
 import { DatasetActionBar, DatasetActionsProps } from './action-bar';
+import { AllDatasetsLink } from './AllDatasetsLink';
 import { AttributeList, AttributeListProps } from './attributes';
 
-export type ManagementViewHeaderProps =
-  {
-    readonly includeAllLink: boolean;
-  }
-  & AttributeListProps
-  & DatasetActionsProps
-  ;
+export type ManagementViewHeaderProps = {
+  readonly includeAllLink: boolean;
+} & AttributeListProps &
+  DatasetActionsProps;
 
 export const ManagementViewHeader = (props: ManagementViewHeaderProps) => (
   <section id="dataset-header">
-    {props.includeAllLink && (
-      <AllDatasetsLink  />
-    )}
+    {props.includeAllLink && <AllDatasetsLink />}
     <div className="header">
       <AttributeList
         dataNoun={props.dataNoun}

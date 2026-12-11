@@ -1,7 +1,6 @@
 import React from 'react';
-
-import { Attribute } from './Attribute';
 import { DateTime } from '../../../../../Components/DateTime';
+import { Attribute } from './Attribute';
 
 export type CreationTimestampProps = {
   readonly created: string;

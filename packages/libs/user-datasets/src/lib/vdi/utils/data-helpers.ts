@@ -1,10 +1,15 @@
-import { DatasetDetails, DatasetListEntry, DatasetListShareUser, DatasetUser } from '../responses';
+import {
+  DatasetDetails,
+  DatasetListEntry,
+  ListEntryShareUser,
+  PartialUser,
+} from '@veupathdb/vdi-client';
 
 type Visible = Pick<DatasetDetails | DatasetListEntry, 'visibility'>;
 
 export const isPublic = ({ visibility }: Visible) => visibility === 'public';
 
-type User = DatasetUser | DatasetListShareUser;
+type User = PartialUser | ListEntryShareUser;
 
 export const userFullName = (user: User): string => {
   if (user.firstName && user.lastName)
@@ -23,5 +28,5 @@ export const userFullName = (user: User): string => {
 
 export const userIsOwner = (
   userId: number,
-  { owner }: DatasetDetails | DatasetListEntry,
+  { owner }: DatasetDetails | DatasetListEntry
 ): boolean => owner.userId === userId;

@@ -1,10 +1,8 @@
-import React, { ReactElement } from 'react';
-
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
-
+import React, { ReactElement } from 'react';
 import { VdiMetadata } from '../../../../../Service/utils/use-vdi';
-import { Possible } from '../../../../../Utils';
-
+import { Possible } from '../../../../../util';
 import { AvailableSearches } from './AvailableSearches';
 import { CreationTimestamp } from './CreationTimestamp';
 import { DatasetDescription } from './DatasetDescription';
@@ -15,13 +13,11 @@ import { DatasetSummary } from './DatasetSummary';
 import { DatasetType } from './DatasetType';
 import { DatasetUploader } from './DatasetUploader';
 import { EdaLinkout } from './EdaLinkout';
+import { UnifiedStatus } from './MergedStatus';
 import { ShareList } from './ShareList';
 import { SiteSearchStatus } from './SiteSearchStatus';
-import { UnifiedStatus } from './MergedStatus';
 import { ViewLink } from './ViewLink';
 import { Visibility } from './Visibility';
-import { DatasetDetails } from '../../../../../vdi';
-
 
 export type AttributeListProps = {
   readonly dataset: DatasetDetails;
@@ -51,10 +47,17 @@ export const AttributeList = ({
   return (
     <dl className="attribute-list">
       {includeDatasetName && (
-        <DatasetName datasetName={dataset.name} attributeLabel={detailsPageTitle} />
+        <DatasetName
+          datasetName={dataset.name}
+          attributeLabel={detailsPageTitle}
+        />
       )}
 
-      <UnifiedStatus dataset={dataset} dataNoun={dataNoun} vdiMetadata={vdiMetadata} />
+      <UnifiedStatus
+        dataset={dataset}
+        dataNoun={dataNoun}
+        vdiMetadata={vdiMetadata}
+      />
       <EdaLinkout dataset={dataset} />
       <AvailableSearches dataset={dataset} questions={questions} />
       <ViewLink dataset={dataset} isInstalled={isInstalled} />
@@ -70,5 +73,4 @@ export const AttributeList = ({
       <DatasetType dataset={dataset} />
     </dl>
   );
-}
-
+};

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 
 import { isEmpty, partial } from 'lodash';
+import { useVdiClient } from './lib/Hooks/useVdiClient';
 import reportWebVitals from './reportWebVitals';
 
 import { initialize } from '@veupathdb/web-common/lib/bootstrap';
@@ -24,8 +25,6 @@ import { wrapStoreModules } from './lib/StoreModules';
 
 import '@veupathdb/wdk-client/lib/Core/Style/index.scss';
 import '@veupathdb/web-common/lib/styles/client.scss';
-
-import { VdiApiConfig } from './lib/Service/Model/response-decoders';
 
 initialize({
   rootUrl,
@@ -64,7 +63,7 @@ initialize({
         const [vdiConf, setVdiConf] = useState<VdiApiConfig>();
         const [allowsUploads, setAllowsUploads] = useState<boolean>();
 
-        const vdi = useVdiService();
+        const vdi = useVdiClient();
 
         useEffect(() => {
           if (!vdi) {
@@ -72,7 +71,7 @@ initialize({
           }
 
           vdi
-            .getServiceMetadata()
+            .getServiceInformation()
             .then((it) => it.configuration.api)
             .then(setVdiConf);
           vdi

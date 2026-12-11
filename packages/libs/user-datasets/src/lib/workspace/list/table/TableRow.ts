@@ -1,8 +1,13 @@
-import { DatasetId } from '../../../vdi';
-import { DatasetListShareUser, DatasetType, DatasetUser, StatusInfo } from '../../../vdi/responses';
-import { Possible } from '../../../util/types';
+import {
+  DatasetType,
+  DatasetId,
+  ListEntryShareUser,
+  PartialUser,
+  StatusInfo,
+} from '@veupathdb/vdi-client';
+import { Possible } from '../../../util';
 
-export interface TableRow {
+export type TableRow = {
   readonly datasetId: DatasetId;
   readonly name: string;
   readonly summary: string;
@@ -17,6 +22,6 @@ export interface TableRow {
   readonly fileCount: number;
   readonly size: number;
 
-  readonly owner: DatasetUser;
-  readonly shares: Possible<ReadonlyArray<DatasetListShareUser>>;
+  readonly owner: PartialUser;
+  readonly shares: Possible<ReadonlyArray<ListEntryShareUser>>;
 };

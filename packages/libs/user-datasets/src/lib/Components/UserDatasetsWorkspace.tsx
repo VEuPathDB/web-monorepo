@@ -1,55 +1,35 @@
-import React, { ReactElement, ReactNode } from 'react';
-import { isEmpty } from 'lodash';
-import { Switch, Redirect } from 'react-router-dom';
-
 import WorkspaceNavigation from '@veupathdb/wdk-client/lib/Components/Workspace/WorkspaceNavigation';
-import { WorkspaceNavigationItem } from '@veupathdb/wdk-client/src/Components/Workspace/WorkspaceNavigation';
 import WdkRoute from '@veupathdb/wdk-client/lib/Core/WdkRoute';
-
-import { DatasetUploadRoute } from './Upload';
-import {
-  DataNoun,
-  DatasetTypeConfig,
-  DatasetWorkspaceConfig,
-  filterAvailableDataTypes,
-  promoteTypeConfig
-} from '../Common/Configuration';
-import { VdiMetadata } from '../Service/utils/use-vdi';
+import { WorkspaceNavigationItem } from '@veupathdb/wdk-client/src/Components/Workspace/WorkspaceNavigation';
+import { isEmpty } from 'lodash';
+import React, { ReactElement, ReactNode } from 'react';
+import { Redirect, Switch, useRouteMatch } from 'react-router-dom';
+import { DatasetTypeConfig } from '../config';
+import { filterAvailableDataTypes, promoteTypeConfig } from '../util';
+import { DatasetUploadRoute } from '../workspace/create/DatasetUploadRoute';
 import { DatasetList } from '../workspace/list/DatasetList';
+import { useWorkspaceContext } from '../workspace/WorkspaceContext';
 
 export interface UserDatasetWorkspaceProps {
-  baseUrl: string;
-  helpRoute: string;
-  urlParams: Record<string, string>;
-  workspaceTitle: string;
-  helpTabContents?: ReactNode;
-  dataNoun: DataNoun;
-  enablePublicUserDatasets: boolean;
-
-  readonly vdiMetadata: VdiMetadata;
-  readonly workspaceConfig: DatasetWorkspaceConfig;
+  readonly helpTabContents?: ReactNode;
   readonly datasetId?: string;
 }
 
 export function UserDatasetsWorkspace(
   props: UserDatasetWorkspaceProps
 ): ReactElement {
-  const {
-    baseUrl,
-    workspaceTitle,
-    helpTabContents,
-    enablePublicUserDatasets,
-    vdiMetadata,
-    workspaceConfig: config,
-  } = props;
+  const { helpTabContents } = props;
 
-  const datasetTypes = config.baseDatasetTypeConfigs
-    .map((cdt) => promoteTypeConfig(cdt, vdiMetadata.plugins))
+  const { url: baseUrl } = useRouteMatch<Record<string, string>>();
+  const { vdi, workspaceConfig } = useWorkspaceContext();
+
+  const datasetTypes = workspaceConfig.baseDatasetTypeConfigs
+    .map((cdt) => promoteTypeConfig(cdt, vdi.plugins))
     .filter((v) => v !== undefined) as readonly DatasetTypeConfig[];
 
   const availableDataTypes = filterAvailableDataTypes(
     datasetTypes,
-    vdiMetadata.plugins
+    vdi.plugins
   );
   const allowsUploads = !isEmpty(availableDataTypes);
 
@@ -78,7 +58,7 @@ export function UserDatasetsWorkspace(
   return (
     <div>
       <WorkspaceNavigation
-        heading={workspaceTitle}
+        heading={workspaceConfig.workspaceTitle}
         routeBase={baseUrl}
         items={routes}
       />
@@ -87,27 +67,21 @@ export function UserDatasetsWorkspace(
           exact
           requiresLogin
           path={baseUrl}
-          component={() => (
-            <DatasetList hasDirectUpload={allowsUploads} />
-          )}
+          component={() => <DatasetList hasDirectUpload={allowsUploads} />}
           disclaimerProps={{ toDoWhatMessage: 'To view your datasets' }}
         />
         {helpTabContents && (
           <WdkRoute
-            requiresLogin={false}
             exact
             path={`${baseUrl}/help`}
+            requiresLogin={false}
             component={() => <>{helpTabContents}</>}
           />
         )}
         {allowsUploads && (
           <DatasetUploadRoute
-            {...props}
-            vdiConfig={vdiMetadata.serviceInfo}
-            plugins={vdiMetadata.plugins}
             datasetTypes={datasetTypes}
-            formConfigs={config.uploadFormConfigurators}
-            enablePublicDatasets={enablePublicUserDatasets}
+            formConfigs={workspaceConfig.uploadFormConfigurators}
           />
         )}
         <Redirect to={baseUrl} />

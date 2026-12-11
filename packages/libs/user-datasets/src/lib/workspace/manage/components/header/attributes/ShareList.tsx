@@ -1,10 +1,9 @@
-import React, { ReactElement } from 'react';
-
-import { Attribute } from './Attribute';
-import { isNonEmpty } from '../../../../../Utils';
-import { datasetUserFullName } from '../../../../../Utils/formatting';
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
-import { DatasetDetails } from '../../../../../vdi';
+import React, { ReactElement } from 'react';
+import { isNonEmpty } from '../../../../../util';
+import { Datasets } from '../../../../../vdi';
+import { Attribute } from './Attribute';
 
 export type ShareListProps = {
   readonly userIsOwner: boolean;
@@ -15,9 +14,10 @@ export const ShareList = ({
   userIsOwner,
   dataset: { shares },
 }: ShareListProps): ReactElement => {
-  const grantedShares = userIsOwner && isNonEmpty(shares)
-    ? shares.filter(it => it.status === 'grant')
-    : [];
+  const grantedShares =
+    userIsOwner && isNonEmpty(shares)
+      ? shares.filter((it) => it.status === 'grant')
+      : [];
 
   if (isEmpty(grantedShares)) {
     return <></>;
@@ -27,7 +27,7 @@ export const ShareList = ({
     <Attribute label="Shared with">
       <ul>
         {grantedShares.map((it, i) => (
-          <li key={i}>{datasetUserFullName(it.recipient)}</li>
+          <li key={i}>{Datasets.userFullName(it.recipient)}</li>
         ))}
       </ul>
     </Attribute>
