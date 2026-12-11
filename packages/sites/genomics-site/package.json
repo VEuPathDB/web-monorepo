@@ -64,6 +64,7 @@
     "@veupathdb/site-webpack-config": "workspace:^",
     "@veupathdb/study-data-access": "workspace:^",
     "@veupathdb/user-datasets": "workspace:^",
+    "@veupathdb/vdi-client": "workspace:^",
     "@veupathdb/wdk-client": "workspace:^",
     "@veupathdb/web-common": "workspace:^",
     "babel-jest": "^27.5.1",
