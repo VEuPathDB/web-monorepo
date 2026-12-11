@@ -1,0 +1,12 @@
+{
+  "extends": "@veupathdb/tsconfig/tsconfig.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "noEmit": false,
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "lib",
+    "target": "ES2015"
+  }
+}
