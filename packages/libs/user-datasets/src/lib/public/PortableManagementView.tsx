@@ -5,7 +5,7 @@ import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context'
 import { useVdiClient } from '../common/hooks';
 import { DataNoun, EdaStudyLinks } from '../config';
 import { useCurrentUser } from '../Hooks/global-state';
-import { emptyArray, emptyRecord, Func, ifPresent, resolveVdiBundle } from '../util';
+import { emptyArray, emptyRecord, Func, ifPresent, resolveVdiBundle } from '../utils';
 import { ManagementViewController } from '../workspace/manage/ManagementViewController';
 
 export type Props = {

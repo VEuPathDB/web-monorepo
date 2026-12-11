@@ -1,4 +1,4 @@
-import { States } from '../../util';
+import { States } from '../../utils';
 import { Action, Delete, Fetch, Share, Update } from './actions';
 
 export type State = {

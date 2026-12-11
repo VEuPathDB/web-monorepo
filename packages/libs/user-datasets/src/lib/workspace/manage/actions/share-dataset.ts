@@ -2,7 +2,7 @@ import { DatasetId, isVdiError, ServiceError, ShareOfferActions, WdkUserId } fro
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { toUnion, tryCatch } from 'fp-ts/TaskEither';
 import { identity, isEmpty } from 'lodash';
-import { States, using, WriteActionState, vdiThunk } from '../../../util';
+import { States, using, WriteActionState, vdiThunk } from '../../../utils';
 
 export type State = WriteActionState<ReadonlyArray<ServiceError | Error>>;
 export const Action = makeActionCreator('ud/mgmt/share-dataset', identity<State>);

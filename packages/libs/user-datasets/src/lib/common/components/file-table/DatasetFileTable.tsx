@@ -20,7 +20,7 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { formatFileSize, ifNotEmpty } from '../../../util';
+import { formatFileSize, ifNotEmpty } from '../../../utils';
 import './DatasetFileTable.scss';
 import { useWorkspaceContext } from '../../context';
 

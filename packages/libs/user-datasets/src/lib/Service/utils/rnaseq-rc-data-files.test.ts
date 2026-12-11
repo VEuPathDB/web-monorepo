@@ -1,5 +1,5 @@
 import { FIELD_NAME_DATA_FILE } from '../../Forms/form-constants';
-import { FileRef, FileRefList, FileRefs } from '../../util';
+import { FileRef, FileRefList, FileRefs } from '../../utils';
 import {
   buildRnaSeqRcDataFiles,
   SAMPLE_INFO_FIELD_NAME,

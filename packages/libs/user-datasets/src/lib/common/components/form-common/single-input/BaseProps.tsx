@@ -5,7 +5,7 @@ import {
   RefAttributes,
   RefObject,
 } from 'react';
-import { Consumer } from '../../../../util';
+import { Consumer } from '../../../../utils';
 import { InputElement } from './InputElement';
 
 export type BaseProps<

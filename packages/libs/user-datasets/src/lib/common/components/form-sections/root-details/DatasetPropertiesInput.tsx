@@ -1,6 +1,6 @@
 import { isEmpty } from 'lodash';
 import React, { ReactElement, ReactNode } from 'react';
-import { Consumer, FileRefList, Possible } from '../../../../util';
+import { Consumer, FileRefList, Possible } from '../../../../utils';
 import { LabelInputPair } from '../../form-common';
 
 export type Props = {

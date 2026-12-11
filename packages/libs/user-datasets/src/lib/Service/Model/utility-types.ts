@@ -1,5 +1,5 @@
-import { ifDefined, ifNotEmpty, Possible, using } from '../../util';
-import { FileRef, FileReferenceType, FileRefMap } from '../../util/file-refs';
+import { ifDefined, ifNotEmpty, Possible, using } from '../../utils';
+import { FileRef, FileReferenceType, FileRefMap } from '../../utils/file-refs';
 import { SAMPLE_INFO_FIELD_NAME } from '../utils/rnaseq-rc-data-files';
 
 export function newUpdateUploads(state: FileRefMap): FileRefMap {

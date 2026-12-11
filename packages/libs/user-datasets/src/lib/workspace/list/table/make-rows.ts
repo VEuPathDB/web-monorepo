@@ -1,6 +1,6 @@
 import { DatasetListEntry } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import { Func, newJMap, Datasets } from '../../../util';
+import { Func, newJMap, Datasets } from '../../../utils';
 import { TableRow } from './TableRow';
 
 const SELF_NAME = 'Me';

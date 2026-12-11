@@ -1,5 +1,5 @@
 import { PartialDatasetType } from '@veupathdb/vdi-client';
-import { DataTypes, Func, IllegalStateError, requireValue, takeIf, Tuple } from '../util';
+import { DataTypes, Func, IllegalStateError, requireValue, takeIf, Tuple } from '../utils';
 import { DatasetFormConfig, DatasetTypeConfig } from './index';
 
 export type UploadFormPropConstructor = Func<DatasetTypeConfig, DatasetFormConfig>;

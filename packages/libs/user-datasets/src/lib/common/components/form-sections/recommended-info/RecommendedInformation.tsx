@@ -1,5 +1,5 @@
 import React from 'react';
-import { JsonPathBuilder } from '../../../../util';
+import { JsonPathBuilder } from '../../../../utils';
 import { DatasetInformationSection } from './DatasetInformationSection';
 
 export type Props = {

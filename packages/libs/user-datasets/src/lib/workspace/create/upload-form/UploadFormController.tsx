@@ -9,14 +9,14 @@ import { useWorkspaceContext, VdiBundle } from '../../../common/context';
 import { DatasetFormConfig } from '../../../config';
 import { DatasetFormContext, DatasetFormError, FormErrors } from '../../../Forms/DatasetFormContext';
 import { DatasetFormController } from '../../../Forms/DatasetFormController';
-import { newDatasetSubmission, Uploads } from '../../../Service/Datasets/create-dataset';
 import { validateFormState } from '../../../Service/Datasets/upload-validation';
 import { createValidationError } from '../../../Service/Model/constructors';
-import { Consumer, FileRefMap, isNonEmpty, Possible, RequestStatus, Runnable } from '../../../util';
+import { Consumer, FileRefMap, isNonEmpty, Possible, RequestStatus, Runnable } from '../../../utils';
 import { patchMetadata, resetFormState, setDataFiles, setDataType, setDataUrl, setVarPropsFiles } from '../actions';
 import { clearUploadResult, setServiceError, setValidationError } from '../actions/post-dataset';
 import { useFormState } from '../hooks';
 import { initState } from '../store';
+import { newDatasetSubmission, Uploads } from '../utils';
 import { UploadForm } from './UploadForm';
 
 export interface UploadFormControllerProps {

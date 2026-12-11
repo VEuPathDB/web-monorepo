@@ -6,7 +6,7 @@ import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context'
 import { useVdiClient } from '../common/hooks';
 import { DataNoun, DatasetWorkspaceConfig } from '../config';
 import { useCurrentUser } from '../Hooks/global-state';
-import { Nullable, Producer, resolveVdiBundle } from '../util';
+import { Nullable, Producer, resolveVdiBundle } from '../utils';
 import { ManagementRoutes, ManageOrEditDatasetRoute } from './manage/ManagementViewRoute';
 import { TabbedRoutes } from './TabbedRoutes';
 

@@ -1,6 +1,6 @@
 import { useUITheme } from '@veupathdb/coreui/lib/components/theming';
 import React, { CSSProperties, ReactElement, ReactNode } from 'react';
-import { isNonEmptyString } from '../../../util';
+import { isNonEmptyString } from '../../../utils';
 
 export enum SubmittableState {
   Invalid,

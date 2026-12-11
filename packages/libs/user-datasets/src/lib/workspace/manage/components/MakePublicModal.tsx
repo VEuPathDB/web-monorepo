@@ -4,7 +4,7 @@ import { IconAlt as Icon, Loading } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { useWorkspaceContext } from '../../../common/context';
-import { RequestStatus } from '../../../util';
+import { RequestStatus } from '../../../utils';
 import { updateDatasetVisibility } from '../actions/set-public';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 import { UpdateErrors } from './UpdateErrors';

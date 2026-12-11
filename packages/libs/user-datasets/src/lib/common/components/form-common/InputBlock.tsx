@@ -1,5 +1,5 @@
 import React, { ReactElement, ReactNode, useCallback, useState } from 'react';
-import { Runnable } from '../../../util';
+import { Runnable } from '../../../utils';
 
 export type Props = {
   readonly header: ReactNode;

@@ -2,7 +2,7 @@ import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
 import { userPreferences } from '@veupathdb/wdk-client/lib/StoreModules/StepAnalysis/StepAnalysisSelectors';
 import Lodash from 'lodash';
 import * as Redux from 'react-redux';
-import { Func } from '../../util';
+import { Func } from '../../utils';
 import { Fetch, Share } from './actions';
 import { State } from './DatasetListStore';
 import { FILTER_BY_PROJECT_PREF } from './project-filter';

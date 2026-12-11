@@ -16,8 +16,8 @@ import {
   Possible,
   promotedTypeConfigs,
   RequestStatus,
-} from '../../util';
-import { useToggle } from '../../util/hooks';
+} from '../../utils';
+import { useToggle } from '../../utils/hooks';
 import { projectId } from '../../window-context';
 import { UpdateFormController } from '../update/UpdateFormController';
 import { fetchDataset } from './actions/fetch-dataset';

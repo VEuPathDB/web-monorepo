@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails, Visibilities, Visibility } from '@veupathdb/vdi-client';
 import React, { ChangeEventHandler, ReactElement, useCallback } from 'react';
 import { useFormContext } from '../../../../Forms/DatasetFormContext';
-import { Consumer, JsonPathBuilder } from '../../../../util';
+import { Consumer, JsonPathBuilder } from '../../../../utils';
 import { LabelInputPair } from '../../form-common';
 
 export type Props = {

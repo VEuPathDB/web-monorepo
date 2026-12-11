@@ -1,6 +1,6 @@
 import { MesaSortObject } from '@veupathdb/coreui/lib/components/Mesa/types';
 import Lodash from 'lodash';
-import { Func, Optional } from '../../../util';
+import { Func, Optional } from '../../../utils';
 import { TableRow } from './TableRow';
 
 export const sortRows = (

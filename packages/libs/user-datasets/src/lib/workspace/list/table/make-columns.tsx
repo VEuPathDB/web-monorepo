@@ -8,7 +8,7 @@ import React from 'react';
 import { Dispatch } from 'redux';
 import { DatasetStatus, DateTime } from '../../../common/components';
 import { DataNoun } from '../../../config';
-import { formatFileSize } from '../../../util';
+import { formatFileSize } from '../../../utils';
 import { projectId } from '../../../window-context';
 import { updateDataset } from '../actions';
 import { TableRow } from './TableRow';

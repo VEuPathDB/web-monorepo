@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Producer } from '../util';
+import { Producer } from '../utils';
 
 export type ClientDatasetTypeConfig = {
   /**

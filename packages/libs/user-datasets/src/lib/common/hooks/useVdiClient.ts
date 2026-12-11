@@ -3,7 +3,7 @@ import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { useEffect, useState } from 'react';
 import { useCurrentUser } from '../../Hooks/global-state';
-import { Possible, requireValue } from '../../util';
+import { Possible, requireValue } from '../../utils';
 import { vdiServiceUrl } from '../../window-context';
 
 export const useVdiClient = (): Possible<VdiClient> => {

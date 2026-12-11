@@ -1,5 +1,5 @@
 import { useWorkspaceSelector } from '../../common/hooks';
-import { RequestStatus } from '../../util';
+import { RequestStatus } from '../../utils';
 
 export const useSubmitStatus = () =>
   useWorkspaceSelector((it) => it.updateForm?.formSubmission?.status) ??

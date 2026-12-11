@@ -1,4 +1,4 @@
-import { Runnable } from '../util';
+import { Runnable } from '../utils';
 import { DatasetFormConfig } from '../config';
 
 export interface DatasetFormProps {

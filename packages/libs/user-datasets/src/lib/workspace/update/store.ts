@@ -1,5 +1,5 @@
 import { InferAction } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
-import { emptyRecord, EmptyState, FileRefMap } from '../../util';
+import { emptyRecord, EmptyState, FileRefMap } from '../../utils';
 import { Fetch, Submit } from './action';
 
 export type State = {

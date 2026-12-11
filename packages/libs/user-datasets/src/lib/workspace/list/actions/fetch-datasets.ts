@@ -1,7 +1,7 @@
 import { DatasetListEntry, isNotVdiError } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { ifDefined, ReadActionState, States, using, vdiThunk } from '../../../util';
+import { ifDefined, ReadActionState, States, using, vdiThunk } from '../../../utils';
 
 export type State = ReadActionState<ReadonlyArray<DatasetListEntry>>;
 

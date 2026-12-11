@@ -2,8 +2,8 @@ import { isEmpty } from 'lodash';
 import React from 'react';
 import { DatasetTypeConfig, FileInputConfig } from '../../../../config';
 import { useFormContext } from '../../../../Forms/DatasetFormContext';
-import { Consumer, FileRef, filterNullish, Nullable, Possible } from '../../../../util';
-import { testFileRequired } from '../../../../util/input-tests';
+import { Consumer, FileRef, filterNullish, Nullable, Possible } from '../../../../utils';
+import { testFileRequired } from '../../../../utils/input-tests';
 import { useWorkspaceContext } from '../../../context';
 import { LabelInputPair } from '../../form-common';
 

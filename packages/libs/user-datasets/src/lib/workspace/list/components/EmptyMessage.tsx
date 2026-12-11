@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
 import { DataNoun } from '../../../config';
-import { Runnable } from '../../../util';
+import { Runnable } from '../../../utils';
 import { TableRow } from '../table';
 import { NoDatasetsMessage } from './NoDatasetsMessage';
 

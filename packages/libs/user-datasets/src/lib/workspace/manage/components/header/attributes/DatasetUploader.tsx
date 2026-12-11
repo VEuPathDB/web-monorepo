@@ -1,7 +1,7 @@
 import React from 'react';
 import { Attribute } from './Attribute';
 import { PartialUser } from '@veupathdb/vdi-client';
-import { Datasets } from '../../../../../util';
+import { Datasets } from '../../../../../utils';
 
 export type DatasetUploaderProps = {
   readonly user: PartialUser;

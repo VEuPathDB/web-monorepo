@@ -6,7 +6,7 @@ import React, { ReactElement } from 'react';
 import { Redirect, Switch, useRouteMatch } from 'react-router-dom';
 import { useWorkspaceContext } from '../common/context';
 import { DatasetTypeConfig } from '../config';
-import { filterAvailableDataTypes, promoteTypeConfig } from '../util';
+import { filterAvailableDataTypes, promoteTypeConfig } from '../utils';
 import { DatasetUploadRoute } from './create/DatasetUploadRoute';
 import { DatasetList } from './list/DatasetList';
 

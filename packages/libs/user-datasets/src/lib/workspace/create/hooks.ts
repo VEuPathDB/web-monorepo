@@ -1,5 +1,5 @@
 import { useWorkspaceSelector } from '../../common/hooks';
-import { Possible } from '../../util';
+import { Possible } from '../../utils';
 import { State } from './store';
 
 export const useFormState = () =>

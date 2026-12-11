@@ -1,5 +1,5 @@
 import React, { ButtonHTMLAttributes, ReactElement } from 'react';
-import { isNonBlank, Runnable } from '../../../util';
+import { isNonBlank, Runnable } from '../../../utils';
 
 export type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   readonly onClick: Runnable;

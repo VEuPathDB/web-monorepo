@@ -3,7 +3,7 @@ import { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { SharableDataset, ShareCallback, UnshareCallback, UserDatasetSharingModal } from '../../../common/components';
 import { DataNoun } from '../../../config';
-import { Consumer, Runnable } from '../../../util';
+import { Consumer, Runnable } from '../../../utils';
 import { Share, Update } from '../actions';
 import { useShareState } from '../hooks';
 

@@ -13,7 +13,7 @@ import {
   isNonBlank,
   JsonPathBuilder,
   Predicate,
-} from '../../../../util';
+} from '../../../../utils';
 import {
   CitationLookupResult,
   lookupCitation,

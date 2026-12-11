@@ -1,5 +1,5 @@
 import { findAuthorizationToken } from '@veupathdb/http-utils';
-import { newVdiClient } from '@veupathdb/vdi-client';
+import { newVdiClient, successOrThrow } from '@veupathdb/vdi-client';
 import React, { useEffect, useMemo } from 'react';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -36,11 +36,7 @@ import { projectIdToDisplayName } from '@veupathdb/wdk-client/src/Utils/ProjectC
 
 import { ExportOption } from './ResultExportSelector';
 import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
-import {
-  VdiCompatibleWdkService,
-  wrapWdkService as addVdiService,
-} from '@veupathdb/user-datasets/lib/Service';
-import { submitNewDataset } from '@veupathdb/user-datasets/lib/Service/Datasets';
+import { submitNewDataset } from '@veupathdb/user-datasets';
 
 const SUPPORTED_RECORD_CLASS_URL_SEGMENTS = new Set(['transcript']);
 
@@ -163,10 +159,6 @@ ExportOption<'my-data-sets', [void, RecordClass], unknown> | undefined {
     []
   );
 
-  const vdiEnabledWdk = useUserDatasetsWorkspace
-    ? addVdiService({ vdiServiceUrl }, wdkService)
-    : undefined;
-
   return useMemo(
     () =>
       isGeneListStep(resultType) && useUserDatasetsWorkspace
@@ -189,8 +181,8 @@ ExportOption<'my-data-sets', [void, RecordClass], unknown> | undefined {
             isDisabled: isGuest !== false,
             onSelectionTask: Task.fromPromise(() =>
               Promise.all([
-                uploadGeneListUserDataset(vdiEnabledWdk!, resultType.step),
-                vdiEnabledWdk!.findRecordClass(resultType.step.recordClassName),
+                uploadGeneListUserDataset(wdkService!, resultType.step),
+                wdkService!.findRecordClass(resultType.step.recordClassName),
               ])
             ),
             onSelectionFulfillment: ([, recordClass]) => {
@@ -241,7 +233,7 @@ ExportOption<'my-data-sets', [void, RecordClass], unknown> | undefined {
             },
           }
         : undefined,
-    [resultType, vdiEnabledWdk, dispatch, projectDisplayName, isGuest]
+    [resultType, wdkService, dispatch, projectDisplayName, isGuest]
   );
 }
 
@@ -342,7 +334,7 @@ export function useSendGeneListToGenomicSiteStrategyConfig(
 }
 
 export async function uploadGeneListUserDataset(
-  wdkService: VdiCompatibleWdkService,
+  wdkService: WdkService,
   step: Step
 ) {
   const [temporaryResultUrl, { projectId }] = await Promise.all([
@@ -367,24 +359,24 @@ export async function uploadGeneListUserDataset(
       step.customName
     }" (${resultWorkspaceUrl}).`;
 
-  return await submitNewDataset({
+  await successOrThrow(submitNewDataset({
     service: vdi,
-    details: {
-      name: step.customName,
-      type: {
-        name: 'genelist',
-        version: '1.0',
-      },
-      origin: 'direct-upload',
-      installTargets: [projectId],
-      summary: `Genes from step "${step.customName}"`,
-      description: datasetDescription,
-      visibility: 'private',
-    },
     uploads: {
-      url: temporaryResultUrl,
+      metadata: {
+        name: step.customName,
+        type: {
+          name: 'genelist',
+          version: '1.0',
+        },
+        origin: 'direct-upload',
+        installTargets: [projectId],
+        summary: `Genes from step "${step.customName}"`,
+        description: datasetDescription,
+        visibility: 'private',
+      },
+      dataUrl: temporaryResultUrl,
     },
-  });
+  }));
 }
 
 export async function makeGeneListGenomicsSearchUrl(

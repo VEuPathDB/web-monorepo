@@ -2,7 +2,7 @@ import { DatasetDependency } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback } from 'react';
 import { DependenciesConfig } from '../../../../config';
 import { useFormContext } from '../../../../Forms/DatasetFormContext';
-import { Consumer, isNonEmpty } from '../../../../util';
+import { Consumer, isNonEmpty } from '../../../../utils';
 
 export type DatasetDependenciesProps = {
   readonly config: DependenciesConfig;

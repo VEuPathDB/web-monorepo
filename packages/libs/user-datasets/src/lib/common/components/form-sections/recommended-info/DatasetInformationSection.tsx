@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import React, { ReactElement } from 'react';
 import { useFormContext } from '../../../../Forms/DatasetFormContext';
-import { JsonPathBuilder } from '../../../../util';
+import { JsonPathBuilder } from '../../../../utils';
 import { InputBlock, LabelInputPair } from '../../index';
 
 export type Props = {

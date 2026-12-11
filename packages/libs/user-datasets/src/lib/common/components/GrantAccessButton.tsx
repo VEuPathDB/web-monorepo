@@ -1,6 +1,6 @@
 import React from 'react';
 import { MesaButton, Share, SingleSelect } from '@veupathdb/coreui';
-import { useButtonTheme } from '../../util/theming';
+import { useButtonTheme } from '../../utils/theming';
 
 type Props = {
   readonly disableCommunityReason?: string;

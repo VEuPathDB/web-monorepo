@@ -7,7 +7,7 @@ import { MetadataSection, RootDetailsSection } from '../../../common/components/
 import { useFormContext } from '../../../Forms/DatasetFormContext';
 import { DatasetFormProps } from '../../../Forms/DatasetFormProps';
 import { isDatasetFormValid } from '../../../Forms/form-validation';
-import { JsonPathBuilder, RequestStatus } from '../../../util';
+import { JsonPathBuilder, RequestStatus } from '../../../utils';
 import '../../Common/Forms/DatasetForm.scss';
 import { useFormState } from '../hooks';
 

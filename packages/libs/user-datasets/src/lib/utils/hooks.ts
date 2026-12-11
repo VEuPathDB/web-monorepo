@@ -1,4 +1,4 @@
-import { Runnable, Thruple } from '../util';
+import { Runnable, Thruple } from './';
 import { useState } from 'react';
 
 /**

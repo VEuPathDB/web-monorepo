@@ -1,4 +1,4 @@
-import { using } from '../../../util';
+import { using } from '../../../utils';
 import { TableRow } from './TableRow';
 
 export const filterRows = (

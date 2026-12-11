@@ -1,7 +1,7 @@
 import { isEqual } from 'lodash';
 import { useSelector } from 'react-redux';
 import { StateSlice, StoreModuleKey, WorkspaceState } from '../../store';
-import { Func } from '../../util';
+import { Func } from '../../utils';
 
 export const useWorkspaceSelector = <T>(fn: Func<WorkspaceState, T>) =>
   useSelector<StateSlice, T>(

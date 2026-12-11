@@ -1,6 +1,6 @@
 import { Contact } from '@veupathdb/vdi-client';
 import React from 'react';
-import { isBlank, isNonBlank, JsonPathBuilder, newTextLengthTest, resemblesEmail } from '../../../../util';
+import { isBlank, isNonBlank, JsonPathBuilder, newTextLengthTest, resemblesEmail } from '../../../../utils';
 import { LabelInputPair, TextInputProps } from '../../form-common';
 
 export type Props = {

@@ -3,7 +3,7 @@ import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { UserDatasetSharingModal } from '../../../common/components';
 import { useWorkspaceContext } from '../../../common/context';
-import { BiConsumer, Runnable } from '../../../util';
+import { BiConsumer, Runnable } from '../../../utils';
 import { useShareState } from '../../list/hooks';
 import { shareDataset, unshareDataset } from '../actions/share-dataset';
 

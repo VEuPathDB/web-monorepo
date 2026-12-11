@@ -1,4 +1,4 @@
-import { States } from '../../util';
+import { States } from '../../utils';
 import { Action, Community, FetchDataset, FetchSearches, ShareOffer, ShareReceive, Delete } from './actions';
 
 export type State = {

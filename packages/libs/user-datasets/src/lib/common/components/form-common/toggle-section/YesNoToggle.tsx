@@ -4,7 +4,7 @@ import React, {
   ReactNode,
   useMemo,
 } from 'react';
-import { Consumer } from '../../../../util';
+import { Consumer } from '../../../../utils';
 import { FieldHelpText } from '../FieldHelpText';
 import { LabelInputPair } from '../single-input';
 

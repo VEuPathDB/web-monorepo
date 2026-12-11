@@ -1,5 +1,5 @@
 import React from 'react';
-import { Predicate } from '../../../../util';
+import { Predicate } from '../../../../utils';
 import { baseInputProps, BaseProps } from './BaseProps';
 
 export type TextInputType = 'text' | 'email' | 'url';

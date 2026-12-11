@@ -15,7 +15,7 @@ import React, { ReactElement, ReactNode } from 'react';
 import '../UserDatasets.scss';
 import './UserDatasetSharingModal.scss';
 import { DataNoun } from '../../../config';
-import { BiConsumer, Consumer, RequestStatus, resemblesEmail, Runnable, Datasets } from '../../../util';
+import { BiConsumer, Consumer, RequestStatus, resemblesEmail, Runnable, Datasets } from '../../../utils';
 import { Share } from '../../../workspace/list/actions';
 
 //

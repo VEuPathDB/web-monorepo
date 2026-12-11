@@ -1,7 +1,7 @@
 import { DatasetId, isVdiError, ShareReceiptActions, WdkUserId } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { States, using, WriteActionState, vdiThunk } from '../../../util';
+import { States, using, WriteActionState, vdiThunk } from '../../../utils';
 
 export type State = WriteActionState;
 export const Action = makeActionCreator('ud/mgmt/hide-share', identity<State>);

@@ -6,7 +6,7 @@ import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectC
 import { orderBy, partialRight } from 'lodash';
 import React, { ReactElement, ReactNode, useEffect, useState } from 'react';
 import { useWorkspaceContext } from '../../../common/context';
-import { Consumer, Func, ifDefined, isNonEmpty, Possible, Thruple, Datasets } from '../../../util';
+import { Consumer, Func, ifDefined, isNonEmpty, Possible, Thruple, Datasets } from '../../../utils';
 import { projectId } from '../../../window-context';
 import { DatasetSelectionListEntry, DatasetSelectionListEntry as Dataset } from './DatasetSelectionModalController';
 

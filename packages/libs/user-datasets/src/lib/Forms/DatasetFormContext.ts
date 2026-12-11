@@ -7,7 +7,7 @@ import {
 } from '@veupathdb/vdi-client';
 import { noop } from 'lodash';
 import { createContext, useContext } from 'react';
-import { Consumer, FileRefMap, Func, using } from '../util';
+import { Consumer, FileRefMap, Func, using } from '../utils';
 
 export enum FormErrorType {
   UserError,

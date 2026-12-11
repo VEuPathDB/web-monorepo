@@ -1,7 +1,7 @@
 import { Link } from '@veupathdb/wdk-client/lib/Components';
 import { useRouteMatch } from 'react-router-dom';
 import { useWorkspaceContext } from '../../../common/context';
-import { uploadsAllowed } from '../../../util';
+import { uploadsAllowed } from '../../../utils';
 
 export const NoDatasetsMessage = () => {
   const { url: baseUrl } = useRouteMatch();

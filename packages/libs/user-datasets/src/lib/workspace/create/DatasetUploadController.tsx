@@ -3,7 +3,7 @@ import { isEmpty } from 'lodash';
 import React, { ReactElement, useMemo } from 'react';
 import { useRouteMatch } from 'react-router-dom';
 import { configureFormProps, DatasetFormConfigurators, DatasetTypeConfig } from '../../config';
-import { DataTypes, findDatasetTypeConfig, ifDefined } from '../../util';
+import { DataTypes, findDatasetTypeConfig, ifDefined } from '../../utils';
 import { UploadTypeMenu } from './type-selection';
 import { UploadFormController } from './upload-form/UploadFormController';
 

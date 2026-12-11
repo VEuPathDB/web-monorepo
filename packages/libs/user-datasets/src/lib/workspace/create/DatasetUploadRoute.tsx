@@ -3,7 +3,7 @@ import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
 import { useRouteMatch } from 'react-router-dom';
 import { DatasetFormConfigurators, DatasetTypeConfig } from '../../config';
-import { Tuple } from '../../util';
+import { Tuple } from '../../utils';
 import { DatasetUploadController } from './DatasetUploadController';
 
 export const UserDatasetRoutes = {

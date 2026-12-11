@@ -4,9 +4,9 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
-import { ifNotEmpty, ifPresent, Predicate, Runnable } from '../../../../util';
-import { emptyArray } from '../../../../util/consts';
-import { FileRefList, FileRefs } from '../../../../util/file-refs';
+import { ifNotEmpty, ifPresent, Predicate, Runnable } from '../../../../utils';
+import { emptyArray } from '../../../../utils/consts';
+import { FileRefList, FileRefs } from '../../../../utils/file-refs';
 import { BaseProps } from './BaseProps';
 
 export type Props = BaseProps<FileRefList, 'file', HTMLInputElement> & {

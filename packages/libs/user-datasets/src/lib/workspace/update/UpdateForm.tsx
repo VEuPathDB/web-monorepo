@@ -6,7 +6,7 @@ import { MetadataSection, RootDetailsSection } from '../../common/components/for
 import { useFormContext } from '../../Forms/DatasetFormContext';
 import { DatasetFormProps } from '../../Forms/DatasetFormProps';
 import { isDatasetFormValid } from '../../Forms/form-validation';
-import { FileReferenceType, ifDefined, JsonPathBuilder } from '../../util';
+import { FileReferenceType, ifDefined, JsonPathBuilder } from '../../utils';
 
 export interface UpdateFormProps extends DatasetFormProps {
   readonly originalDataset: DatasetDetails;

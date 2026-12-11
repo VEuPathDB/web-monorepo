@@ -7,8 +7,8 @@ import {
   SAMPLE_INFO_MAX_BYTES,
   utf8ByteLength,
 } from '../../../../Service/utils/rnaseq-rc-data-files';
-import { FileRefs, using } from '../../../../util';
-import { testNonBlank } from '../../../../util/input-tests';
+import { FileRefs, using } from '../../../../utils';
+import { testNonBlank } from '../../../../utils/input-tests';
 import { LabelInputPair } from '../../form-common';
 
 const PLACEHOLDER_TEXT =

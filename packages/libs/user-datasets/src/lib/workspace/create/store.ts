@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails, PartialDatasetType } from '@veupathdb/vdi-client';
 import { InferAction } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { merge } from 'lodash';
-import { FileRefMap, Nullable, States } from '../../util';
+import { FileRefMap, Nullable, States } from '../../utils';
 import { projectId } from '../../window-context';
 import { patchMetadata, setDataFiles, setDataType, setVarPropsFiles } from './actions';
 import * as Create from './actions/post-dataset';

@@ -1,5 +1,5 @@
 import { DatasetId } from '@veupathdb/vdi-client';
-import { Consumer, Runnable } from '../../../util';
+import { Consumer, Runnable } from '../../../utils';
 
 export interface MetadataImportModalProps {
   readonly isVisible: boolean;

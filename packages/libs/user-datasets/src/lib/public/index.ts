@@ -1,4 +1,5 @@
 export * from './diyDatasets';
+export * from './submit-dataset';
 
 // noinspection JSUnusedGlobalSymbols
 export {

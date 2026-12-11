@@ -5,7 +5,7 @@ import {
   PartialUser,
   StatusInfo,
 } from '@veupathdb/vdi-client';
-import { Possible } from '../../../util';
+import { Possible } from '../../../utils';
 
 export type TableRow = {
   readonly datasetId: DatasetId;

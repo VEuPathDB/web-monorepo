@@ -4,7 +4,7 @@ import {
   TextAreaProps,
   TextInputProps,
 } from '../common/components';
-import { Predicate, isNonBlank, using } from '../util';
+import { Predicate, isNonBlank, using } from './';
 
 type TextProps = TextInputProps | TextAreaProps;
 

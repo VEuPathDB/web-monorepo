@@ -4,7 +4,7 @@ import { DatasetFileTable, Props as DatasetFileTableProps } from '../common/comp
 import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context';
 import { useVdiClient } from '../common/hooks';
 import { useCurrentUser } from '../Hooks/global-state';
-import { emptyArray, emptyRecord, ifPresent, resolveVdiBundle } from '../util';
+import { emptyArray, emptyRecord, ifPresent, resolveVdiBundle } from '../utils';
 
 export type Props = DatasetFileTableProps;
 

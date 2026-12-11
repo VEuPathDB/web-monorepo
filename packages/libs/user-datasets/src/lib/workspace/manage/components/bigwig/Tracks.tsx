@@ -4,8 +4,7 @@ import { DatasetDetails } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import React, { ReactElement, useState } from 'react';
-import { makeClassifier } from '../../../../Components/UserDatasetUtils';
-import { isNonEmptyString, Nullable } from '../../../../util';
+import { isNonEmptyString, Nullable } from '../../../../utils';
 import { projectId } from '../../../../window-context';
 import BigwigGBrowseUploader from '../../BigwigGBrowseUploader';
 
@@ -13,8 +12,6 @@ export type TracksProps = {
   readonly dataset: DatasetDetails;
   readonly isInstalled: boolean;
 };
-
-const classify = makeClassifier('DatasetManagement', 'BigwigDatasetDetail');
 
 export const Tracks = ({
   dataset,
@@ -75,7 +72,7 @@ export const Tracks = ({
 
   return (
     <section>
-      <h3 className={classify('SectionTitle')}>
+      <h3 className="dataset-management bigwig section-title">
         <Icon fa="bar-chart" />
         Genome Browser Tracks
       </h3>

@@ -5,7 +5,7 @@ import Redux from 'react-redux';
 import { StoreModuleKey } from '../../store';
 import { StateSlice, WorkspaceState } from '../../store/types';
 
-import { Func, ifDefined, Possible, RequestStatus } from '../../util';
+import { Func, ifDefined, Possible, RequestStatus } from '../../utils';
 import { FetchDataset, FetchSearches } from './actions';
 import * as MgmtStore from './ManagementViewStore';
 

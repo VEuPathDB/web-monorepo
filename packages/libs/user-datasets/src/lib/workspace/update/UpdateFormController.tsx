@@ -37,7 +37,7 @@ import {
   Runnable,
   takeUnless,
   using,
-} from '../../util';
+} from '../../utils';
 import { Submit } from './action';
 import { useSubmitState } from './hooks';
 import { UpdateForm, UpdateFormProps } from './UpdateForm';

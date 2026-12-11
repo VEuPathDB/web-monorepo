@@ -2,7 +2,7 @@ import { Contact, emptyContact, PartialDatasetPostDetails, Visibilities } from '
 import { omit } from 'lodash';
 import React, { ReactElement, useCallback } from 'react';
 import { useFormContext } from '../../../../Forms/DatasetFormContext';
-import { Consumer, isNonEmpty, JsonPathBuilder } from '../../../../util';
+import { Consumer, isNonEmpty, JsonPathBuilder } from '../../../../utils';
 import { AddRowButton, InputBlock } from '../../form-common';
 import { ContactBlock } from './ContactBlock';
 

@@ -4,7 +4,7 @@ import { Link, useRouteMatch } from 'react-router-dom';
 
 import './UploadFormMenu.scss';
 import { DatasetTypeConfig } from '../../../config';
-import { DataTypes } from '../../../util';
+import { DataTypes } from '../../../utils';
 import { projectId } from '../../../window-context';
 
 export type UploadTypeMenuProps = {

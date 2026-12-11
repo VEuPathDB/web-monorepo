@@ -1,7 +1,7 @@
 import { Modal } from '@veupathdb/coreui';
 import React, { ReactElement } from 'react';
 import { SecondaryButton } from '../../../common/components';
-import { Runnable } from '../../../util';
+import { Runnable } from '../../../utils';
 import {
   DatasetSelectionTable,
   MetadataImportTableProps,

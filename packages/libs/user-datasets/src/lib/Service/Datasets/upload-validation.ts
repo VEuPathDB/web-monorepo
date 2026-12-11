@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails, ServiceInformation } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import { DatasetFormConfig } from '../../config';
-import { FileRefMap, FileRefs, ifDefined, ifNotEmpty, newJMap, ReadonlyRecord, using } from '../../util';
+import { FileRefMap, FileRefs, ifDefined, ifNotEmpty, newJMap, ReadonlyRecord, using } from '../../utils';
 import { getSamplesDescription } from '../Model/utility-types';
 import {
   MANIFEST_NAME,

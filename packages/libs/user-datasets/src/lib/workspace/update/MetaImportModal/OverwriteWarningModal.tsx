@@ -4,7 +4,7 @@ import { useUITheme } from '@veupathdb/coreui/lib/components/theming';
 import { gray } from '@veupathdb/coreui/lib/definitions/colors';
 import { IconAlt } from '@veupathdb/wdk-client/lib/Components';
 import React, { CSSProperties, ReactElement } from 'react';
-import { Runnable } from '../../../util';
+import { Runnable } from '../../../utils';
 
 export interface OverwriteWarningModalProps {
   readonly onAccept: Runnable;

@@ -8,7 +8,7 @@
 
 import { omit } from 'lodash';
 import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from '../../Forms/form-constants';
-import { FileRefMap, FileRefs } from '../../util';
+import { FileRefMap, FileRefs } from '../../utils';
 import {
   getSamplesDescription,
 } from '../Model/utility-types';

@@ -20,7 +20,7 @@ import {
   Possible,
   Producer, replaceElement,
   takeIf,
-} from '../../../util';
+} from '../../../utils';
 import { AddRowButton } from './AddRowButton';
 import { FieldHelpText } from './FieldHelpText';
 
