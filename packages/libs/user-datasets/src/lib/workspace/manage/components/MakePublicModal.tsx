@@ -3,15 +3,14 @@ import { DatasetDetails, Visibilities } from '@veupathdb/vdi-client';
 import { IconAlt as Icon, Loading } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import '../UserDatasets.scss';
-import './UserDatasetSharingModal.scss';
-import { useWorkspaceContext } from '../../WorkspaceContext';
-import {
-  Status as UpdateStatus,
-  updateDatasetVisibility,
-} from '../actions/set-public';
+import { useWorkspaceContext } from '../../../common/context';
+import { RequestStatus } from '../../../util';
+import { updateDatasetVisibility } from '../actions/set-public';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 import { UpdateErrors } from './UpdateErrors';
+
+import '../UserDatasets.scss';
+import './UserDatasetSharingModal.scss';
 
 export type CommunityModalProps = {
   readonly dataset: DatasetDetails;
@@ -19,13 +18,8 @@ export type CommunityModalProps = {
   readonly onFixErrors: () => void;
 };
 
-export const MakePublicModal = (
-  props: CommunityModalProps
-): React.ReactElement => {
-  const {
-    workspaceConfig: { dataNoun },
-  } = useWorkspaceContext();
-
+export const MakePublicModal = (props: CommunityModalProps): ReactElement => {
+  const { dataNoun } = useWorkspaceContext();
   const { dataset, onClose } = props;
 
   const update = useCommunityUpdateState();
@@ -42,11 +36,11 @@ export const MakePublicModal = (
   let content: ReactElement;
 
   switch (update.status) {
-    case UpdateStatus.Pending:
+    case RequestStatus.Pending:
       content = <Loading />;
       break;
 
-    case UpdateStatus.Error:
+    case RequestStatus.Error:
       content = (
         <UpdateErrors
           CloseButton={CloseButton}
@@ -55,7 +49,7 @@ export const MakePublicModal = (
       );
       break;
 
-    case UpdateStatus.Success:
+    case RequestStatus.Success:
       content = (
         <div className="UserDataset-SharingModal-StatusView">
           <Icon fa="check-circle success" />
@@ -89,25 +83,23 @@ type PromptProps = { readonly dataset: DatasetDetails };
 const PromptOptions = ({
   dataset: { datasetId, visibility, owner },
 }: PromptProps): ReactElement => {
-  const {
-    workspaceConfig: { dataNoun },
-    user,
-  } = useWorkspaceContext();
+  const { user, dataNoun } = useWorkspaceContext();
 
   const dispatch = useDispatch();
 
   const isPublic = visibility === 'public';
   const isOwned = owner.userId === user.id;
 
-  const action = useCallback(() => {
-    if (isOwned)
-      dispatch(
-        updateDatasetVisibility(
+  const action = useCallback(
+    () => {
+      if (isOwned)
+        dispatch(updateDatasetVisibility(
           datasetId,
-          isPublic ? Visibilities.Private : Visibilities.Public
-        )
-      );
-  }, [dispatch, datasetId, isPublic, isOwned]);
+          isPublic ? Visibilities.Private : Visibilities.Public,
+        ));
+    },
+    [dispatch, datasetId, isPublic, isOwned],
+  );
 
   const buttonText = isPublic ? 'Revoke public access' : 'Grant public access';
 

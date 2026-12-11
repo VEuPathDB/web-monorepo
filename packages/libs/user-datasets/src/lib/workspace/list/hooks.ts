@@ -3,14 +3,13 @@ import { userPreferences } from '@veupathdb/wdk-client/lib/StoreModules/StepAnal
 import Lodash from 'lodash';
 import * as Redux from 'react-redux';
 import { Func } from '../../util';
-import { FILTER_BY_PROJECT_PREF } from '../../public/project-filter';
 import { Fetch, Share } from './actions';
 import { State } from './DatasetListStore';
+import { FILTER_BY_PROJECT_PREF } from './project-filter';
 
 export const useFilterByProjectPref = () =>
   Redux.useSelector<RootState, boolean>(
-    (state) =>
-      userPreferences(state)?.global?.[FILTER_BY_PROJECT_PREF] === 'true'
+    state => userPreferences(state)?.global?.[FILTER_BY_PROJECT_PREF] === 'true'
   );
 
 const useSelector = <T>(fn: Func<State, T>) =>

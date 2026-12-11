@@ -1,23 +1,27 @@
-import { PartialDatasetPostDetails, Visibility } from '@veupathdb/vdi-client';
-import React, { ReactElement } from 'react';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
-import { JsonPathBuilder } from '../../../../util';
+import { PartialDatasetPostDetails, Visibilities, Visibility } from '@veupathdb/vdi-client';
+import React, { ChangeEventHandler, ReactElement, useCallback } from 'react';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
+import { Consumer, JsonPathBuilder } from '../../../../util';
 import { LabelInputPair } from '../../form-common';
 
-export interface VisibilityOptionProps {
+export type Props = {
   readonly jsonPath: JsonPathBuilder;
-}
+};
 
-export function VisibilityOptions(props: VisibilityOptionProps): ReactElement {
-  const {
-    metadata: { visibility },
-    updateMetadata,
-  } = useFormContext();
+export const VisibilityOptions = ({ jsonPath }: Props): ReactElement => {
+  const { metadata: { visibility }, updateMetadata } = useFormContext();
 
-  const setVisibility = (v: Visibility) => updateMetadata({ visibility: v });
+  const setVisibility = useCallback<Consumer<Visibility>>(
+    (v: Visibility) => updateMetadata({ visibility: v }),
+    [updateMetadata,]
+  );
 
-  const fieldName =
-    props.jsonPath.appendToString<PartialDatasetPostDetails>('visibility');
+  const fieldName = jsonPath.appendToString<PartialDatasetPostDetails>('visibility');
+
+  const onChange = useCallback<ChangeEventHandler<HTMLInputElement>>(
+    e => setVisibility(isPublic(e.target.value) ? Visibilities.Public : Visibilities.Private),
+    [setVisibility]
+  );
 
   return (
     <>
@@ -31,9 +35,7 @@ export function VisibilityOptions(props: VisibilityOptionProps): ReactElement {
           fieldName={fieldName}
           checked={isPublic(visibility)}
           value="public"
-          onChange={(e) => {
-            if (isPublic(e.target.value)) setVisibility('public');
-          }}
+          onChange={onChange}
           flipped={true}
           helpText={
             'No access restrictions; anyone can view this dataset or download' +
@@ -49,9 +51,7 @@ export function VisibilityOptions(props: VisibilityOptionProps): ReactElement {
           fieldName={fieldName}
           checked={!isPublic(visibility)}
           value="private"
-          onChange={(e) => {
-            if (!isPublic(e.target.value)) setVisibility('private');
-          }}
+          onChange={onChange}
           flipped={true}
           helpText={
             'This dataset can only be viewed or downloaded by its uploader or' +
@@ -69,5 +69,5 @@ export function VisibilityOptions(props: VisibilityOptionProps): ReactElement {
  * 'public' to have the same rules as if the dataset was 'private'.
  */
 function isPublic(value: string | undefined): boolean {
-  return value === 'public';
+  return value === Visibilities.Public;
 }

@@ -1,9 +1,9 @@
+import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { useUserDatasetRouterContext } from '../../../../../Controllers/UserDatasetRouterContext';
+import { useWorkspaceContext } from '../../../../../common/context';
+import { diyUserDatasetIdToWdkRecordId } from '../../../../../public';
 import { Attribute } from './Attribute';
-import { diyUserDatasetIdToWdkRecordId } from '../../../../../public/diyDatasets';
-import { DatasetDetails } from '@veupathdb/vdi-client';
 
 /**
  * Names of the dataset types that this component should render for.
@@ -15,9 +15,7 @@ export type EdaLinkoutProps = {
 };
 
 export const EdaLinkout = ({ dataset }: EdaLinkoutProps): ReactElement => {
-  const {
-    workspaceConfig: { fetchEdaStudyMetadata },
-  } = useUserDatasetRouterContext();
+  const { workspaceConfig: { fetchEdaStudyMetadata } } = useWorkspaceContext();
 
   if (!RELEVANT_TYPES.includes(dataset.type.name)) {
     return <></>;

@@ -1,1 +1,1 @@
-export * from './UserDatasetFiles';
+export * from './DatasetFileTable';

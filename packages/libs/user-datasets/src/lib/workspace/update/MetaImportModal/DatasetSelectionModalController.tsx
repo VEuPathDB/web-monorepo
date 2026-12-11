@@ -2,9 +2,8 @@ import { Loading } from '@veupathdb/coreui';
 import { DatasetId, DatasetListEntry } from '@veupathdb/vdi-client';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import React, { ReactElement, useEffect, useState } from 'react';
-import { ifDefined } from '../../../util';
-import { successOrThrow } from '../../../vdi';
-import { useWorkspaceContext } from '../../WorkspaceContext';
+import { useWorkspaceContext } from '../../../common/context';
+import { ifDefined, successOrThrow } from '../../../util';
 import { DatasetSelectionModal } from './DatasetSelectionModal';
 import { MetadataImportModalProps } from './MetadataImportModalProps';
 
@@ -18,9 +17,7 @@ export function DatasetSelectionModalController(
   const [datasets, setDatasets] = useState<DatasetSelectionListEntry[]>();
   const [selection, setSelection] = useState<DatasetId>();
 
-  const {
-    vdi: { client: vdi },
-  } = useWorkspaceContext();
+  const { vdi: { client: vdi } } = useWorkspaceContext();
 
   const userId = useWdkService((wdk) => wdk.getCurrentUser())?.id;
 

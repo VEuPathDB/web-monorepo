@@ -3,8 +3,8 @@ import { CollapsibleSection } from '@veupathdb/wdk-client/lib/Components';
 import { Props } from '@veupathdb/wdk-client/lib/Views/Records/RecordAttributes/RecordAttributeSection';
 import { DefaultSectionTitle } from '@veupathdb/wdk-client/lib/Views/Records/SectionTitle';
 import { ErrorBoundary } from '@veupathdb/wdk-client/lib/Controllers';
-import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
-import { UserDatasetFiles } from '@veupathdb/user-datasets/lib/Components/UserDatasetFiles';
+import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets';
+import { UserDatasetFiles } from '@veupathdb/user-datasets';
 
 /** Display user dataset files in a collapsible section */
 export function DataFilesSection(props: Props) {

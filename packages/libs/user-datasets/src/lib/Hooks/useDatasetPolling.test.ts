@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react-hooks';
-import { DatasetStatusInfo } from '../Service/Model';
+import { StatusInfo } from '@veupathdb/vdi-client';
 import { useDatasetPolling } from './useDatasetPolling';
 
 const PROJECT = 'PlasmoDB';
@@ -7,7 +7,7 @@ const PROJECT = 'PlasmoDB';
 const RUNNING = {
   upload: { status: 'success' },
   import: { status: 'in-progress' },
-} as DatasetStatusInfo;
+} as StatusInfo;
 
 const INSTALLED = {
   upload: { status: 'success' },
@@ -19,7 +19,7 @@ const INSTALLED = {
       data: { status: 'complete' },
     },
   ],
-} as DatasetStatusInfo;
+} as StatusInfo;
 
 describe('useDatasetPolling', () => {
   beforeEach(() => {

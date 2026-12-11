@@ -86,8 +86,7 @@ import { AnalysisError } from '../../core/components/AnalysisError';
 import useSnackbar from '@veupathdb/coreui/lib/components/notifications/useSnackbar';
 import SettingsButton from '@veupathdb/coreui/lib/components/containers/DraggablePanel/SettingsButton';
 import { getGeoConfig } from '../../core/utils/geoVariables';
-import DatasetManagementController from '@veupathdb/user-datasets/lib/Components/Management/DatasetManagementController';
-import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
+import { UserDatasetManagementView, wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets';
 
 enum MapSideNavItemLabels {
   Download = 'Download',
@@ -715,22 +714,17 @@ function MapAnalysisImpl(props: ImplProps) {
               // Note that we are not including the custom detail page.
               // As of this writing, details pages only add a link to
               // EDA. Since we are in EDA, we don't want to add it here.
-              <DatasetManagementController
-                baseUrl={url}
+              <UserDatasetManagementView
                 detailsPageTitle={'My Study'}
                 workspaceTitle={'My Studies'}
-                id={wdkRecordIdToDiyUserDatasetId(
+                datasetId={wdkRecordIdToDiyUserDatasetId(
                   studyRecord.attributes.dataset_id as string
                 )}
                 dataNoun={{
                   singular: 'Study',
                   plural: 'Studies',
                 }}
-                enablePublicUserDatasets={enablePublicUserDatasets}
-                includeAllLink={false}
-                includeNameHeader={false}
-                history={history}
-                fetchEdaStudyLinks={(_) => ({})}
+                communityDatasetsEnabled={enablePublicUserDatasets}
               />
             ) : (
               <RecordController

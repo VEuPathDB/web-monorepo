@@ -1,8 +1,6 @@
+import { ReactElement } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { ManagementViewController } from './ManagementViewController';
-import { ReactElement } from 'react';
-import { useCurrentUser } from '../../Hooks/global-state';
-import { Loading } from '@veupathdb/wdk-client/lib/Components';
 
 export const ManagementRoutes: ReadonlyArray<string> = ['/:id', '/:id/edit'];
 
@@ -14,22 +12,11 @@ type RouteParams = { readonly id: string };
  * so that opening the modal does not remount the page.
  */
 export const ManageOrEditDatasetRoute = ({
-  match: {
-    params: { id: datasetId },
-  },
-}: RouteComponentProps<RouteParams>): ReactElement => {
-  const user = useCurrentUser();
-
-  if (user == null) {
-    return <Loading />;
-  }
-
-  return (
-    <ManagementViewController
-      datasetId={datasetId}
-      currentUser={user}
-      showDatasetNameAttribute={true}
-      showAllDatasetsLink={true}
-    />
-  );
-};
+  match: { params: { id: datasetId } }
+}: RouteComponentProps<RouteParams>): ReactElement => (
+  <ManagementViewController
+    datasetId={datasetId}
+    showDatasetNameAttribute={true}
+    showAllDatasetsLink={true}
+  />
+);

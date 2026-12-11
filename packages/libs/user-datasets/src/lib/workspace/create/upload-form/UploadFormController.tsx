@@ -1,53 +1,20 @@
-import {
-  ErrorCodes,
-  isNotVdiError,
-  PartialDatasetPostDetails,
-  PostDatasetDetails,
-} from '@veupathdb/vdi-client';
+import { ErrorCodes, isNotVdiError, PartialDatasetPostDetails, PostDatasetDetails } from '@veupathdb/vdi-client';
 import { useSetDocumentTitle } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
-import {
-  getTransitioner,
-  TransitionFunction,
-} from '@veupathdb/wdk-client/lib/Utils/PageTransitioner';
+import { getTransitioner, TransitionFunction } from '@veupathdb/wdk-client/lib/Utils/PageTransitioner';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory, useRouteMatch } from 'react-router-dom';
 import { Dispatch } from 'redux';
-import { DatasetFormConfig } from '../../../Common/Configuration';
-import {
-  DatasetFormContext,
-  DatasetFormError,
-  FormErrors,
-} from '../../../Common/Forms/DatasetFormContext';
-import { DatasetFormController } from '../../../Common/Forms/DatasetFormController';
-import {
-  newDatasetSubmission,
-  Uploads,
-} from '../../../Service/Datasets/create-dataset';
+import { useWorkspaceContext, VdiBundle } from '../../../common/context';
+import { DatasetFormConfig } from '../../../config';
+import { DatasetFormContext, DatasetFormError, FormErrors } from '../../../Forms/DatasetFormContext';
+import { DatasetFormController } from '../../../Forms/DatasetFormController';
+import { newDatasetSubmission, Uploads } from '../../../Service/Datasets/create-dataset';
 import { validateFormState } from '../../../Service/Datasets/upload-validation';
 import { createValidationError } from '../../../Service/Model/constructors';
-import {
-  Consumer,
-  FileRefMap,
-  isNonEmpty,
-  Possible,
-  RequestStatus,
-  Runnable,
-} from '../../../util';
-import { useWorkspaceContext, VdiBundle } from '../../WorkspaceContext';
-import {
-  patchMetadata,
-  resetFormState,
-  setDataFiles,
-  setDataType,
-  setDataUrl,
-  setVarPropsFiles,
-} from '../actions';
-import {
-  clearUploadResult,
-  setServiceError,
-  setValidationError,
-} from '../actions/post-dataset';
+import { Consumer, FileRefMap, isNonEmpty, Possible, RequestStatus, Runnable } from '../../../util';
+import { patchMetadata, resetFormState, setDataFiles, setDataType, setDataUrl, setVarPropsFiles } from '../actions';
+import { clearUploadResult, setServiceError, setValidationError } from '../actions/post-dataset';
 import { useFormState } from '../hooks';
 import { initState } from '../store';
 import { UploadForm } from './UploadForm';

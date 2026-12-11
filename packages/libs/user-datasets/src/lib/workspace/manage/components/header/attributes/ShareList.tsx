@@ -1,8 +1,7 @@
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
-import { isNonEmpty } from '../../../../../util';
-import { Datasets } from '../../../../../vdi';
+import { isNonEmpty, Datasets } from '../../../../../util';
 import { Attribute } from './Attribute';
 
 export type ShareListProps = {

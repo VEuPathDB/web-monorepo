@@ -1,7 +1,7 @@
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import Lodash from 'lodash';
 import React from 'react';
-import { formatFileSize } from '../../../../../public/formatting';
+import { formatFileSize } from '../../../../../util';
 import { Attribute } from './Attribute';
 
 export type DatasetSizeProps = {

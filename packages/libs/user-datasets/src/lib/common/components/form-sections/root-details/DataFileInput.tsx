@@ -1,14 +1,10 @@
 import { isEmpty } from 'lodash';
 import React from 'react';
-import {
-  DatasetTypeConfig,
-  FileInputConfig,
-} from '../../../../Common/Configuration';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
-import { Consumer, filterNullish, Nullable, Possible } from '../../../../util';
-import { FileRef } from '../../../../util/file-refs';
-import { testFileRequired } from '../../../../public';
-import { useWorkspaceContext } from '../../../../workspace/WorkspaceContext';
+import { DatasetTypeConfig, FileInputConfig } from '../../../../config';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
+import { Consumer, FileRef, filterNullish, Nullable, Possible } from '../../../../util';
+import { testFileRequired } from '../../../../util/input-tests';
+import { useWorkspaceContext } from '../../../context';
 import { LabelInputPair } from '../../form-common';
 
 export type DataFileInputListProps = {

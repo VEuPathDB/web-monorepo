@@ -1,29 +1,15 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import lodash from 'lodash';
-import React from 'react';
-import { DatasetFormConfig } from '../../../../Common/Configuration';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
-import { FIELD_NAME_DATA_PROP_FILE } from '../../../../Common/Forms/form-constants';
-import {
-  Consumer,
-  FileRefMap,
-  JsonPathBuilder,
-  Possible,
-  Runnable,
-} from '../../../../util';
-import { newTextLengthTest } from '../../../../public';
-import {
-  LabelInputPair,
-  SubmittableState,
-  UploadButton,
-} from '../../form-common';
+import React, { useMemo } from 'react';
+import { DatasetFormConfig } from '../../../../config';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
+import { FIELD_NAME_DATA_PROP_FILE } from '../../../../Forms/form-constants';
+import { Consumer, FileRefMap, JsonPathBuilder, Possible, Runnable } from '../../../../util';
+import { newTextLengthTest } from '../../../../util/input-tests';
+import { LabelInputPair, SubmittableState, UploadButton } from '../../form-common';
 import { DatasetDependencies } from './DatasetDependencies';
 import { DatasetPropertiesInput } from './DatasetPropertiesInput';
-import {
-  FileUploadProps,
-  RootDataInput,
-  UrlUploadProps,
-} from './RootDataInput';
+import { FileUploadProps, RootDataInput, UrlUploadProps } from './RootDataInput';
 import { SamplesDescriptionInput } from './SamplesDescriptionInput';
 import { VisibilityOptions } from './VisibilityOptions';
 
@@ -200,7 +186,7 @@ function useFileProps(
   dataFileSelections: FileRefMap,
   setUploads: Consumer<FileRefMap>
 ): Possible<FileUploadProps> {
-  return React.useMemo(
+  return useMemo(
     () =>
       dataInputConfig.byFile == null
         ? undefined

@@ -1,11 +1,10 @@
-import lodash from 'lodash';
-import React from 'react';
-import { Consumer, Possible } from '../../../../util';
-import { FileRefList } from '../../../../util/file-refs';
+import { isEmpty } from 'lodash';
+import React, { ReactElement, ReactNode } from 'react';
+import { Consumer, FileRefList, Possible } from '../../../../util';
 import { LabelInputPair } from '../../form-common';
 
-export interface DatasetPropertiesInputProps {
-  readonly label: string;
+export type Props = {
+  readonly label: ReactNode;
   readonly fieldName: string;
   readonly required?: boolean;
   readonly allowMultiple?: boolean;
@@ -14,15 +13,14 @@ export interface DatasetPropertiesInputProps {
   readonly files: Possible<FileRefList>;
   readonly setFiles: Consumer<Possible<FileRefList>>;
 
-  readonly helpText?: () => React.ReactElement;
-}
+  readonly helpText?: () => ReactNode;
+};
 
-export function DatasetPropertiesInput(
-  props: DatasetPropertiesInputProps
-): React.ReactElement {
-  let buttonText = lodash.isEmpty(props.files) ? 'Choose File' : 'Change File';
+export const DatasetPropertiesInput = (props: Props): ReactElement => {
+  let buttonText = isEmpty(props.files) ? 'Choose File' : 'Change File';
 
-  if (props.allowMultiple) buttonText += '(s)';
+  if (props.allowMultiple)
+    buttonText += '(s)';
 
   return (
     <LabelInputPair
@@ -38,4 +36,4 @@ export function DatasetPropertiesInput(
       helpText={props.helpText?.()}
     />
   );
-}
+};

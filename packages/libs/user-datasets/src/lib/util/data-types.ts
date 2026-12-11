@@ -1,13 +1,6 @@
-import {
-  DataTypeInfo,
-  PartialDatasetType as DataType,
-  VdiPluginInfo,
-} from '@veupathdb/vdi-client';
+import { DataTypeInfo, PartialDatasetType as DataType, VdiPluginInfo } from '@veupathdb/vdi-client';
 import { isEmpty, partial } from 'lodash';
-import {
-  ClientDatasetTypeConfig,
-  DatasetTypeConfig,
-} from '../Common/Configuration';
+import { ClientDatasetTypeConfig, DatasetTypeConfig } from '../config';
 import { takeIf, takeUnless, using } from './ergonomics';
 import { Possible, Tuple } from './types';
 import { requireValue } from './value-tests';

@@ -1,5 +1,4 @@
-import { AsyncFunc, Func, Nullable, using } from '../../../util';
-import IllegalStateError from '../../../util/IllegalStateError';
+import { AsyncFunc, Func, IllegalStateError } from '../../../util';
 import { CitationLookupResult } from './CitationLookupResult';
 
 export type CitationQuery = {
@@ -29,9 +28,7 @@ export const newCitationQueryFactory = (
     return Object.freeze<CitationQuery>({
       start: (): Promise<CitationLookupResult> => {
         if (started)
-          throw new IllegalStateError(
-            'called start on a citation query that was already in progress'
-          );
+          throw new IllegalStateError('called start on a citation query that was already in progress');
 
         started = true;
         return runLookup({ queryString, fetch });

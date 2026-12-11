@@ -1,6 +1,5 @@
-import { DatasetFormConfigurators, DatasetTypeConfig } from '../config';
+import { DatasetTypeConfig } from '../config';
 
-export interface DatasetFormControllerConfig {
-  readonly formConfigs: DatasetFormConfigurators;
+export type DatasetFormControllerConfig = {
   readonly datasetTypes: ReadonlyArray<DatasetTypeConfig>;
-}
+};

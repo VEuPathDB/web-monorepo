@@ -1,6 +1,6 @@
 import Lodash from 'lodash';
 import { using } from './ergonomics';
-import IllegalStateError from './IllegalStateError';
+import { IllegalStateError } from './errors';
 import { Optional, Producer } from './types';
 
 /**

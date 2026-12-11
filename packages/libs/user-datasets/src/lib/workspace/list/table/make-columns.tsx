@@ -1,20 +1,15 @@
 import { Public } from '@material-ui/icons';
 import { Tooltip } from '@veupathdb/coreui';
 import { MesaColumn } from '@veupathdb/coreui/lib/components/Mesa/types';
-import {
-  PatchDatasetRequest,
-  PatchValueType,
-  ServiceConfig,
-} from '@veupathdb/vdi-client';
+import { PatchDatasetRequest, PatchValueType, ServiceConfig } from '@veupathdb/vdi-client';
 import { Link, SaveableTextEditor } from '@veupathdb/wdk-client/lib/Components';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React from 'react';
 import { Dispatch } from 'redux';
-import DatasetStatus from '../../../common/components/DatasetStatus';
-import { DateTime } from '../../../common/components/DateTime';
-import { DataNoun } from '../../../Common/Configuration';
-import { projectId } from '../../../config';
-import { formatFileSize } from '../../../public/formatting';
+import { DatasetStatus, DateTime } from '../../../common/components';
+import { DataNoun } from '../../../config';
+import { formatFileSize } from '../../../util';
+import { projectId } from '../../../window-context';
 import { updateDataset } from '../actions';
 import { TableRow } from './TableRow';
 

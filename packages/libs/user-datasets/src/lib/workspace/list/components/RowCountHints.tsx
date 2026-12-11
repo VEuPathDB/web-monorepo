@@ -1,5 +1,5 @@
 import React from 'react';
-import { DataNoun } from '../../../Common/Configuration';
+import { DataNoun } from '../../../config';
 
 export type RowCountHintsProps = {
   readonly totalRowCount: number;

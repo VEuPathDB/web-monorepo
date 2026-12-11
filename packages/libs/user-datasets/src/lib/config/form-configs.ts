@@ -1,20 +1,12 @@
 import { PartialDatasetType } from '@veupathdb/vdi-client';
-import { DataTypes, Func, requireValue, takeIf, Tuple } from '../../util';
-import IllegalStateError from '../../util/IllegalStateError';
+import { DataTypes, Func, IllegalStateError, requireValue, takeIf, Tuple } from '../util';
 import { DatasetFormConfig, DatasetTypeConfig } from './index';
 
-export type UploadFormPropConstructor = Func<
-  DatasetTypeConfig,
-  DatasetFormConfig
->;
+export type UploadFormPropConstructor = Func<DatasetTypeConfig, DatasetFormConfig>;
 
-export type UploadFormConfiguratorItem = Tuple<
-  PartialDatasetType,
-  UploadFormPropConstructor
->;
+export type UploadFormConfiguratorItem = Tuple<PartialDatasetType, UploadFormPropConstructor>;
 
-export type DatasetFormConfigurators =
-  ReadonlyArray<UploadFormConfiguratorItem>;
+export type DatasetFormConfigurators = ReadonlyArray<UploadFormConfiguratorItem>;
 
 export const configureFormProps = (
   dataType: DatasetTypeConfig,
@@ -23,10 +15,7 @@ export const configureFormProps = (
   requireValue(
     takeIf(
       configs.filter(([dt, _]) => DataTypes.areSame(dataType, dt)),
-      (it) => it.length === 1
+      it => it.length === 1
     ),
-    () =>
-      new IllegalStateError(
-        'more than one data type configuration with the same name:version pair'
-      )
+    () => new IllegalStateError('more than one data type configuration with the same name:version pair'),
   )[0][1](dataType);

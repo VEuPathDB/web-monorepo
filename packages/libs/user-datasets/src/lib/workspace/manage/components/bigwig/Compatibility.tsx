@@ -1,15 +1,12 @@
 import Mesa, { AnchoredTooltip } from '@veupathdb/coreui/lib/components/Mesa';
-import {
-  MesaColumn,
-  MesaStateProps,
-} from '@veupathdb/coreui/lib/components/Mesa/types';
+import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
 import { DatasetDependency, DatasetDetails } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { DataNoun } from '../../../../Common/Configuration';
-import { projectId } from '../../../../config';
-import { StateSlice } from '../../../../StoreModules/types';
+import { DataNoun } from '../../../../config';
+import { StateSlice } from '../../../../store';
+import { projectId } from '../../../../window-context';
 
 export type CompatibilityProps = {
   readonly dataNoun: DataNoun;

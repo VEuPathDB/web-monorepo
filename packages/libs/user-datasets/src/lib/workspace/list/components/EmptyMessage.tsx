@@ -1,8 +1,6 @@
 import React, { ReactElement } from 'react';
-import { useRouteMatch } from 'react-router-dom';
-import { DataNoun } from '../../../Common/Configuration';
+import { DataNoun } from '../../../config';
 import { Runnable } from '../../../util';
-import { useWorkspaceContext } from '../../WorkspaceContext';
 import { TableRow } from '../table';
 import { NoDatasetsMessage } from './NoDatasetsMessage';
 
@@ -27,10 +25,7 @@ export const EmptyMessage = ({
   disableFilterByProject,
   projectName,
   searchText,
-  hasDirectUpload,
 }: Props): ReactElement => {
-  const { url: baseUrl } = useRouteMatch();
-  const { helpRoute } = useWorkspaceContext();
 
   if (allDatasets.length === 0) {
     return (
@@ -71,11 +66,5 @@ export const EmptyMessage = ({
     );
   }
 
-  return (
-    <NoDatasetsMessage
-      baseUrl={baseUrl}
-      hasDirectUpload={hasDirectUpload}
-      helpRoute={helpRoute}
-    />
-  );
+  return <NoDatasetsMessage />;
 };

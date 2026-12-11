@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThemedDeleteButton } from '../../../../../Components/ThemedDeleteButton';
+import { DeleteButton } from '../../../../../common/components';
 import { Runnable } from '../../../../../util';
 import { EditDatasetButton } from './EditDatasetButton';
 import { GrantAccessButton, GrantAccessButtonProps } from './GrantAccessButton';
@@ -20,7 +20,7 @@ export const DatasetActionBar = ({
     {userIsOwner && <GrantAccessButton {...props} />}
     {isEditable && <EditDatasetButton />}
     {userIsOwner && (
-      <ThemedDeleteButton buttonText="Delete" onPress={tryDeleteDataset} />
+      <DeleteButton buttonText="Delete" onPress={tryDeleteDataset} />
     )}
   </div>
 );

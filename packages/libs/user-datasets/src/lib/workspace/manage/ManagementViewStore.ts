@@ -1,15 +1,22 @@
-import { Action, Community, FetchDataset, FetchSearches } from './actions';
+import { States } from '../../util';
+import { Action, Community, FetchDataset, FetchSearches, ShareOffer, ShareReceive, Delete } from './actions';
 
 export type State = {
   readonly fetchDataset: FetchDataset.State;
   readonly fetchSearches: FetchSearches.State;
   readonly communityUpdate: Community.State;
+  readonly shareDataset: ShareOffer.State;
+  readonly hideShare: ShareReceive.State;
+  readonly deleteDataset: Delete.State;
 };
 
 export const initState = (): State => ({
-  fetchDataset: { status: FetchDataset.Status.NotStarted },
-  fetchSearches: { status: FetchSearches.Status.NotStarted },
-  communityUpdate: { status: Community.Status.NotStarted },
+  fetchDataset: States.NotStarted,
+  fetchSearches: States.NotStarted,
+  communityUpdate: States.NotStarted,
+  shareDataset: States.NotStarted,
+  hideShare: States.NotStarted,
+  deleteDataset: States.NotStarted,
 });
 
 export const reduce = (state: State = initState(), action: Action): State => {

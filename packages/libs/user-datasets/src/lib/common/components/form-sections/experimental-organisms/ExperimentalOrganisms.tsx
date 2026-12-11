@@ -1,20 +1,9 @@
-import {
-  emptyOrganism,
-  Organism,
-  PartialDatasetPostDetails,
-  Visibilities,
-} from '@veupathdb/vdi-client';
+import { emptyOrganism, Organism, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React, { useCallback } from 'react';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
-import { projectId } from '../../../../config';
-import {
-  BiConsumer,
-  Consumer,
-  isNonEmpty,
-  JsonPathBuilder,
-} from '../../../../util';
-import { replaceElement } from '../../../../public';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
+import { BiConsumer, Consumer, isNonEmpty, JsonPathBuilder, replaceElement } from '../../../../util';
+import { projectId } from '../../../../window-context';
 import { AddRowButton, InputBlock, OptionalSection } from '../../form-common';
 import { OrganismDetailsContent } from './OrganismDetailList';
 

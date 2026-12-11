@@ -8,8 +8,7 @@ import {
 } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { BiConsumer, ReadActionState, States, using } from '../../../util';
-import { vdiThunk } from '../../../vdi';
+import { BiConsumer, ReadActionState, States, using, vdiThunk } from '../../../util';
 
 export type State = ReadActionState<NewDatasetResult>;
 

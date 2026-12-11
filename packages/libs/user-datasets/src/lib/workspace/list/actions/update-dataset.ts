@@ -1,13 +1,7 @@
-import {
-  DatasetId,
-  isVdiError,
-  PatchDatasetRequest,
-} from '@veupathdb/vdi-client';
+import { DatasetId, isVdiError, PatchDatasetRequest } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { using } from '../../../util';
-import { States, WriteActionState } from '../../../util/vdi';
-import { vdiThunk } from '../../../vdi';
+import { States, using, WriteActionState, vdiThunk } from '../../../util';
 
 export type State = WriteActionState;
 

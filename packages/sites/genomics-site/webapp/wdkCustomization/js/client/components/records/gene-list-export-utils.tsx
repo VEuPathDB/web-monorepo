@@ -1,3 +1,5 @@
+import { findAuthorizationToken } from '@veupathdb/http-utils';
+import { newVdiClient } from '@veupathdb/vdi-client';
 import React, { useEffect, useMemo } from 'react';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -348,6 +350,8 @@ export async function uploadGeneListUserDataset(
     wdkService.getConfig(),
   ]);
 
+  const vdi = newVdiClient(vdiServiceUrl, findAuthorizationToken(await wdkService.getCurrentUser()).value);
+
   const resultWorkspaceUrl = `${window.location.origin}${rootUrl}/workspace/strategies/${step.strategyId}/${step.id}`;
 
   const idDisplayName =
@@ -364,7 +368,7 @@ export async function uploadGeneListUserDataset(
     }" (${resultWorkspaceUrl}).`;
 
   return await submitNewDataset({
-    service: wdkService.vdi,
+    service: vdi,
     details: {
       name: step.customName,
       type: {

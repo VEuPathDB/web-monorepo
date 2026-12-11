@@ -1,6 +1,6 @@
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { JSXElementConstructor } from 'react';
-import { UserDatasetFiles } from '../../../Components/UserDatasetFiles';
+import { UserDatasetFiles } from '../../../public/UserDatasetFiles';
 import { ManagementViewHeader, ManagementViewHeaderProps } from './header';
 
 export type ManagementViewProps = {
@@ -18,7 +18,7 @@ export const ManagementView = ({
   return (
     <div className="dataset-management">
       <ManagementViewHeader dataset={dataset} {...props} />
-      <UserDatasetFiles datasetId={dataset.datasetId} dataset={dataset} />
+      <UserDatasetFiles datasetId={dataset.datasetId} datasetFiles={dataset.files} />
       {Postfix && <Postfix />}
       {Modal && <Modal />}
     </div>

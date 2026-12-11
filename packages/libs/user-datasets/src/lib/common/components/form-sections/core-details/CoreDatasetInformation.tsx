@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { DatasetFormConfig } from '../../../../Common/Configuration';
+import { DatasetFormConfig } from '../../../../config';
 import { JsonPathBuilder } from '../../../../util';
 import { CharacteristicsSection } from '../characteristics';
 import { CollaboratorsSection } from '../collaborators';

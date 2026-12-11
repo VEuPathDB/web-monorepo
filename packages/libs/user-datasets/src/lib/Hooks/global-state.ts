@@ -1,5 +1,5 @@
 import * as Redux from 'react-redux';
-import * as Store from '../StoreModules/types';
+import * as Store from '../store/types';
 import * as WDK from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { Possible } from '../util';
 

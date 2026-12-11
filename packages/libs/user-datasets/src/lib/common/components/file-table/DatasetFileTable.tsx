@@ -21,8 +21,8 @@ import React, {
   useState,
 } from 'react';
 import { formatFileSize, ifNotEmpty } from '../../../util';
-import { useWorkspaceContext } from '../../../workspace/WorkspaceContext';
 import './DatasetFileTable.scss';
+import { useWorkspaceContext } from '../../context';
 
 export type FileType = 'upload' | 'install' | 'documents' | 'datasetProperties';
 
@@ -52,14 +52,15 @@ const HEADER_STYLE: CSSProperties = {
   marginBottom: '0.5em',
 };
 
-const ICON_STYLE: CSSProperties = { color: '#0B5EA1', marginRight: '10px' };
+const ICON_STYLE: CSSProperties = {
+  color: '#0B5EA1',
+  marginRight: '10px',
+};
 
 export const DatasetFileTable = (props: Props) => {
   const { datasetId, showHeader = true } = props;
 
-  const {
-    vdi: { client: vdi },
-  } = useWorkspaceContext();
+  const { vdi: { client: vdi } } = useWorkspaceContext();
 
   const [datasetFiles, setDatasetFiles] = useState(props.datasetFiles);
   const [error, setError] = useState<string>();

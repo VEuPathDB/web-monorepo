@@ -1,25 +1,14 @@
-import * as mesa from '@veupathdb/coreui/lib/components/Mesa/types';
+import { CellProps, MesaColumn } from '@veupathdb/coreui/lib/components/Mesa/types';
 import { MesaSortObject } from '@veupathdb/coreui/lib/components/Mesa/types';
 import Mesa from '@veupathdb/coreui/lib/components/Mesa/Ui/Mesa';
 import { DatasetId, ListEntryShareUser } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { orderBy, partialRight } from 'lodash';
 import React, { ReactElement, ReactNode, useEffect, useState } from 'react';
-import { projectId } from '../../../config';
-import {
-  Consumer,
-  Func,
-  ifDefined,
-  isNonEmpty,
-  Possible,
-  Thruple,
-} from '../../../util';
-import { Datasets } from '../../../vdi/utils';
-import { useWorkspaceContext } from '../../WorkspaceContext';
-import {
-  DatasetSelectionListEntry,
-  DatasetSelectionListEntry as Dataset,
-} from './DatasetSelectionModalController';
+import { useWorkspaceContext } from '../../../common/context';
+import { Consumer, Func, ifDefined, isNonEmpty, Possible, Thruple, Datasets } from '../../../util';
+import { projectId } from '../../../window-context';
+import { DatasetSelectionListEntry, DatasetSelectionListEntry as Dataset } from './DatasetSelectionModalController';
 
 // FIXME: help text values are to be shared with all tables having these columns
 const DatasetColumns = {
@@ -27,40 +16,40 @@ const DatasetColumns = {
   DatasetID: [
     'datasetId',
     'VEuPathDB ID',
-    'A stable, unique identifier assigned by VEuPathDB and that be used to' +
-      ' reference or cite this dataset.',
+    'A stable, unique identifier assigned by VEuPathDB and that be used to'
+    + ' reference or cite this dataset.',
   ],
   Summary: ['summary', 'Summary', 'A short description of the dataset.'],
   Category: [
     'type',
     'Category',
-    'Dataset classification, according to the biological characteristics and' +
-      ' structure of the data it contains.',
+    'Dataset classification, according to the biological characteristics and'
+    + ' structure of the data it contains.',
   ],
   Project: [
     'installTargets',
     'VEuPathDB Project',
-    'VEuPathDB component website (ex: PlasmoDB, FungiDB, ToxoDB, etc.) where' +
-      ' the dataset was integrated.',
+    'VEuPathDB component website (ex: PlasmoDB, FungiDB, ToxoDB, etc.) where'
+    + ' the dataset was integrated.',
   ],
   Uploader: [
     'owner',
     'Uploaded By',
-    'The person or organization who uploaded this dataset through the User' +
-      ' Datasets workflow.',
+    'The person or organization who uploaded this dataset through the User'
+    + ' Datasets workflow.',
   ],
   Shares: [
     'shares',
     'Shared With',
-    'Names of collaborators the owner has explicitly invited to discover,' +
-      ' explore, and download this dataset.',
+    'Names of collaborators the owner has explicitly invited to discover,'
+    + ' explore, and download this dataset.',
   ],
   Visibility: [
     'visibility',
     'Visibility',
-    'Public datasets can be discovered and explored by the research community.' +
-      ' Private datasets can only be discovered and explored by the uploader' +
-      ' and collaborators the uploader has explicitly invited.',
+    'Public datasets can be discovered and explored by the research community.'
+    + ' Private datasets can only be discovered and explored by the uploader'
+    + ' and collaborators the uploader has explicitly invited.',
   ],
   Version: [
     'created',
@@ -76,13 +65,9 @@ export interface MetadataImportTableProps {
   readonly setSelection: Consumer<Possible<DatasetId>>;
 }
 
-type TableColumn<K extends keyof Dataset> = mesa.MesaColumn<
-  Dataset,
-  K,
-  Dataset[K]
->;
+type TableColumn<K extends keyof Dataset> = MesaColumn<Dataset, K, Dataset[K]>;
 
-type TableCellProps = mesa.CellProps<Dataset>;
+type TableCellProps = CellProps<Dataset>;
 
 interface TableRowProps {
   readonly row: Dataset;
@@ -90,11 +75,11 @@ interface TableRowProps {
 }
 
 export const DatasetSelectionTable = (
-  props: MetadataImportTableProps
+  props: MetadataImportTableProps,
 ): ReactElement => {
   const {
     user: { id: userId },
-    workspaceConfig: { communityDatasetsEnabled },
+    communityDatasetsEnabled,
   } = useWorkspaceContext();
 
   const [filterString, setFilterString] = useState<string>();
@@ -173,7 +158,7 @@ export const DatasetSelectionTable = (
 
 const makeTableColumns = (
   userId: number,
-  communityEnabled: boolean
+  communityEnabled: boolean,
 ): Array<TableColumn<any>> => {
   const columns: TableColumn<any>[] = [
     column(DatasetColumns.DatasetName, true),
@@ -198,8 +183,8 @@ const column = <K extends keyof Dataset>(
   [key, name, helpText]: Thruple<K, string, string>,
   sortable: boolean,
   renderCell: Func<TableCellProps, ReactNode> = defaultColumn(key),
-  getValue?: Func<TableRowProps, Dataset[K]>
-): mesa.MesaColumn<Dataset, K, Dataset[K]> => ({
+  getValue?: Func<TableRowProps, Dataset[K]>,
+): MesaColumn<Dataset, K, Dataset[K]> => ({
   key,
   name,
   helpText,
@@ -211,8 +196,8 @@ const column = <K extends keyof Dataset>(
 
 const defaultColumn =
   (key: keyof Dataset): Func<TableCellProps, string> =>
-  ({ row }) =>
-    String(row[key]);
+    ({ row }) =>
+      String(row[key]);
 
 const renderProjects = ({ row }: TableCellProps): string =>
   row.installTargets.map(projectIdToDisplayName).join(', ');
@@ -240,6 +225,7 @@ const renderVisibility = ({ row: { visibility } }: TableCellProps): string =>
   visibility === 'public' ? 'Public' : 'Private';
 
 const VersionPattern = /^\w+\.(\d+)$/;
+
 function renderVersion({ row }: TableCellProps): string {
   let version = '1';
 
@@ -257,7 +243,7 @@ function renderVersion({ row }: TableCellProps): string {
 
 const sortDatasets = (
   rows: ReadonlyArray<Dataset>,
-  by: MesaSortObject<keyof Dataset>
+  by: MesaSortObject<keyof Dataset>,
 ): Array<Dataset> => {
   const valueFn: Func<Dataset, any> = (row) => {
     switch (by.columnKey) {
@@ -288,7 +274,7 @@ interface FilterOptions {
 
 const filterDatasets = (
   datasets: ReadonlyArray<Dataset>,
-  filters: FilterOptions
+  filters: FilterOptions,
 ): Array<Dataset> => {
   const out: Array<Dataset> = [];
 
@@ -353,7 +339,7 @@ const rowCounts = (total: number, current: number): ReactElement => (
 
 const onlyMyDatasetsToggle = (
   value: boolean,
-  setValue: Consumer<boolean>
+  setValue: Consumer<boolean>,
 ): ReactElement => (
   <>
     <input

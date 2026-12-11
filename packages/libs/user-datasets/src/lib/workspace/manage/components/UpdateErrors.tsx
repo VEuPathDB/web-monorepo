@@ -1,11 +1,9 @@
 import { ErrorCodes, isVdiError } from '@veupathdb/vdi-client';
 import { IconAlt as Icon } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, ReactNode } from 'react';
-import { CommunityAccess } from '../../../common/components/CommunityAccess';
-import { Producer, Runnable, using } from '../../../util';
-import IllegalStateError from '../../../util/IllegalStateError';
-import { useWorkspaceContext } from '../../WorkspaceContext';
-import { Status } from '../actions/set-public';
+import { CommunityAccess } from '../../../common/components';
+import { useWorkspaceContext } from '../../../common/context';
+import { IllegalStateError, Producer, RequestStatus, Runnable, using } from '../../../util';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 
 type Props = {
@@ -13,37 +11,29 @@ type Props = {
   readonly onFixErrors: Runnable;
 };
 
-export function UpdateErrors({
-  CloseButton,
-  onFixErrors,
-}: Props): ReactElement {
-  const {
-    workspaceConfig: {
-      dataNoun: { singular },
-    },
-  } = useWorkspaceContext();
+export function UpdateErrors({ CloseButton, onFixErrors }: Props): ReactElement {
+  const { dataNoun: { singular } } = useWorkspaceContext();
 
-  const error = using(useCommunityUpdateState(), (state) =>
-    state.status === Status.Error
+  const error = using(
+    useCommunityUpdateState(),
+    state => state.status === RequestStatus.Error
       ? state.error
-      : new IllegalStateError(
-          'attempted to use error component when no errors were present'
-        )
+      : new IllegalStateError('attempted to use error component when no errors were present'),
   );
 
-  const validationErrors =
-    isVdiError(error) && error.status === ErrorCodes.InvalidInput
-      ? error.errors
-      : null;
+  const validationErrors = isVdiError(error) && error.status === ErrorCodes.InvalidInput
+    ? error.errors
+    : null;
 
   let content: ReactNode;
 
-  const updateButton =
-    validationErrors != null ? (
+  const updateButton = validationErrors != null
+    ? (
       <button type="button" className="btn edit" onClick={onFixErrors}>
         Add missing information
       </button>
-    ) : null;
+    )
+    : null;
 
   if (validationErrors != null) {
     content = (

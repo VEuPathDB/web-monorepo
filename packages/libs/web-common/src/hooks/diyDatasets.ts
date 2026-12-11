@@ -1,3 +1,4 @@
+import { findAuthorizationToken } from '@veupathdb/http-utils';
 import { useCallback, useMemo, useState } from 'react';
 
 import { orderBy } from 'lodash';
@@ -5,9 +6,8 @@ import { orderBy } from 'lodash';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 
 import { makeEdaRoute } from '../routes';
-import { projectId } from '../config';
-import { assertIsVdiCompatibleWdkService } from '@veupathdb/user-datasets/lib/Service/utils/compatibility';
-import { DatasetListEntry } from '@veupathdb/user-datasets/lib/Service';
+import { projectId, vdiServiceUrl } from '../config';
+import { DatasetListEntry, newVdiClient, successOrThrow } from '@veupathdb/vdi-client';
 
 export function useDiyDatasets() {
   const [requestTimestamp, setRequestTimestamp] = useState(() => Date.now());
@@ -18,12 +18,13 @@ export function useDiyDatasets() {
 
   const diyDatasets = useWdkService(
     async (wdkService) => {
-      assertIsVdiCompatibleWdkService(wdkService);
+      if (!vdiServiceUrl) throw Error("not vdi compatible project");
       const user = await wdkService.getCurrentUser();
       if (user.isGuest) return [];
-      const userDatasets = await wdkService.vdi.getDatasetList({
+      const vdi = newVdiClient(vdiServiceUrl, findAuthorizationToken(user).value);
+      const userDatasets = await successOrThrow(vdi.getDatasetList({
         install_target: projectId,
-      });
+      }));
       // potentially refactor the following filter as a utility function
       // other similar uses: DatasetManagement.tsx and BigwigDatasetDetail.tsx
       const validUserDatasets = userDatasets.filter(
@@ -51,9 +52,12 @@ export function useDiyDatasets() {
 
   const communityDatasets = useWdkService(
     async (wdkService) => {
-      assertIsVdiCompatibleWdkService(wdkService);
+      if (!vdiServiceUrl) throw Error("not vdi compatible project");
+      const user = await wdkService.getCurrentUser();
+      if (user.isGuest) return [];
+      const vdi = newVdiClient(vdiServiceUrl, findAuthorizationToken(user).value);
       try {
-        const userDatasets = await wdkService.vdi.getCommunityDatasetList();
+        const userDatasets = await successOrThrow(vdi.getPublicDatasetList());
         const unsortedDiyEntries = userDatasets
           .filter((userDataset) =>
             userDataset.installTargets.includes(projectId)

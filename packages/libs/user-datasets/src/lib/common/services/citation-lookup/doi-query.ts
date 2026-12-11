@@ -1,5 +1,4 @@
-import { Nullable, requireValue, using } from '../../../util';
-import IllegalStateError from '../../../util/IllegalStateError';
+import { IllegalStateError, Nullable, requireValue, using } from '../../../util';
 import { CitationLookupResult } from './CitationLookupResult';
 import { CitationQueryContext, newCitationQueryFactory } from './query-base';
 
@@ -13,9 +12,7 @@ const extractDOI = (haystack: string): Nullable<string> =>
     if (match == null) return null;
 
     if (match.length !== 2)
-      throw new IllegalStateError(
-        'doi regex search returned an unexpected number of results'
-      );
+      throw new IllegalStateError('doi regex search returned an unexpected number of results');
 
     return match[1];
   });
@@ -27,18 +24,12 @@ const runLookupQuery = async ({
   queryString,
   fetch,
 }: CitationQueryContext): Promise<CitationLookupResult> => {
-  const url =
-    DOI_URL_ROOT +
-    '&doi=' +
-    encodeURIComponent(
-      requireValue(
-        extractDOI(queryString),
-        () =>
-          new Error(
-            'attempted to fetch citation for invalid doi string: ' + queryString
-          )
-      )
-    );
+  const url = DOI_URL_ROOT + '&doi=' + encodeURIComponent(
+    requireValue(
+      extractDOI(queryString),
+      () => new Error(`attempted to fetch citation for invalid doi string: ${queryString}`),
+    )
+  );
 
   try {
     const response = await fetch(url);
@@ -50,9 +41,7 @@ const runLookupQuery = async ({
     if (response.status < 200 || response.status > 299) {
       return {
         status: 'error',
-        error: new Error(
-          'unexpected response status from doi.org: ' + response.status
-        ),
+        error: new Error(`unexpected response status from doi.org: ${response.status}`),
       };
     }
 

@@ -5,35 +5,21 @@ import {
   isNotVdiError,
   PartialDatasetPostDetails,
   ServiceError,
-  ValidationInfo,
   vdiErrorToHttpCode,
   Visibilities,
 } from '@veupathdb/vdi-client';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { isEmpty, merge, noop } from 'lodash';
-import React, {
-  ReactElement,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import {
-  configureFormProps,
-  DatasetFormConfig,
-} from '../../Common/Configuration';
-import {
-  DatasetFormContext,
-  DatasetFormError,
-} from '../../Common/Forms/DatasetFormContext';
-import { DatasetFormController } from '../../Common/Forms/DatasetFormController';
-import { DatasetFormControllerConfig } from '../../Common/Forms/DatasetFormControllerConfig';
-import { DatasetFormProps } from '../../Common/Forms/DatasetFormProps';
-import { FIELD_NAME_DATA_PROP_FILE } from '../../Common/Forms/form-constants';
+import { useWorkspaceContext } from '../../common/context';
+import { configureFormProps, DatasetFormConfig } from '../../config';
+import { DatasetFormContext, DatasetFormError } from '../../Forms/DatasetFormContext';
+import { DatasetFormController } from '../../Forms/DatasetFormController';
+import { DatasetFormControllerConfig } from '../../Forms/DatasetFormControllerConfig';
+import { DatasetFormProps } from '../../Forms/DatasetFormProps';
+import { FIELD_NAME_DATA_PROP_FILE } from '../../Forms/form-constants';
 import { newUpdateUploads } from '../../Service';
-import { WriteStatus } from '../../Service/Datasets/update-dataset';
 import { convertDetailsToMeta } from '../../Service/utils/conversions';
 import {
   emptyArray,
@@ -52,37 +38,31 @@ import {
   takeUnless,
   using,
 } from '../../util';
-import { useWorkspaceContext } from '../WorkspaceContext';
 import { Submit } from './action';
 import { useSubmitState } from './hooks';
 import { UpdateForm, UpdateFormProps } from './UpdateForm';
 import { cleanUpdate, convertMetaToPatch, toUploadError } from './utils';
 
-export interface UpdateFormControllerProps extends DatasetFormControllerConfig {
-  readonly datasetId: string;
-  readonly isPromotingToPublic: boolean;
-  readonly closeModal: Runnable;
-}
 
-// FIXME: MOVE ME
-export type UploadError =
-  | {
-      readonly status: WriteStatus.UserError;
-      readonly errors: ReadonlyArray<string> | ValidationInfo;
-    }
-  | {
-      readonly status: WriteStatus.ApplicationError;
-      readonly errors: ReadonlyArray<string>;
-    };
+export type UpdateFormControllerProps = DatasetFormControllerConfig
+  & {
+    readonly datasetId: string;
+    readonly isPromotingToPublic: boolean;
+    readonly closeModal: Runnable;
+  };
 
 export const UpdateFormController = ({
   closeModal,
   datasetId,
   datasetTypes,
-  formConfigs,
   ...props
 }: UpdateFormControllerProps): ReactElement => {
-  const { vdi } = useWorkspaceContext();
+  const {
+    vdi,
+    workspaceConfig: {
+      uploadFormConfigurators: formConfigs,
+    },
+  } = useWorkspaceContext();
 
   const [dataset, setDataset] = useState<DatasetDetails>();
   const [metadata, setMetadata] = useState<PartialDatasetPostDetails>();

@@ -8,7 +8,6 @@ import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { isEmpty } from 'lodash';
 import { extractPublicationId } from '../../common/services/citation-lookup';
-import { projectId } from '../../config';
 import {
   hasValues,
   ifDefined,
@@ -22,6 +21,7 @@ import {
   takeIf,
   takeUnless,
 } from '../../util';
+import { projectId } from '../../window-context';
 
 // region Full Submission Payload
 
@@ -186,34 +186,22 @@ const removeEmpties = <T extends object | string>(
 const pruneSimpleRecord = <T extends object>(obj: T): Possible<T> =>
   takeIf(
     Object.fromEntries(
-      Seq.from(Object.entries(obj)).filter(([, value]) => {
-        switch (typeof value) {
-          case 'object':
-            return Array.isArray(value) ? value.length > 0 : hasValues(value);
+      Seq.from(Object.entries(obj))
+        .filter(([, value]) => {
+          switch (typeof value) {
+            case 'object':
+              return Array.isArray(value) ? value.length > 0 : hasValues(value);
 
-          case 'string':
-            return isNonBlank(value);
+            case 'string':
+              return isNonBlank(value);
 
-          case 'undefined':
-            return false;
+            case 'undefined':
+              return false;
 
-          default:
-            return true;
-        }
-      })
+            default:
+              return true;
+          }
+        })
     ) as T,
     hasValues
   );
-
-/**
- * Tests if a given object contains truthy values.
- */
-const hasTruthyValues = (obj: Record<string, any>): boolean => {
-  for (const key of Object.keys(obj)) {
-    if (obj[key]) {
-      return true;
-    }
-  }
-
-  return false;
-};

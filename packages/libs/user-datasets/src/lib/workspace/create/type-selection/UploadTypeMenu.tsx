@@ -1,17 +1,17 @@
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React, { ReactElement } from 'react';
 import { Link, useRouteMatch } from 'react-router-dom';
-import { DatasetTypeConfig } from '../../../Common/Configuration';
-import { projectId } from '../../../config';
 
 import './UploadFormMenu.scss';
+import { DatasetTypeConfig } from '../../../config';
 import { DataTypes } from '../../../util';
+import { projectId } from '../../../window-context';
 
-export interface UploadTypeMenuProps {
-  readonly availableDataTypes: readonly DatasetTypeConfig[];
-}
+export type UploadTypeMenuProps = {
+  readonly availableDataTypes: ReadonlyArray<DatasetTypeConfig>;
+};
 
-export function UploadTypeMenu(props: UploadTypeMenuProps): ReactElement {
+export const UploadTypeMenu = (props: UploadTypeMenuProps): ReactElement => {
   const { url } = useRouteMatch();
 
   // TODO - FIXME : This value should be pulled from config or the backend but
@@ -51,7 +51,7 @@ export function UploadTypeMenu(props: UploadTypeMenuProps): ReactElement {
       )}
     </div>
   );
-}
+};
 
 interface MenuItemProps {
   readonly url: string;
@@ -61,13 +61,17 @@ interface MenuItemProps {
 function UploadTypeMenuItem({ url, dataType }: MenuItemProps): ReactElement {
   const displayName = dataType.displayName ?? dataType.vdiConfig.category;
 
+  const description = typeof dataType.description === 'string'
+    ? dataType.description
+    : dataType.description();
+
   return (
     <li>
       <Link to={url + '/' + DataTypes.stringify(dataType)} className="btn">
         <div className="title">
           <i className="fa fa-file-text" /> {displayName}
         </div>
-        <div className="description">{dataType.description}</div>
+        <div className="description">{description}</div>
       </Link>
     </li>
   );

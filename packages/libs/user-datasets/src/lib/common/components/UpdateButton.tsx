@@ -1,7 +1,7 @@
 import { MesaButton, Pencil } from '@veupathdb/coreui';
 import React from 'react';
 import { Runnable } from '../../util';
-import { useButtonTheme } from '../../public/theming';
+import { useButtonTheme } from '../../util/theming';
 
 type Props = {
   readonly buttonText: string;

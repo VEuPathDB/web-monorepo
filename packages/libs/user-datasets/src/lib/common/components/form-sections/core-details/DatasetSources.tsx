@@ -1,21 +1,10 @@
-import {
-  DatasetSource,
-  emptySource,
-  PartialDatasetPostDetails,
-  Visibilities,
-} from '@veupathdb/vdi-client';
+import { DatasetSource, emptySource, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { useCallback } from 'react';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
-import { BiConsumer, Consumer, JsonPathBuilder } from '../../../../util';
-import { replaceElement, testNonBlank } from '../../../../public';
-import {
-  AddRowButton,
-  InputBlock,
-  LabelInputPair,
-  TextInputProps,
-  YesNoToggle,
-} from '../../form-common';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
+import { BiConsumer, Consumer, JsonPathBuilder, replaceElement } from '../../../../util';
+import { testNonBlank } from '../../../../util/input-tests';
+import { AddRowButton, InputBlock, LabelInputPair, TextInputProps, YesNoToggle } from '../../form-common';
 
 export interface DatasetSourcesProps {
   readonly jsonPath: JsonPathBuilder;

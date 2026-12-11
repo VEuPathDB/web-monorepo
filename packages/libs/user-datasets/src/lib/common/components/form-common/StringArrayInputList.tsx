@@ -18,10 +18,9 @@ import {
   JsonPathBuilder,
   Nullable,
   Possible,
-  Producer,
+  Producer, replaceElement,
   takeIf,
 } from '../../../util';
-import { replaceElement } from '../../../public';
 import { AddRowButton } from './AddRowButton';
 import { FieldHelpText } from './FieldHelpText';
 

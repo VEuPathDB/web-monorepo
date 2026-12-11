@@ -1,32 +1,22 @@
-import {
-  DatasetId,
-  DatasetMetadata,
-  isVdiError,
-  PartialDatasetPostDetails,
-} from '@veupathdb/vdi-client';
-import React, {
-  JSXElementConstructor,
-  ReactElement,
-  useCallback,
-  useState,
-} from 'react';
-import { SubmissionModal } from '../../common/components';
-import { Consumer, Func, ifDefined, Nullable, RequestStatus } from '../../util';
-import { MetadataImportModalController } from '../../workspace/update/MetaImportModal';
-import { useWorkspaceContext } from '../../workspace/WorkspaceContext';
+import { DatasetId, DatasetMetadata, isVdiError, PartialDatasetPostDetails } from '@veupathdb/vdi-client';
+import React, { JSXElementConstructor, ReactElement, useCallback } from 'react';
+import { SubmissionModal } from '../common/components';
+import { useWorkspaceContext } from '../common/context';
 import { DatasetFormConfig } from '../config';
+import { Func, ifDefined, Nullable, RequestStatus } from '../util';
+import { useToggle } from '../util/hooks';
+import { MetadataImportModalController } from '../workspace/update/MetaImportModal';
 import { DatasetFormContext, FormContextProvider } from './DatasetFormContext';
 import { DatasetFormProps } from './DatasetFormProps';
 
-export type FormControllerProps<P extends DatasetFormProps = DatasetFormProps> =
-  {
-    readonly context: DatasetFormContext;
-    readonly form: JSXElementConstructor<P>;
-    readonly formConfig: DatasetFormConfig;
-    readonly propFactory: Func<DatasetFormProps, P>;
-    readonly submissionProgress: number;
-    readonly submissionStatus: RequestStatus;
-  };
+export type FormControllerProps<P extends DatasetFormProps = DatasetFormProps> = {
+  readonly context: DatasetFormContext;
+  readonly form: JSXElementConstructor<P>;
+  readonly formConfig: DatasetFormConfig;
+  readonly propFactory: Func<DatasetFormProps, P>;
+  readonly submissionProgress: number;
+  readonly submissionStatus: RequestStatus;
+};
 
 export const DatasetFormController = <P extends DatasetFormProps>({
   context,
@@ -36,14 +26,15 @@ export const DatasetFormController = <P extends DatasetFormProps>({
   submissionProgress,
   submissionStatus,
 }: FormControllerProps<P>): ReactElement => {
-  const {
-    vdi: { client: service },
-  } = useWorkspaceContext();
+  const { vdi: { client: service } } = useWorkspaceContext();
 
   // region Dataset Selection Modal
 
-  const [isDatasetSelectionVisible, setDatasetSelectionVisible] =
-    useState<boolean>(false);
+  const [
+    isDatasetSelectionVisible,
+    setDatasetSelectionVisible,
+    setDatasetSelectionHidden,
+  ] = useToggle(false);
 
   const fetchDatasetMetadata = useCallback(
     (id: DatasetId) =>
@@ -52,7 +43,7 @@ export const DatasetFormController = <P extends DatasetFormProps>({
 
         if (isVdiError(res)) {
           throw new Error(
-            `failed to fetch dataset ${id}: ${res.status} ${res.message ?? ''}`
+            `failed to fetch dataset ${id}: ${res.status} ${res.message ?? ''}`,
           );
         }
 
@@ -60,7 +51,7 @@ export const DatasetFormController = <P extends DatasetFormProps>({
       }),
     // the vdi instance itself doesn't matter as long as it exists
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [service != null, context.metadata]
+    [service != null, context.metadata],
   );
 
   // endregion Dataset Selection Modal
@@ -68,7 +59,7 @@ export const DatasetFormController = <P extends DatasetFormProps>({
   const formProps = propFactory({
     formConfig,
     submit: notImplemented,
-    openMetaImportModal: () => setDatasetSelectionVisible(true),
+    openMetaImportModal: setDatasetSelectionVisible,
   });
 
   return (
@@ -79,7 +70,7 @@ export const DatasetFormController = <P extends DatasetFormProps>({
 
       <MetadataImportModalController
         isVisible={isDatasetSelectionVisible}
-        hideModal={() => setDatasetSelectionVisible(false)}
+        hideModal={setDatasetSelectionHidden}
         onDatasetSelect={fetchDatasetMetadata}
       />
 
@@ -98,19 +89,19 @@ function notImplemented() {
 function setMetadata<K extends keyof PartialDatasetPostDetails>(
   obj: any,
   key: K,
-  value: PartialDatasetPostDetails[K]
+  value: PartialDatasetPostDetails[K],
 ) {
   obj[key] = value;
 }
 
 function applyMetadata(
   formMeta: Nullable<PartialDatasetPostDetails>,
-  rawMeta: DatasetMetadata
+  rawMeta: DatasetMetadata,
 ): PartialDatasetPostDetails {
   const out: Record<string, any> & {
     set?<K extends keyof PartialDatasetPostDetails>(
       key: K,
-      value: PartialDatasetPostDetails[K]
+      value: PartialDatasetPostDetails[K],
     ): void;
   } = { ...(formMeta ?? {}) };
 
@@ -137,7 +128,7 @@ function applyMetadata(
       hasDataDisclaimer: it.hasDataDisclaimer ?? undefined,
       hasOrganismData: it.hasOrganismData ?? undefined,
       hasPublications: it.hasPublications ?? undefined,
-    }))
+    })),
   );
 
   return out as PartialDatasetPostDetails;

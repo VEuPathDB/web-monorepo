@@ -1,28 +1,11 @@
-import {
-  DatasetDetails,
-  PartialDatasetPostDetails,
-} from '@veupathdb/vdi-client';
+import { DatasetDetails, PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import { isEmpty, isEqual } from 'lodash';
-import React, {
-  ReactElement,
-  RefObject,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  SubmittableState,
-  UploadButton,
-  UploadErrorBanner,
-} from '../../common/components';
-import {
-  MetadataSection,
-  RootDetailsSection,
-} from '../../common/components/form-sections';
-import { useFormContext } from '../../Common/Forms/DatasetFormContext';
-import { DatasetFormProps } from '../../Common/Forms/DatasetFormProps';
-import { isDatasetFormValid } from '../../Common/Forms/form-validation';
+import React, { ReactElement, RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { SubmittableState, UploadButton, UploadErrorBanner } from '../../common/components';
+import { MetadataSection, RootDetailsSection } from '../../common/components/form-sections';
+import { useFormContext } from '../../Forms/DatasetFormContext';
+import { DatasetFormProps } from '../../Forms/DatasetFormProps';
+import { isDatasetFormValid } from '../../Forms/form-validation';
 import { FileReferenceType, ifDefined, JsonPathBuilder } from '../../util';
 
 export interface UpdateFormProps extends DatasetFormProps {

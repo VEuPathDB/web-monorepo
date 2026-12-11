@@ -1,7 +1,7 @@
 import { Link } from '@veupathdb/wdk-client/lib/Components';
 import { useRouteMatch } from 'react-router-dom';
-import { useWorkspaceContext } from '../../WorkspaceContext';
-import { config } from '../../../util';
+import { useWorkspaceContext } from '../../../common/context';
+import { uploadsAllowed } from '../../../util';
 
 export const NoDatasetsMessage = () => {
   const { url: baseUrl } = useRouteMatch();
@@ -13,17 +13,20 @@ export const NoDatasetsMessage = () => {
         You do not have any datasets.
       </div>
       <ul>
-        {config.uploadsAllowed(workspaceConfig) ? (
-          <li>
-            Try adding a dataset using the{' '}
-            <Link to={`${baseUrl}/new`}>New upload</Link> section above.
-          </li>
-        ) : (
-          <li>
-            To add a dataset, go to{' '}
-            <a href="https://veupathdb.globusgenomics.org">VEuPathDB Galaxy</a>.
-          </li>
-        )}
+        {uploadsAllowed(workspaceConfig)
+          ? (
+            <li>
+              Try adding a dataset using the{' '}
+              <Link to={`${baseUrl}/new`}>New upload</Link> section above.
+            </li>
+          )
+          : (
+            <li>
+              To add a dataset, go to{' '}
+              <a href="https://veupathdb.globusgenomics.org">VEuPathDB Galaxy</a>.
+            </li>
+          )
+        }
         <li>
           For an overview of the functionality, see the{' '}
           <Link to={`${helpRoute}`}>Help</Link> page.

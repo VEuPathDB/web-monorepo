@@ -6,20 +6,18 @@ import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import { TreeBoxVocabNode } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { Node } from '@veupathdb/wdk-client/lib/Utils/TreeUtils';
 import { areTermsInString } from '@veupathdb/wdk-client/lib/Utils/SearchUtils';
-import {
-  DatasetDependency,
-  DependencyInputProps,
-  FileInputConfig,
-} from '@veupathdb/user-datasets/lib';
 import { SelectTreeStyleSpec } from '@veupathdb/coreui/lib/components/inputs/SelectTree/SelectTree';
 import { ButtonStateStyleSpec } from '@veupathdb/coreui/lib/components/buttons';
 import {
   DatasetFormConfig,
   DatasetTypeConfig,
   DatasetWorkspaceConfig,
+  DependencyInputProps,
   EdaStudyLinks,
+  FileInputConfig,
   StudyDesignOption,
-} from '@veupathdb/user-datasets/lib/Common/Configuration';
+} from '@veupathdb/user-datasets';
+import { DatasetDependency }  from '@veupathdb/vdi-client';
 import { buildRnaSeqRcDataFiles } from '@veupathdb/user-datasets/lib/Service/utils/rnaseq-rc-data-files';
 import { useConfiguredSubsettingClient } from '@veupathdb/eda/src/lib/core/hooks/client';
 import { useStudyMetadata } from '@veupathdb/eda/src/lib/core/hooks/study';
@@ -265,7 +263,7 @@ function bigwigFormConfigurator(
     dataInputConfig: {
       byFile: {
         fileInputs: [DEFAULT_FILE_INPUT],
-        helpText: (
+        helpText: () => (
           <div>Total uncompressed files cannot be greater than 1GB.</div>
         ),
       },
@@ -552,7 +550,7 @@ function rnaseqFormConfigurator(
     dataInputConfig: {
       byFile: {
         fileInputs: [DEFAULT_FILE_INPUT],
-        helpText: (
+        helpText: () => (
           <div>Total uncompressed files cannot be greater than 1GB.</div>
         ),
       },
@@ -679,7 +677,7 @@ function rnaseqRcFormConfigurator(
           },
         ],
         // disable default help text
-        helpText: null,
+        helpText: () => null,
       },
       helpText: () => (
         <details>

@@ -1,22 +1,14 @@
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { useEffect, useState } from 'react';
-import {
-  DatasetFileTable as FileTable,
-  Props as FileTableProps,
-} from '../common/components/file-table';
+import { DatasetFileTable, Props as DatasetFileTableProps } from '../common/components/file-table/DatasetFileTable';
+import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context';
+import { useVdiClient } from '../common/hooks';
 import { useCurrentUser } from '../Hooks/global-state';
-import { useVdiClient } from '../Hooks/useVdiClient';
-import { emptyArray, ifPresent, IllegalStateError } from '../util';
-import { resolveVdiBundle } from '../util/vdi-bundle';
-import {
-  VdiBundle,
-  WorkspaceContext,
-  WorkspaceContextProvider,
-} from '../workspace/WorkspaceContext';
+import { emptyArray, emptyRecord, ifPresent, resolveVdiBundle } from '../util';
 
-export type Props = FileTableProps;
+export type Props = DatasetFileTableProps;
 
-export const UserDatasetFiles = ({ datasetId, ...props }: Props) => {
+export const UserDatasetFiles = ({ datasetId }: Props) => {
   const user = useCurrentUser();
   const vdi = useVdiClient();
 
@@ -29,15 +21,14 @@ export const UserDatasetFiles = ({ datasetId, ...props }: Props) => {
   if (!user || !vdiBundle) return <Loading />;
 
   const context: WorkspaceContext = {
+    workspaceTitle: '',
+    managementViewTitle: '',
+    dataNoun: { singular: '', plural: '' },
+    communityDatasetsEnabled: false,
     workspaceConfig: {
-      workspaceTitle: '',
-      dataNoun: { singular: '', plural: '' },
-      communityDatasetsEnabled: false,
       baseDatasetTypeConfigs: emptyArray(),
       uploadFormConfigurators: emptyArray(),
-      fetchEdaStudyMetadata: () => {
-        throw new IllegalStateError('called from non ud-workspace component');
-      },
+      fetchEdaStudyMetadata: () => emptyRecord(),
     },
     user: user!,
     vdi: vdiBundle,
@@ -45,8 +36,8 @@ export const UserDatasetFiles = ({ datasetId, ...props }: Props) => {
   };
 
   return (
-    <WorkspaceContextProvider value={context}>
-      <FileTable datasetId={datasetId} />
-    </WorkspaceContextProvider>
+    <ContextProvider value={context}>
+      <DatasetFileTable datasetId={datasetId} />
+    </ContextProvider>
   );
 };

@@ -1,5 +1,5 @@
 import { PostRequestFields } from '@veupathdb/vdi-client';
-import { JsonPathBuilder } from '../../util';
+import { JsonPathBuilder } from '../util';
 
 /**
  * JSON-Path field name for HTML file inputs representing dataset data files.

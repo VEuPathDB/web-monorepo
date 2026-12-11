@@ -1,1 +1,4 @@
-export { type DatasetWorkspaceProps, default } from './DatasetWorkspace';
+export {
+  type Props as UserDatasetsWorkspaceProps,
+  DatasetWorkspace as UserDatasetsWorkspace,
+} from './DatasetWorkspace';

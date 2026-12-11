@@ -411,7 +411,7 @@ export function findLast<T>(test: Predicate<T>, iterable: Iterable<T>) {
   return last;
 }
 
-export function first<T>(iterable: Iterable<T>) {
+export function first<T>(iterable: Iterable<T>): T | undefined {
   return iterable[Symbol.iterator]().next().value;
 }
 

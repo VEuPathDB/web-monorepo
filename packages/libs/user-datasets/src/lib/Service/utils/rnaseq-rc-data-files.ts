@@ -7,15 +7,11 @@
  */
 
 import { omit } from 'lodash';
-import {
-  FIELD_NAME_DATA_FILE,
-  FIELD_NAME_SAMPLE_INFO,
-} from '../../Common/Forms/form-constants';
+import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from '../../Forms/form-constants';
+import { FileRefMap, FileRefs } from '../../util';
 import {
   getSamplesDescription,
-  UploadContentMap,
 } from '../Model/utility-types';
-import { newUploadContent, UploadContent } from '../../vdi';
 
 /** Cap on sample-info size, mirroring the wrangler plugin's own check. */
 export const SAMPLE_INFO_MAX_BYTES = 100000;
@@ -65,11 +61,9 @@ export function findDuplicateFileName(
 }
 
 export function buildRnaSeqRcDataFiles(
-  dataFiles: UploadContentMap
-): UploadContentMap {
-  const inputFiles = Object.values<UploadContent[]>(
-    omit(dataFiles, SAMPLE_INFO_FIELD_NAME)
-  ).flat(2);
+  dataFiles: FileRefMap
+): FileRefMap {
+  const inputFiles = FileRefs.flatten(omit(dataFiles, SAMPLE_INFO_FIELD_NAME));
 
   if (inputFiles.length < 1)
     throw new Error('Please provide at least one count file.');
@@ -97,22 +91,21 @@ export function buildRnaSeqRcDataFiles(
     `sample-info\t${sampleInfoName}`,
   ];
 
-  const samplesDescription = getSamplesDescription(dataFiles)?.value ?? '';
+  const samplesDescription = getSamplesDescription(dataFiles) ?? '';
 
   return {
     ...dataFiles,
     // Replace any existing entry for the samples description part with the new
     // entry and corrected name.
     [SAMPLE_INFO_FIELD_NAME]: [
-      newUploadContent(samplesDescription, sampleInfoName, 'text/plain'),
+      FileRefs.ofTextContent(sampleInfoName, samplesDescription),
     ],
     [FIELD_NAME_DATA_FILE.toString()]: [
-      newUploadContent(
+      FileRefs.ofTextContent(
+        MANIFEST_NAME,
         // Trailing newline: the manifest is a line-oriented file and R's
         // readLines warns on an unterminated final line.
         manifestLines.join('\n') + '\n',
-        MANIFEST_NAME,
-        'text/plain'
       ),
     ],
   };

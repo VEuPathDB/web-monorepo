@@ -1,5 +1,5 @@
 import React from 'react';
-import { DateTime } from '../../../../../Components/DateTime';
+import { DateTime } from '../../../../../common/components';
 import { Attribute } from './Attribute';
 
 export type CreationTimestampProps = {

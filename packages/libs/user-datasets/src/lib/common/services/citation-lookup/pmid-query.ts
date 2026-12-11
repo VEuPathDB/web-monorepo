@@ -1,6 +1,6 @@
+import { endpoint as ServicePath } from '../../../window-context';
 import { CitationLookupResult } from './CitationLookupResult';
 import { CitationQueryContext, newCitationQueryFactory } from './query-base';
-import { endpoint as ServicePath } from '../../../config';
 
 const URL_ROOT = ServicePath + '/pubmed/citation';
 

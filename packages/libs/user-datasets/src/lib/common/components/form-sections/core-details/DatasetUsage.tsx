@@ -1,8 +1,8 @@
 import { PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback, useEffect, useMemo } from 'react';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
 import { Consumer, isNonBlank, JsonPathBuilder } from '../../../../util';
-import { newTextLengthTest } from '../../../../public';
+import { newTextLengthTest } from '../../../../util/input-tests';
 import { InputBlock, LabelInputPair, OptionalSection } from '../../form-common';
 
 const SECTION_HELP_TEXT =

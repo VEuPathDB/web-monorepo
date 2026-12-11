@@ -1,28 +1,40 @@
-import { VdiClient } from '@veupathdb/vdi-client';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import WdkRoute from '@veupathdb/wdk-client/lib/Core/WdkRoute';
-import { ReactElement, useEffect, useMemo, useState } from 'react';
+import { ReactElement, ReactNode, useEffect, useMemo, useState } from 'react';
 import { Switch, useRouteMatch } from 'react-router-dom';
-import { DatasetWorkspaceConfig } from '../config';
+import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context';
+import { useVdiClient } from '../common/hooks';
+import { DataNoun, DatasetWorkspaceConfig } from '../config';
 import { useCurrentUser } from '../Hooks/global-state';
-import { useVdiClient } from '../Hooks/useVdiClient';
-import { Nullable } from '../util';
-import { successOrThrow } from '../vdi';
-import {
-  ManagementRoutes,
-  ManageOrEditDatasetRoute,
-} from './manage/ManagementViewRoute';
-import {
-  VdiBundle,
-  WorkspaceContext,
-  WorkspaceContextProvider,
-} from './WorkspaceContext';
+import { Nullable, Producer, resolveVdiBundle } from '../util';
+import { ManagementRoutes, ManageOrEditDatasetRoute } from './manage/ManagementViewRoute';
+import { TabbedRoutes } from './TabbedRoutes';
 
-export type DatasetWorkspaceProps = {
+export type Props = {
+  /**
+   * Overall user datasets workspace title.
+   */
+  readonly workspaceTitle: string;
+
+  readonly managementViewTitle: string;
+
+  readonly dataNoun: DataNoun;
+
+  readonly communityDatasetsEnabled: boolean;
+
+  readonly helpTabContents?: Producer<ReactNode>;
+
   readonly config: DatasetWorkspaceConfig;
 };
 
-const DatasetWorkspace = ({ config }: DatasetWorkspaceProps): ReactElement => {
+export const DatasetWorkspace = ({
+  workspaceTitle,
+  managementViewTitle,
+  dataNoun,
+  communityDatasetsEnabled,
+  helpTabContents,
+  config
+}: Props): ReactElement => {
   const { path } = useRouteMatch();
   const user = useCurrentUser();
   const vdiClient = useVdiClient();
@@ -37,16 +49,20 @@ const DatasetWorkspace = ({ config }: DatasetWorkspaceProps): ReactElement => {
   const helpRoute = `${path}/help`;
 
   const context = useMemo<Nullable<WorkspaceContext>>(
-    () =>
-      user != null && vdiBundle != null
-        ? {
-            user: user,
-            vdi: vdiBundle,
-            workspaceConfig: config,
-            helpRoute,
-          }
-        : null,
-    [helpRoute, user, vdiBundle, config]
+    () => user != null && vdiBundle != null
+      ? {
+        communityDatasetsEnabled,
+        dataNoun,
+        helpRoute,
+        helpTabContents,
+        managementViewTitle,
+        user: user,
+        vdi: vdiBundle,
+        workspaceConfig: config,
+        workspaceTitle,
+      }
+      : null,
+    [config, communityDatasetsEnabled, dataNoun, helpRoute, helpTabContents, managementViewTitle, user, vdiBundle, workspaceTitle]
   );
 
   // routes that show the workspace navigation tab bar
@@ -66,12 +82,12 @@ const DatasetWorkspace = ({ config }: DatasetWorkspaceProps): ReactElement => {
   }
 
   return (
-    <WorkspaceContextProvider value={context}>
+    <ContextProvider value={context}>
       <Switch>
         <WdkRoute
           path={navBarRoutes}
           requiresLogin={false} // uses custom guest views
-          component={UserDatasetsWorkspaceRoute}
+          component={TabbedRoutes}
         />
         <WdkRoute
           path={mgmtRoutes}
@@ -80,16 +96,6 @@ const DatasetWorkspace = ({ config }: DatasetWorkspaceProps): ReactElement => {
           component={ManageOrEditDatasetRoute}
         />
       </Switch>
-    </WorkspaceContextProvider>
+    </ContextProvider>
   );
-};
-
-export default DatasetWorkspace;
-
-const resolveVdiBundle = async (vdi: VdiClient): Promise<VdiBundle> => {
-  return {
-    client: vdi,
-    serviceInfo: successOrThrow(await vdi.getServiceInformation()),
-    plugins: successOrThrow(await vdi.getPluginList()),
-  };
 };

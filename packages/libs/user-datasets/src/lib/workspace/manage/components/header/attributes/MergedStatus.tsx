@@ -2,7 +2,7 @@ import Icon from '@veupathdb/coreui/lib/components/Mesa/Components/Icon';
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { ReactElement, useMemo } from 'react';
 import { computeDatasetStatus } from '../../../../../common/components/DatasetStatus';
-import { VdiBundle } from '../../../../WorkspaceContext';
+import { VdiBundle } from '../../../../../common/context';
 import { Attribute } from './Attribute';
 
 export type UnifiedStatusProps = {

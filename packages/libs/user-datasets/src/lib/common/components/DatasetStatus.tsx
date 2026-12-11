@@ -1,7 +1,4 @@
 import { Tooltip } from '@veupathdb/coreui';
-import { IconAlt as Icon, Link } from '@veupathdb/wdk-client/lib/Components';
-import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import React from 'react';
 import {
   DatasetDetails,
   DatasetListEntry,
@@ -9,9 +6,12 @@ import {
   StatusInfo,
   UploadStatusInfo,
 } from '@veupathdb/vdi-client';
+import { IconAlt as Icon, Link } from '@veupathdb/wdk-client/lib/Components';
+import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
+import React, { ReactElement } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { projectId } from '../../config';
-import { useWorkspaceContext } from '../../workspace/WorkspaceContext';
+import { projectId } from '../../window-context';
+import { useWorkspaceContext } from '../context';
 
 type DatasetInfo = Pick<
   DatasetDetails | DatasetListEntry,
@@ -59,7 +59,7 @@ function getStatus(
   dataNoun: string,
   projectDisplayName: string,
   projects: ReadonlyArray<string>,
-  vdiConfig: ReconcilerConfig
+  vdiConfig: ReconcilerConfig,
 ): { content: React.ReactNode; icon: string } {
   const isTargetingCurrentSite = projects.includes(projectId);
 
@@ -78,21 +78,21 @@ function getStatus(
       projectId,
       dataNoun,
       projectDisplayName,
-      vdiConfig
+      vdiConfig,
     );
 }
 
 export const computeDatasetStatus = (
   status: StatusInfo,
   dataNoun: string,
-  vdiConfig: ReconcilerConfig
+  vdiConfig: ReconcilerConfig,
 ) =>
   getStatus(
     status,
     dataNoun,
     projectIdToDisplayName(projectId) ?? projectId,
     [projectId],
-    vdiConfig
+    vdiConfig,
   );
 
 const queuedStatus = (dataNoun: string) => ({
@@ -102,7 +102,7 @@ const queuedStatus = (dataNoun: string) => ({
 
 const getUploadStatus = (
   details: UploadStatusInfo,
-  dataNoun: string
+  dataNoun: string,
 ): { content: React.ReactNode; icon: string } => {
   switch (details.status) {
     case 'running':
@@ -161,7 +161,7 @@ const getPostUploadStatus = (
   projectId: string,
   dataNoun: string,
   projectDisplayName: string,
-  vdiConfig: ReconcilerConfig
+  vdiConfig: ReconcilerConfig,
 ): { content: React.ReactNode; icon: string } => {
   const importStatus = status.import?.status;
   switch (importStatus) {
@@ -205,7 +205,7 @@ const getPostUploadStatus = (
     };
   } else {
     const installData = status.install?.find(
-      (d) => d.installTarget === projectId
+      (d) => d.installTarget === projectId,
     );
     const metaStatus = installData?.meta.status;
     const metaMessages = installData?.meta.messages || [];
@@ -214,7 +214,7 @@ const getPostUploadStatus = (
 
     // Returns the "least" status between metaStatus and dataStatus
     const combinedStatus = orderedStatuses.find(
-      (status) => metaStatus === status || dataStatus === status
+      (status) => metaStatus === status || dataStatus === status,
     );
 
     switch (combinedStatus) {
@@ -291,7 +291,7 @@ const getPostUploadStatus = (
  * import outputs a list of messages. Render each in a bullet list
  */
 const renderImportMessages = (
-  messages: ReadonlyArray<string>
+  messages: ReadonlyArray<string>,
 ): React.ReactNode => {
   if (!messages || messages.length === 0) return null;
 
@@ -333,17 +333,11 @@ const renderInstallMessages = (messages: string[]): React.ReactNode => {
   );
 };
 
-export default function DatasetStatus(props: Props) {
+export const DatasetStatus = (props: Props): ReactElement => {
   const { url: baseUrl } = useRouteMatch();
   const {
-    workspaceConfig: { dataNoun },
-    vdi: {
-      serviceInfo: {
-        configuration: {
-          daemons: { reconciler },
-        },
-      },
-    },
+    dataNoun,
+    vdi: { serviceInfo: { configuration: { daemons: { reconciler } } } },
   } = useWorkspaceContext();
 
   const { userDataset, displayName } = props;
@@ -355,26 +349,29 @@ export default function DatasetStatus(props: Props) {
     lowercaseSingularDataNoun,
     displayName,
     installTargets,
-    reconciler
+    reconciler,
   );
 
   const link = `${baseUrl}/${userDataset.datasetId}`;
   // While polling, the clock gives way to a spinner: the clock says "this
   // dataset is waiting", the spinner says "and this page is watching it".
-  const children = props.isPolling ? (
-    <Icon className="StatusIcon StatusIcon--polling" fa="circle-o-notch" />
-  ) : (
-    <Icon className="StatusIcon" fa={faIcon} />
-  );
+  const children = props.isPolling
+    ? <Icon className="StatusIcon StatusIcon--polling" fa="circle-o-notch" />
+    : <Icon className="StatusIcon" fa={faIcon} />;
+
   if (props.useTooltip && props.linkToDataset) {
     return (
       <Tooltip title={content ?? ''}>
         <Link to={link}>{children}</Link>
       </Tooltip>
     );
-  } else if (props.useTooltip && !props.linkToDataset) {
+  }
+
+  if (props.useTooltip && !props.linkToDataset) {
     return <Tooltip title={content ?? ''}>{children}</Tooltip>;
-  } else if (!props.useTooltip && props.linkToDataset) {
+  }
+
+  if (!props.useTooltip && props.linkToDataset) {
     return (
       <Link to={link}>
         <React.Fragment>
@@ -382,11 +379,7 @@ export default function DatasetStatus(props: Props) {
         </React.Fragment>
       </Link>
     );
-  } else {
-    return (
-      <React.Fragment>
-        {children} {content}
-      </React.Fragment>
-    );
   }
-}
+
+  return (<>{children} {content}</>);
+};

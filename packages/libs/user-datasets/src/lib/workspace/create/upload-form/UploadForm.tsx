@@ -1,28 +1,12 @@
 import { Refresh } from '@material-ui/icons';
-import Banner, {
-  BannerProps,
-} from '@veupathdb/coreui/lib/components/banners/Banner';
-import React, {
-  ReactElement,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import Banner, { BannerProps } from '@veupathdb/coreui/lib/components/banners/Banner';
+import React, { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouteMatch } from 'react-router-dom';
-import {
-  SubmittableState,
-  UploadButton,
-  UploadErrorBanner,
-} from '../../../common/components';
-import {
-  MetadataSection,
-  RootDetailsSection,
-} from '../../../common/components/form-sections';
-import { useFormContext } from '../../../Common/Forms/DatasetFormContext';
-import { DatasetFormProps } from '../../../Common/Forms/DatasetFormProps';
-import { isDatasetFormValid } from '../../../Common/Forms/form-validation';
+import { SubmittableState, UploadButton, UploadErrorBanner } from '../../../common/components';
+import { MetadataSection, RootDetailsSection } from '../../../common/components/form-sections';
+import { useFormContext } from '../../../Forms/DatasetFormContext';
+import { DatasetFormProps } from '../../../Forms/DatasetFormProps';
+import { isDatasetFormValid } from '../../../Forms/form-validation';
 import { JsonPathBuilder, RequestStatus } from '../../../util';
 import '../../Common/Forms/DatasetForm.scss';
 import { useFormState } from '../hooks';

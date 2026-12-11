@@ -1,12 +1,8 @@
-import { ReactNode } from 'react';
 import { ClientDatasetTypeConfig } from './ClientDatasetTypeConfig';
-import { DataNoun } from './DataNoun';
 import { EdaStudyLinks } from './EdaStudyLinks';
 import { DatasetFormConfigurators } from './form-configs';
 
 export interface DatasetWorkspaceConfig {
-  readonly workspaceTitle: string;
-
   /**
    * Basic dataset type configurations.
    *
@@ -28,10 +24,4 @@ export interface DatasetWorkspaceConfig {
   readonly uploadFormConfigurators: DatasetFormConfigurators;
 
   readonly fetchEdaStudyMetadata: (wdkDatasetId: string) => EdaStudyLinks;
-
-  readonly dataNoun: DataNoun;
-
-  readonly communityDatasetsEnabled: boolean;
-
-  readonly helpTabContents?: ReactNode;
 }

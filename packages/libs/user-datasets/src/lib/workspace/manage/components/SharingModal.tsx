@@ -1,15 +1,13 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
-import React from 'react';
-import {
-  shareUserDatasets,
-  unshareUserDataset,
-} from '../../../Actions/UserDatasetsActions';
+import { DatasetDetails, DatasetId, WdkUserId } from '@veupathdb/vdi-client';
+import React, { ReactElement, useCallback } from 'react';
+import { useDispatch } from 'react-redux';
 import { UserDatasetSharingModal } from '../../../common/components';
-import { Runnable } from '../../../util';
+import { useWorkspaceContext } from '../../../common/context';
+import { BiConsumer, Runnable } from '../../../util';
 import { useShareState } from '../../list/hooks';
-import { useWorkspaceContext } from '../../WorkspaceContext';
+import { shareDataset, unshareDataset } from '../actions/share-dataset';
 
-export type DatasetSharingModalProps = {
+export type Props = {
   readonly onClose: Runnable;
   readonly dataset: DatasetDetails;
 };
@@ -18,15 +16,20 @@ export type DatasetSharingModalProps = {
  * Ugly wrapper around the user dataset sharing modal class component to provide
  * values from hooks.
  */
-export const DatasetSharingModalWrapper = ({
-  dataset,
-  onClose,
-}: DatasetSharingModalProps): React.ReactElement => {
-  const {
-    user,
-    workspaceConfig: { dataNoun },
-  } = useWorkspaceContext();
+export const DatasetSharingModalWrapper = ({ dataset, onClose }: Props): ReactElement => {
+  const { user, dataNoun } = useWorkspaceContext();
   const state = useShareState();
+  const dispatch = useDispatch();
+
+  const shareFn = useCallback<BiConsumer<ReadonlyArray<DatasetId>, ReadonlyArray<WdkUserId>>>(
+    ([datasetId], recipients) => dispatch(shareDataset(datasetId, recipients)),
+    [dispatch],
+  );
+
+  const unshareFn = useCallback<BiConsumer<DatasetId, WdkUserId>>(
+    (datasetId, recipient) => dispatch(unshareDataset(datasetId, recipient)),
+    [dispatch],
+  );
 
   return (
     <UserDatasetSharingModal
@@ -35,8 +38,8 @@ export const DatasetSharingModalWrapper = ({
       dataNoun={dataNoun}
       onClose={onClose}
       shareState={state}
-      shareUserDatasets={shareUserDatasets}
-      unshareUserDataset={unshareUserDataset}
+      shareUserDatasets={shareFn}
+      unshareUserDataset={unshareFn}
       user={user!}
     />
   );

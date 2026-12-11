@@ -1,16 +1,13 @@
 import Mesa from '@veupathdb/coreui/lib/components/Mesa';
-import {
-  MesaColumn,
-  MesaStateProps,
-} from '@veupathdb/coreui/lib/components/Mesa/types';
+import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import React, { ReactElement, useState } from 'react';
-import BigwigGBrowseUploader from '../../../../Components/Management/BigwigGBrowseUploader';
 import { makeClassifier } from '../../../../Components/UserDatasetUtils';
-import { projectId } from '../../../../config';
 import { isNonEmptyString, Nullable } from '../../../../util';
+import { projectId } from '../../../../window-context';
+import BigwigGBrowseUploader from '../../BigwigGBrowseUploader';
 
 export type TracksProps = {
   readonly dataset: DatasetDetails;

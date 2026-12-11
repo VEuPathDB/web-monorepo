@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { diyUserDatasetIdToWdkRecordId } from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
+import { diyUserDatasetIdToWdkRecordId } from '@veupathdb/user-datasets';
 import { Link } from '@veupathdb/wdk-client/lib/Components';
 import { RecordInstance } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { QuestionWithMappedParameters } from '@veupathdb/wdk-client/lib/StoreModules/QuestionStoreModule';

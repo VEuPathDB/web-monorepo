@@ -1,7 +1,7 @@
 import { SearchBox } from '@veupathdb/coreui';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, useMemo } from 'react';
-import { useUserDatasetRouterContext } from '../../../Controllers/UserDatasetRouterContext';
+import { useWorkspaceContext } from '../../../common/context';
 import { Consumer, Runnable } from '../../../util';
 import { TableRow } from '../table';
 import { ProjectToggle } from './ProjectToggle';
@@ -42,8 +42,8 @@ export const TableControls = ({
 }: Props): ReactElement => {
   const {
     dataNoun,
-    vdiMetadata: { serviceInfo: vdiConfig },
-  } = useUserDatasetRouterContext();
+    vdi: { serviceInfo: { configuration: { api: { userMaxStorageSize } } } },
+  } = useWorkspaceContext();
 
   const stack: Array<ReactElement> = [];
 
@@ -61,7 +61,7 @@ export const TableControls = ({
         onDeselectRow={deselectRow}
         selectedDatasets={selectedDatasets}
         user={user}
-      />
+      />,
     );
   }
 
@@ -70,7 +70,7 @@ export const TableControls = ({
       placeholderText={'Search ' + dataNoun.plural}
       searchTerm={searchText}
       onSearchTermChange={setSearchText}
-    />
+    />,
   );
 
   stack.push(
@@ -78,7 +78,7 @@ export const TableControls = ({
       totalRowCount={datasets.length}
       filteredRowCount={filteredDatasets.length}
       dataNoun={dataNoun}
-    />
+    />,
   );
 
   if (offerProjectToggle) {
@@ -88,16 +88,11 @@ export const TableControls = ({
         projectName={projectName}
         filterByProject={filterByProject}
         setFilterByProject={setFilterByProject}
-      />
+      />,
     );
   }
 
-  stack.push(
-    <QuotaUsage
-      totalDataSize={totalDataSize}
-      userQuotaSize={vdiConfig.api.userMaxStorageSize}
-    />
-  );
+  stack.push(<QuotaUsage totalDataSize={totalDataSize} userQuotaSize={userMaxStorageSize} />);
 
   return <div className="stack">{stack}</div>;
 };

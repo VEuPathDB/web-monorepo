@@ -2,10 +2,10 @@ import { DatasetDetails } from '@veupathdb/vdi-client';
 
 import Lodash from 'lodash';
 import Redux from 'react-redux';
-import { StoreModuleKey } from '../../StoreModules';
-import { StateSlice, WorkspaceState } from '../../StoreModules/types';
+import { StoreModuleKey } from '../../store';
+import { StateSlice, WorkspaceState } from '../../store/types';
 
-import { Func, Possible, ifDefined } from '../../util';
+import { Func, ifDefined, Possible, RequestStatus } from '../../util';
 import { FetchDataset, FetchSearches } from './actions';
 import * as MgmtStore from './ManagementViewStore';
 
@@ -30,11 +30,10 @@ export const useDatasetFetchState = (): FetchDataset.State =>
   useManagementViewState(({ fetchDataset }) => fetchDataset);
 
 export const useFetchedDataset = (): Possible<DatasetDetails> =>
-  useManagementViewState(({ fetchDataset }) =>
-    ifDefined(fetchDataset, (it) =>
-      it.status === FetchDataset.Status.Success ? it.dataset : undefined
-    )
-  );
+  useManagementViewState(({ fetchDataset }) => ifDefined(
+    fetchDataset,
+    it => it.status === RequestStatus.Success ? it.result : undefined
+  ));
 
 export const useDatasetSearchFetchState = (): FetchSearches.State =>
   useManagementViewState(({ fetchSearches }) => fetchSearches);

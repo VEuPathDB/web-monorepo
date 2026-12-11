@@ -1,38 +1,20 @@
 import Mesa from '@veupathdb/coreui/lib/components/Mesa';
-import {
-  MesaColumn,
-  MesaSortObject,
-  MesaStateProps,
-} from '@veupathdb/coreui/lib/components/Mesa/types';
+import { MesaColumn, MesaSortObject, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import React, {
-  ReactElement,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { DeleteButton } from '../../common/components/DeleteButton';
-import { ThemedGrantAccessButton } from '../../common/components/ThemedGrantAccessButton';
-import { projectId } from '../../config';
-import { useUserDatasetRouterContext } from '../../Controllers/UserDatasetRouterContext';
+import { useRouteMatch } from 'react-router-dom';
+import { DeleteButton, GrantAccessButton } from '../../common/components';
+import { useWorkspaceContext } from '../../common/context';
 import { useCurrentUser } from '../../Hooks/global-state';
-import { BiConsumer, Consumer, Predicate, Runnable } from '../../util';
-import { RequestStatus } from '../../util/vdi';
-import { useToggle } from '../../public';
+import { BiConsumer, Consumer, Predicate, RequestStatus, Runnable } from '../../util';
+import { useToggle } from '../../util/hooks';
+import { projectId } from '../../window-context';
 import { fetchDatasetList, updateProjectFilter } from './actions';
 import { EmptyMessage } from './components/EmptyMessage';
 import { TableControls } from './components/TableControls';
 import { useFetchState, useFilterByProjectPref } from './hooks';
-import {
-  filterRows,
-  makeColumns,
-  makeRowGenerator,
-  removeDatasets,
-  sortRows,
-  TableRow,
-} from './table';
+import { filterRows, makeColumns, makeRowGenerator, removeDatasets, sortRows, TableRow } from './table';
 
 type Column = MesaColumn<TableRow>;
 type SortObject = MesaSortObject<keyof TableRow>;
@@ -45,12 +27,13 @@ export type Props = {
 export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
   const dispatch = useDispatch();
 
+  const { url: baseUrl } = useRouteMatch();
+
   const {
-    baseUrl,
-    enablePublicUserDatasets: isCommunityEnabled,
-    vdiMetadata: { serviceInfo: vdiConfig },
+    communityDatasetsEnabled,
     dataNoun,
-  } = useUserDatasetRouterContext();
+    vdi: { serviceInfo: { configuration: vdiConfig } },
+  } = useWorkspaceContext();
 
   const projectName = projectIdToDisplayName(projectId) ?? projectId;
 
@@ -58,13 +41,10 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
   const fetchStatus = useFetchState();
 
   const rows = useMemo<Array<TableRow>>(
-    () =>
-      fetchStatus.status === RequestStatus.Success && user != null
-        ? Array.from(
-            makeRowGenerator(user.id, fetchStatus.result, isCommunityEnabled)
-          )
-        : [],
-    [fetchStatus, user, isCommunityEnabled]
+    () => fetchStatus.status === RequestStatus.Success && user != null
+      ? Array.from(makeRowGenerator(user.id, fetchStatus.result, communityDatasetsEnabled))
+      : [],
+    [fetchStatus, user, communityDatasetsEnabled]
   );
 
   // Test if there are any datasets for other projects then show a toggle that
@@ -163,7 +143,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     columns: makeColumns(
       baseUrl,
       dispatch,
-      isCommunityEnabled,
+      communityDatasetsEnabled,
       vdiConfig,
       dataNoun
     ),
@@ -195,7 +175,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     actions: [
       {
         element: (
-          <ThemedGrantAccessButton
+          <GrantAccessButton
             buttonText="Manage individual access"
             onPress={openSharingModal}
             communityDatasetsEnabled={false}

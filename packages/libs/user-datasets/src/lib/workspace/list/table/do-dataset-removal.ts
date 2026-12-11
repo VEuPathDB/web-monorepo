@@ -1,6 +1,6 @@
 import { DatasetId } from '@veupathdb/vdi-client';
 import { Dispatch } from 'redux';
-import { DataNoun } from '../../../Common/Configuration';
+import { DataNoun } from '../../../config';
 import { Delete, Share } from '../actions';
 import { TableRow } from './TableRow';
 

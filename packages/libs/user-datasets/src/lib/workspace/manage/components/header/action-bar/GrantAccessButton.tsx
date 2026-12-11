@@ -1,42 +1,46 @@
-import React from 'react';
-import { ThemedGrantAccessButton } from '../../../../../common/components/ThemedGrantAccessButton';
+import React, { ReactElement } from 'react';
+import { GrantAccessButton as Button } from '../../../../../common/components/GrantAccessButton';
+import { useWorkspaceContext } from '../../../../../common/context';
 import { Runnable } from '../../../../../util';
 import { CommunityPromotability } from '../../../model';
 
 export type GrantAccessButtonProps = {
-  readonly dataNoun: string;
   readonly openPromotionModal: Runnable;
   readonly openSharingModal: Runnable;
-  readonly enableCommunityPromotion: boolean;
   readonly promotability: CommunityPromotability;
 };
 
 export const GrantAccessButton = ({
-  dataNoun,
   openPromotionModal,
   openSharingModal,
-  enableCommunityPromotion,
   promotability,
-}: GrantAccessButtonProps) => (
-  <ThemedGrantAccessButton
-    buttonText={`Grant Access to ${dataNoun}`}
-    onPress={(grantType) => {
-      switch (grantType) {
-        case 'community':
-          openPromotionModal();
-          break;
-        case 'individual':
-          openSharingModal();
-          break;
-        default:
-          // noop
-          break;
-      }
-    }}
-    disableCommunityReason={makeUnpromotableMessage(promotability)}
-    communityDatasetsEnabled={enableCommunityPromotion}
-  />
-);
+}: GrantAccessButtonProps): ReactElement => {
+  const {
+    dataNoun: { singular: dataNoun },
+    communityDatasetsEnabled,
+  } = useWorkspaceContext();
+
+  return (
+    <Button
+      buttonText={`Grant Access to ${dataNoun}`}
+      onPress={(grantType) => {
+        switch (grantType) {
+          case 'community':
+            openPromotionModal();
+            break;
+          case 'individual':
+            openSharingModal();
+            break;
+          default:
+            // noop
+            break;
+        }
+      }}
+      disableCommunityReason={makeUnpromotableMessage(promotability)}
+      communityDatasetsEnabled={communityDatasetsEnabled}
+    />
+  );
+};
 
 const makeUnpromotableMessage = (promotability: CommunityPromotability) => {
   switch (promotability) {

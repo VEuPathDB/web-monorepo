@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { StudyDesignOption } from '../../../../Common/Configuration';
+import { StudyDesignOption } from '../../../../config';
 import { BiConsumer, Possible } from '../../../../util';
 import { FieldHelpText } from '../../form-common';
 

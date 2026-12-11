@@ -1,18 +1,18 @@
+import { FIELD_NAME_DATA_FILE } from '../../Forms/form-constants';
+import { FileRef, FileRefList, FileRefs } from '../../util';
 import {
   buildRnaSeqRcDataFiles,
-  utf8ByteLength,
   SAMPLE_INFO_FIELD_NAME,
-  SAMPLE_INFO_MAX_BYTES
+  SAMPLE_INFO_MAX_BYTES,
+  utf8ByteLength,
 } from './rnaseq-rc-data-files';
-import { newUploadContent, UploadContent } from '../Model';
-import { FIELD_NAME_DATA_FILE } from '../../Common/Forms/form-constants';
 
-const file = (name: string, content = 'gene\tS1\nA\t1\n'): UploadContent =>
-  newUploadContent(new File([ content ], name, { type: 'text/plain' }));
+const file = (name: string, content = 'gene\tS1\nA\t1\n'): FileRef =>
+  FileRefs.ofFile(new File([ content ], name, { type: 'text/plain' }));
 
-const read = (f: UploadContent) => new Response(f.toFile()).text();
+const read = (f: FileRef) => new Response(f.toFile()).text();
 
-const byName = (files: readonly UploadContent[], name: string) => {
+const byName = (files: FileRefList, name: string) => {
   const hit = files.find((f) => f.name === name);
   if (hit == null)
     throw new Error(`no file named ${name} in [${files.map((f) => f.name)}]`);

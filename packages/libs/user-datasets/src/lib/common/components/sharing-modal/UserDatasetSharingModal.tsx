@@ -7,21 +7,15 @@ import {
   PartialUser,
   PatchDatasetRequest,
 } from '@veupathdb/vdi-client';
-import {
-  IconAlt as Icon,
-  Loading,
-  TextBox,
-} from '@veupathdb/wdk-client/lib/Components';
+import { IconAlt as Icon, Loading, TextBox } from '@veupathdb/wdk-client/lib/Components';
 import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, ReactNode } from 'react';
 import '../UserDatasets.scss';
 import './UserDatasetSharingModal.scss';
-import { DataNoun } from '../../../Common/Configuration';
-import { BiConsumer, Consumer, resemblesEmail, Runnable } from '../../../util';
-import { RequestStatus } from '../../../util/vdi';
-import { Datasets } from '../../../vdi';
+import { DataNoun } from '../../../config';
+import { BiConsumer, Consumer, RequestStatus, resemblesEmail, Runnable, Datasets } from '../../../util';
 import { Share } from '../../../workspace/list/actions';
 
 //

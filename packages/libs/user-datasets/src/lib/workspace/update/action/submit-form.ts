@@ -25,9 +25,9 @@ import {
   Nullable,
   RequestStatus,
   States,
+  vdiThunk,
   wrapError,
 } from '../../../util';
-import { vdiThunk } from '../../../vdi';
 
 export type State = {
   readonly status: RequestStatus;

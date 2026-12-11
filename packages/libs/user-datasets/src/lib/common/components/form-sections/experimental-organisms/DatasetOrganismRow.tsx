@@ -1,7 +1,7 @@
 import { Organism } from '@veupathdb/vdi-client';
-import React from 'react';
-import { BiConsumer, isNonBlank, JsonPathBuilder } from '../../../../util';
-import { newTextLengthTest } from '../../../../public';
+import React, { ReactElement, useMemo } from 'react';
+import { BiConsumer, Consumer, isNonBlank, JsonPathBuilder, Tuple } from '../../../../util';
+import { newTextLengthTest } from '../../../../util/input-tests';
 import { LabelInputPair } from '../../form-common';
 
 const TEST_ORG_TEXT = newTextLengthTest(3, 128);
@@ -22,9 +22,16 @@ export const OrganismDetailsRow = ({
   organism,
   setOrganism,
   jsonPath,
-}: Props): React.ReactElement => {
-  const hasContent =
-    isNonBlank(organism.species) || isNonBlank(organism.strain);
+}: Props): ReactElement => {
+  const hasContent = isNonBlank(organism.species) || isNonBlank(organism.strain);
+
+  const [setSpecies, setStrain] = useMemo<Tuple<Consumer<string>, Consumer<string>>>(
+    () => [
+      species => setOrganism({ ...organism, species }, index),
+      strain => setOrganism({ ...organism, strain }, index),
+    ],
+    [organism, setOrganism, index]
+  );
 
   return (
     <li className="non-bold-labels organism-row">
@@ -35,7 +42,7 @@ export const OrganismDetailsRow = ({
           label="Species"
           type="text"
           fieldName={jsonPath.appendToString<Organism>('species')}
-          onChange={(v) => setOrganism({ ...organism, species: v }, index)}
+          onChange={setSpecies}
           value={organism.species}
           required={required || hasContent}
           validator={TEST_ORG_TEXT}
@@ -46,7 +53,7 @@ export const OrganismDetailsRow = ({
           label="Strain"
           type="text"
           fieldName={jsonPath.appendToString<Organism>('strain')}
-          onChange={(v) => setOrganism({ ...organism, strain: v }, index)}
+          onChange={setStrain}
           value={organism.strain}
           required={required || hasContent}
           validator={TEST_ORG_TEXT}

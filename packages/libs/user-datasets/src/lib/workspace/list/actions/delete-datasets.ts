@@ -1,15 +1,11 @@
 import { DatasetId, isVdiError, ServiceError } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import Lodash from 'lodash';
-import { States, WriteActionState } from '../../../util/vdi';
-import { vdiThunk } from '../../../vdi';
+import { States, WriteActionState, vdiThunk } from '../../../util';
 
 export type State = WriteActionState<ReadonlyArray<ServiceError>>;
 
-export const Action = makeActionCreator(
-  'ud/list/delete',
-  Lodash.identity<State>
-);
+export const Action = makeActionCreator('ud/list/delete', Lodash.identity<State>);
 
 export const deleteDatasets = (datasetIds: Iterable<DatasetId>) => [
   Action(States.Pending),

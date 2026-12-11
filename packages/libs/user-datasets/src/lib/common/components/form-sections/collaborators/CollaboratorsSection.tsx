@@ -1,12 +1,7 @@
-import {
-  Contact,
-  emptyContact,
-  PartialDatasetPostDetails,
-  Visibilities,
-} from '@veupathdb/vdi-client';
+import { Contact, emptyContact, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import { omit } from 'lodash';
 import React, { ReactElement, useCallback } from 'react';
-import { useFormContext } from '../../../../Common/Forms/DatasetFormContext';
+import { useFormContext } from '../../../../Forms/DatasetFormContext';
 import { Consumer, isNonEmpty, JsonPathBuilder } from '../../../../util';
 import { AddRowButton, InputBlock } from '../../form-common';
 import { ContactBlock } from './ContactBlock';
