@@ -513,7 +513,7 @@ export function useEndUserTableSectionConfig(
     fetchIfAllowed(
       userPermissions &&
         shouldDisplayEndUsersTable(userPermissions, activeDatasetId),
-      () => fetchEndUserList(activeDatasetId)
+      () => fetchEndUserList(activeDatasetId, 500)
     ),
     [userPermissions, activeDatasetId]
   );
