@@ -1,14 +1,6 @@
-import {
-  DatasetId,
-  PatchDatasetRequest,
-  ServiceError,
-  VdiClient,
-} from '@veupathdb/vdi-client';
+import { DatasetId, PatchDatasetRequest, ServiceError, VdiClient } from '@veupathdb/vdi-client';
 import { ActionThunk } from '@veupathdb/wdk-client/lib/Core/WdkMiddleware';
-import {
-  InferAction,
-  makeActionCreator,
-} from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
+import { InferAction, makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { toUnion, tryCatch } from 'fp-ts/TaskEither';
 import { identity, isEmpty } from 'lodash';

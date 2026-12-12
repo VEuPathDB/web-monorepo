@@ -1,10 +1,4 @@
-import {
-  DatasetType,
-  DatasetId,
-  ListEntryShareUser,
-  PartialUser,
-  StatusInfo,
-} from '@veupathdb/vdi-client';
+import { DatasetId, DatasetType, ListEntryShareUser, PartialUser, StatusInfo } from '@veupathdb/vdi-client';
 import { Possible } from '../../../utils';
 
 export type TableRow = {

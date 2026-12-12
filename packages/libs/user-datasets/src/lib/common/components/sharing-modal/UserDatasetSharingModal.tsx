@@ -12,11 +12,11 @@ import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, ReactNode } from 'react';
-import '../UserDatasets.scss';
-import './UserDatasetSharingModal.scss';
 import { DataNoun } from '../../../config';
-import { BiConsumer, Consumer, RequestStatus, resemblesEmail, Runnable, Datasets } from '../../../utils';
+import { BiConsumer, Consumer, Datasets, RequestStatus, resemblesEmail, Runnable } from '../../../utils';
 import { Share } from '../../../workspace/list/actions';
+
+import './UserDatasetSharingModal.scss';
 
 //
 

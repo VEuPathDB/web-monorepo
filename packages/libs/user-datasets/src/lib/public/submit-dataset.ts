@@ -1,7 +1,14 @@
 import { PostDatasetDetails, PostDatasetResponse, ProgressCallback, VdiClient } from '@veupathdb/vdi-client';
-import { cleanDatasetDetails } from '../Service/Datasets/payload-cleanup';
-import { sanitizeFileName } from '../Service/utils/sanitization';
-import { Consumer, FileReferenceType, FileRefMap, FileRefs, ifDefined, Possible } from '../utils';
+import {
+  cleanDatasetDetails,
+  Consumer,
+  FileReferenceType,
+  FileRefMap,
+  FileRefs,
+  ifDefined,
+  Possible,
+  sanitizeFileName,
+} from '../utils';
 import { Uploads as UploadsInternal } from '../workspace/create/utils';
 
 export type Uploads = UploadsInternal;

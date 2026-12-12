@@ -3,14 +3,13 @@ import { DatasetDetails, Visibilities } from '@veupathdb/vdi-client';
 import { IconAlt as Icon, Loading } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { useWorkspaceContext } from '../../../common/context';
+import { useWorkspaceContext } from '../../../common/workspace-context';
 import { RequestStatus } from '../../../utils';
 import { updateDatasetVisibility } from '../actions/set-public';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 import { UpdateErrors } from './UpdateErrors';
 
-import '../UserDatasets.scss';
-import './UserDatasetSharingModal.scss';
+import '../../../common/components/sharing-modal/UserDatasetSharingModal.scss';
 
 export type CommunityModalProps = {
   readonly dataset: DatasetDetails;

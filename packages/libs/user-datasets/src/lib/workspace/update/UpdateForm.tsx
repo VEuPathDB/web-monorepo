@@ -3,9 +3,7 @@ import { isEmpty, isEqual } from 'lodash';
 import React, { ReactElement, RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmittableState, UploadButton, UploadErrorBanner } from '../../common/components';
 import { MetadataSection, RootDetailsSection } from '../../common/components/form-sections';
-import { useFormContext } from '../../Forms/DatasetFormContext';
-import { DatasetFormProps } from '../../Forms/DatasetFormProps';
-import { isDatasetFormValid } from '../../Forms/form-validation';
+import { DatasetFormProps, isDatasetFormValid, useFormContext } from '../../common/forms';
 import { FileReferenceType, ifDefined, JsonPathBuilder } from '../../utils';
 
 export interface UpdateFormProps extends DatasetFormProps {

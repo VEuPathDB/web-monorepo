@@ -38,7 +38,7 @@ export const findDatasetTypeConfig = (
   configs: ReadonlyArray<DatasetTypeConfig>
 ): Possible<DatasetTypeConfig> =>
   takeUnless(
-    using(partial(isSameDataType, type), configs.filter),
+    using(partial(isSameDataType, type), pred => configs.filter(pred)),
     isEmpty
   )?.[0];
 

@@ -1,14 +1,20 @@
 import { PartialDatasetPostDetails, ServiceInformation } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
-import { DatasetFormConfig } from '../../config';
-import { FileRefMap, FileRefs, ifDefined, ifNotEmpty, newJMap, ReadonlyRecord, using } from '../../utils';
-import { getSamplesDescription } from '../Model/utility-types';
+import { DatasetFormConfig } from '../../../config';
 import {
+  FileRefMap,
+  FileRefs,
+  getSamplesDescription,
+  ifDefined,
+  ifNotEmpty,
   MANIFEST_NAME,
+  newJMap,
+  ReadonlyRecord,
   SAMPLE_INFO_FIELD_NAME,
   SAMPLE_INFO_MAX_BYTES,
+  using,
   utf8ByteLength,
-} from '../utils/rnaseq-rc-data-files';
+} from '../../../utils';
 
 /**
  * Validate the upload form state, performing basic checks that the user has

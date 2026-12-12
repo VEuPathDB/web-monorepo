@@ -8,7 +8,7 @@ export type State = {
   readonly updateState: Update.State;
 };
 
-const initialState = (): State => ({
+export const initialState = (): State => ({
   deleteState: States.NotStarted,
   fetchState: States.NotStarted,
   updateState: States.NotStarted,

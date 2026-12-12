@@ -1,10 +1,9 @@
 import { DatasetId } from '@veupathdb/vdi-client';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { ReactElement, useEffect, useState } from 'react';
-import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context';
-import { useVdiClient } from '../common/hooks';
+import { useCurrentUser, useVdiClient } from '../common/hooks';
+import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/workspace-context';
 import { DataNoun, EdaStudyLinks } from '../config';
-import { useCurrentUser } from '../Hooks/global-state';
 import { emptyArray, emptyRecord, Func, ifPresent, resolveVdiBundle } from '../utils';
 import { ManagementViewController } from '../workspace/manage/ManagementViewController';
 

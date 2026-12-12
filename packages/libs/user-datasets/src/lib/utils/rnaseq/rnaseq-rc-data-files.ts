@@ -7,11 +7,9 @@
  */
 
 import { omit } from 'lodash';
-import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from '../../Forms/form-constants';
+import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from '../../common/forms';
 import { FileRefMap, FileRefs } from '../../utils';
-import {
-  getSamplesDescription,
-} from '../Model/utility-types';
+import { getSamplesDescription } from './samples-descriptions';
 
 /** Cap on sample-info size, mirroring the wrangler plugin's own check. */
 export const SAMPLE_INFO_MAX_BYTES = 100000;

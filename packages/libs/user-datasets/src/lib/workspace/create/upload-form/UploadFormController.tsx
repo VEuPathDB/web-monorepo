@@ -5,18 +5,24 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory, useRouteMatch } from 'react-router-dom';
 import { Dispatch } from 'redux';
-import { useWorkspaceContext, VdiBundle } from '../../../common/context';
+import { DatasetFormController } from '../../../common/components/dataset-form';
+import { DatasetFormContext, DatasetFormError, FormErrors } from '../../../common/forms';
+import { useWorkspaceContext, VdiBundle } from '../../../common/workspace-context';
 import { DatasetFormConfig } from '../../../config';
-import { DatasetFormContext, DatasetFormError, FormErrors } from '../../../Forms/DatasetFormContext';
-import { DatasetFormController } from '../../../Forms/DatasetFormController';
-import { validateFormState } from '../../../Service/Datasets/upload-validation';
-import { createValidationError } from '../../../Service/Model/constructors';
-import { Consumer, FileRefMap, isNonEmpty, Possible, RequestStatus, Runnable } from '../../../utils';
+import {
+  Consumer,
+  createValidationError,
+  FileRefMap,
+  isNonEmpty,
+  Possible,
+  RequestStatus,
+  Runnable,
+} from '../../../utils';
 import { patchMetadata, resetFormState, setDataFiles, setDataType, setDataUrl, setVarPropsFiles } from '../actions';
 import { clearUploadResult, setServiceError, setValidationError } from '../actions/post-dataset';
 import { useFormState } from '../hooks';
 import { initState } from '../store';
-import { newDatasetSubmission, Uploads } from '../utils';
+import { newDatasetSubmission, Uploads, validateFormState } from '../utils';
 import { UploadForm } from './UploadForm';
 
 export interface UploadFormControllerProps {

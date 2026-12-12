@@ -1,6 +1,5 @@
 import { PostDatasetDetails, PostDatasetRequest } from '@veupathdb/vdi-client';
-import { sanitizeFileName } from '../../../Service/utils/sanitization';
-import { FileReferenceType, FileRefMap, FileRefs, ifPresent, Mutable } from '../../../utils';
+import { FileReferenceType, FileRefMap, FileRefs, ifPresent, Mutable, sanitizeFileName } from '../../../utils';
 
 export type Uploads = {
   readonly metadata: PostDatasetDetails;

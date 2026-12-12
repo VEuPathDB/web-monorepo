@@ -3,8 +3,8 @@ import Link from '@veupathdb/wdk-client/lib/Components/Link';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
+import { diyUserDatasetIdToWdkRecordId } from '../../../../../public';
 import { Possible } from '../../../../../utils';
-import { diyUserDatasetIdToWdkRecordId } from '../../../../../public/diyDatasets';
 import { Attribute } from './Attribute';
 
 export type AvailableSearchesProps = {

@@ -1,14 +1,15 @@
 import React, { ReactElement, useCallback } from 'react';
 import { CoreInputConfigs } from '../../../../config';
-import { useFormContext } from '../../../../Forms/DatasetFormContext';
-import { getSamplesDescription } from '../../../../Service/Model/utility-types';
 import {
+  FileRefs,
+  getSamplesDescription,
   SAMPLE_INFO_FIELD_NAME,
   SAMPLE_INFO_MAX_BYTES,
+  testNonBlank,
+  using,
   utf8ByteLength,
-} from '../../../../Service/utils/rnaseq-rc-data-files';
-import { FileRefs, using } from '../../../../utils';
-import { testNonBlank } from '../../../../utils/input-tests';
+} from '../../../../utils';
+import { useFormContext } from '../../../forms';
 import { LabelInputPair } from '../../form-common';
 
 const PLACEHOLDER_TEXT =

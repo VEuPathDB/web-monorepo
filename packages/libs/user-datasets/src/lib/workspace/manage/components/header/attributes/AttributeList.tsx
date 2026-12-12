@@ -1,7 +1,7 @@
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import React, { ReactElement } from 'react';
-import { useWorkspaceContext } from '../../../../../common/context';
+import { useWorkspaceContext } from '../../../../../common/workspace-context';
 import { Possible } from '../../../../../utils';
 import { AvailableSearches } from './AvailableSearches';
 import { CreationTimestamp } from './CreationTimestamp';

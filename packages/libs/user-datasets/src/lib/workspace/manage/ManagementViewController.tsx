@@ -5,7 +5,8 @@ import NotFound from '@veupathdb/wdk-client/lib/Views/NotFound/NotFound';
 import React, { JSXElementConstructor, ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory, useLocation, useRouteMatch } from 'react-router-dom';
-import { useWorkspaceContext } from '../../common/context';
+import { useToggle } from '../../common/hooks';
+import { useWorkspaceContext } from '../../common/workspace-context';
 import { DatasetTypeConfig } from '../../config';
 import {
   findDatasetTypeConfig,
@@ -17,7 +18,6 @@ import {
   promotedTypeConfigs,
   RequestStatus,
 } from '../../utils';
-import { useToggle } from '../../utils/hooks';
 import { projectId } from '../../window-context';
 import { UpdateFormController } from '../update/UpdateFormController';
 import { fetchDataset } from './actions/fetch-dataset';

@@ -1,11 +1,11 @@
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React, { ReactElement } from 'react';
 import { Link, useRouteMatch } from 'react-router-dom';
-
-import './UploadFormMenu.scss';
 import { DatasetTypeConfig } from '../../../config';
 import { DataTypes } from '../../../utils';
 import { projectId } from '../../../window-context';
+
+import './UploadFormMenu.scss';
 
 export type UploadTypeMenuProps = {
   readonly availableDataTypes: ReadonlyArray<DatasetTypeConfig>;

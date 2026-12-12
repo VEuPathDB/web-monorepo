@@ -1,28 +1,13 @@
 import { Mesa, MesaState } from '@veupathdb/coreui/lib/components/Mesa';
-import {
-  MesaColumn,
-  MesaStateProps,
-} from '@veupathdb/coreui/lib/components/Mesa/types';
-import {
-  DatasetId,
-  FileIndex,
-  FileInfo,
-  isVdiError,
-  VdiClient,
-} from '@veupathdb/vdi-client';
+import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
+import { DatasetId, FileIndex, FileInfo, isVdiError, VdiClient } from '@veupathdb/vdi-client';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { isEmpty } from 'lodash';
-import React, {
-  CSSProperties,
-  MouseEventHandler,
-  ReactNode,
-  useEffect,
-  useState,
-} from 'react';
+import React, { CSSProperties, MouseEventHandler, ReactNode, useEffect, useState } from 'react';
 import { formatFileSize, ifNotEmpty } from '../../../utils';
 import './DatasetFileTable.scss';
-import { useWorkspaceContext } from '../../context';
+import { useWorkspaceContext } from '../../workspace-context';
 
 export type FileType = 'upload' | 'install' | 'documents' | 'datasetProperties';
 

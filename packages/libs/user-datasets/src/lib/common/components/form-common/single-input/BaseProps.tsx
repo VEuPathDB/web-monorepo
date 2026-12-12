@@ -1,10 +1,4 @@
-import {
-  HTMLInputTypeAttribute,
-  InputHTMLAttributes,
-  ReactNode,
-  RefAttributes,
-  RefObject,
-} from 'react';
+import { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
 import { Consumer } from '../../../../utils';
 import { InputElement } from './InputElement';
 

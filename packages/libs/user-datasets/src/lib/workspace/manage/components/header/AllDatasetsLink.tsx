@@ -2,7 +2,7 @@ import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import Link from '@veupathdb/wdk-client/lib/Components/Link';
 import React from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { useWorkspaceContext } from '../../../../common/context';
+import { useWorkspaceContext } from '../../../../common/workspace-context';
 
 export const AllDatasetsLink = (): React.ReactElement => {
   const { url } = useRouteMatch();

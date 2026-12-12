@@ -1,15 +1,9 @@
-import { flowRight, identity, memoize, partial } from 'lodash';
+import { flowRight, memoize } from 'lodash';
 
 import { WdkService } from '@veupathdb/wdk-client/lib/Core';
 import { ok } from '@veupathdb/wdk-client/lib/Utils/Json';
 
-import {
-  useUserDatasetsWorkspace,
-  vdiServiceUrl,
-} from '@veupathdb/web-common/lib/config';
-
 import { wrapWdkService as addMultiBlastService } from '@veupathdb/multi-blast/lib/utils/wdkServiceIntegration';
-import { wrapWdkService as addUserDatasetsServices } from '@veupathdb/user-datasets/lib/Service';
 import userCommentsService from './service/UserCommentsService';
 
 export type GenomicsService = WdkService & {
@@ -74,11 +68,6 @@ export const genomicsServiceWrappers = {
 };
 
 export const wrapWdkService = flowRight(
-  useUserDatasetsWorkspace
-    ? partial(addUserDatasetsServices, {
-        vdiServiceUrl,
-      })
-    : identity,
   addMultiBlastService,
   (wdkService: WdkService): WdkService => ({
     ...wdkService,

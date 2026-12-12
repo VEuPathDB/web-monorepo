@@ -2,7 +2,7 @@ import { Public } from '@material-ui/icons';
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { useWorkspaceContext } from '../../../../../common/context';
+import { useWorkspaceContext } from '../../../../../common/workspace-context';
 import { diyUserDatasetIdToWdkRecordId } from '../../../../../public';
 import { Attribute } from './Attribute';
 

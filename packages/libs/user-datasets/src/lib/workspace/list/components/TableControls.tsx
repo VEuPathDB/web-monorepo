@@ -1,7 +1,7 @@
 import { SearchBox } from '@veupathdb/coreui';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, useMemo } from 'react';
-import { useWorkspaceContext } from '../../../common/context';
+import { useWorkspaceContext } from '../../../common/workspace-context';
 import { Consumer, Runnable } from '../../../utils';
 import { TableRow } from '../table';
 import { ProjectToggle } from './ProjectToggle';

@@ -1,12 +1,11 @@
-import { CellProps, MesaColumn } from '@veupathdb/coreui/lib/components/Mesa/types';
-import { MesaSortObject } from '@veupathdb/coreui/lib/components/Mesa/types';
+import { CellProps, MesaColumn, MesaSortObject } from '@veupathdb/coreui/lib/components/Mesa/types';
 import Mesa from '@veupathdb/coreui/lib/components/Mesa/Ui/Mesa';
 import { DatasetId, ListEntryShareUser } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { orderBy, partialRight } from 'lodash';
 import React, { ReactElement, ReactNode, useEffect, useState } from 'react';
-import { useWorkspaceContext } from '../../../common/context';
-import { Consumer, Func, ifDefined, isNonEmpty, Possible, Thruple, Datasets } from '../../../utils';
+import { useWorkspaceContext } from '../../../common/workspace-context';
+import { Consumer, Datasets, Func, ifDefined, isNonEmpty, Possible, Thruple } from '../../../utils';
 import { projectId } from '../../../window-context';
 import { DatasetSelectionListEntry, DatasetSelectionListEntry as Dataset } from './DatasetSelectionModalController';
 

@@ -1,7 +1,7 @@
+import { colors } from '@veupathdb/coreui';
 import { PartialButtonStyleSpec } from '@veupathdb/coreui/lib/components/buttons';
 import { useUITheme } from '@veupathdb/coreui/lib/components/theming';
 import { useMemo } from 'react';
-import { colors } from '@veupathdb/coreui';
 
 export function useButtonTheme(): PartialButtonStyleSpec {
   const primaryTheme = useUITheme()?.palette?.primary;

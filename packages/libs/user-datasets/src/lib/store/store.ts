@@ -1,9 +1,10 @@
 import StoreModules from '@veupathdb/wdk-client/lib/StoreModules';
 import { Action } from 'redux';
+import { emptyObject } from '../utils';
 import * as UploadForm from '../workspace/create/store';
-import * as datasetListView from '../workspace/list/DatasetListStore';
-import * as managementView from '../workspace/manage/ManagementViewStore';
-import { StateSlice, StoreModuleKey } from './types';
+import * as DatasetList from '../workspace/list/DatasetListStore';
+import * as Management from '../workspace/manage/ManagementViewStore';
+import { StateSlice, StoreModuleKey, WorkspaceState } from './types';
 
 export const key = 'userDatasetDetail';
 
@@ -29,18 +30,14 @@ export function wrapStoreModules(
 }
 
 export const reduce = (state: StateSlice, action: Action | any): StateSlice => {
+  const moduleState: WorkspaceState = state?.[StoreModuleKey] ?? emptyObject();
+
   return {
     ...state,
     [StoreModuleKey]: {
-      managementView: managementView.reduce(
-        state[StoreModuleKey]?.managementView,
-        action
-      ),
-      datasetListView: datasetListView.reduce(
-        state[StoreModuleKey]?.datasetListView,
-        action
-      ),
-      uploadForm: UploadForm.reduce(state[StoreModuleKey]?.uploadForm, action),
+      managementView: Management.reduce(moduleState.managementView, action),
+      datasetListView: DatasetList.reduce(moduleState.datasetListView, action),
+      uploadForm: UploadForm.reduce(moduleState.uploadForm, action),
     },
   };
 };

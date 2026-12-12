@@ -18,7 +18,8 @@ import {
   JsonPathBuilder,
   Nullable,
   Possible,
-  Producer, replaceElement,
+  Producer,
+  replaceElement,
   takeIf,
 } from '../../../utils';
 import { AddRowButton } from './AddRowButton';

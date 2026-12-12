@@ -25,9 +25,7 @@ import { projectId } from '../../window-context';
 
 // region Full Submission Payload
 
-export function cleanDatasetDetails(
-  details: PartialDatasetPostDetails
-): PartialDatasetPostDetails {
+export const cleanDatasetDetails = (details: PartialDatasetPostDetails): PartialDatasetPostDetails => {
   const isGenomics = isGenomicsProjectId(projectId);
 
   const mutableDetails: Mutable<PartialDatasetPostDetails> = {
@@ -94,13 +92,11 @@ export function cleanDatasetDetails(
   }
 
   return mutableDetails;
-}
+};
 
 // endregion Full Submission Payload
 
-const cleanDatasetCharacteristics = (
-  chars: PartialCharacteristics
-): Possible<PartialCharacteristics> =>
+const cleanDatasetCharacteristics = (chars: PartialCharacteristics): Possible<PartialCharacteristics> =>
   takeIf(
     {
       associatedFactors: removeEmpties(chars.associatedFactors),

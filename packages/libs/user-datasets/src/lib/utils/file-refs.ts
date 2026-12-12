@@ -1,5 +1,4 @@
 import { FileInfo } from '@veupathdb/vdi-client';
-import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { IllegalStateError } from './errors';
 import { Producer, ReadonlyRecord, Tuple } from './types';
 

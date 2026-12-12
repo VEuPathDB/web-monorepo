@@ -1,1 +1,0 @@
-export { newUpdateUploads } from './Model';

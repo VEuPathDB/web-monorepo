@@ -16,9 +16,9 @@ import {
   EdaStudyLinks,
   FileInputConfig,
   StudyDesignOption,
+  buildRnaSeqRcDataFiles,
 } from '@veupathdb/user-datasets';
 import { DatasetDependency }  from '@veupathdb/vdi-client';
-import { buildRnaSeqRcDataFiles } from '@veupathdb/user-datasets/lib/Service/utils/rnaseq-rc-data-files';
 import { useConfiguredSubsettingClient } from '@veupathdb/eda/src/lib/core/hooks/client';
 import { useStudyMetadata } from '@veupathdb/eda/src/lib/core/hooks/study';
 import { makeEdaRoute, makeMapRoute } from './routes';

@@ -1,8 +1,8 @@
 import Banner from '@veupathdb/coreui/lib/components/banners/Banner';
 import { ValidationInfo } from '@veupathdb/vdi-client';
 import React, { ReactElement, ReactNode } from 'react';
-import { DatasetFormError, FormErrors, FormErrorType } from '../../../Forms/DatasetFormContext';
 import { Possible } from '../../../utils';
+import { DatasetFormError, FormErrors, FormErrorType } from '../../forms';
 
 export type Props = {
   readonly errors: Possible<ReadonlyArray<DatasetFormError>>;

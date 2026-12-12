@@ -1,6 +1,6 @@
 import { StatusInfo } from '@veupathdb/vdi-client';
 import { useEffect, useRef, useState } from 'react';
-import { getPollingDisposition, getPollingIntervalMs } from '../workspace/manage/polling/polling-schedule';
+import { getPollingDisposition, getPollingIntervalMs } from '../../workspace/manage/polling/polling-schedule';
 
 interface UseDatasetPollingOptions {
   status: StatusInfo | undefined;

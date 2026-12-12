@@ -2,13 +2,15 @@ import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import WdkRoute from '@veupathdb/wdk-client/lib/Core/WdkRoute';
 import { ReactElement, ReactNode, useEffect, useMemo, useState } from 'react';
 import { Switch, useRouteMatch } from 'react-router-dom';
-import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context';
-import { useVdiClient } from '../common/hooks';
+import { useCurrentUser, useVdiClient } from '../common/hooks';
+import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/workspace-context';
 import { DataNoun, DatasetWorkspaceConfig } from '../config';
-import { useCurrentUser } from '../Hooks/global-state';
 import { Nullable, Producer, resolveVdiBundle } from '../utils';
 import { ManagementRoutes, ManageOrEditDatasetRoute } from './manage/ManagementViewRoute';
 import { TabbedRoutes } from './TabbedRoutes';
+
+import './DatasetWorkspace.scss';
+
 
 export type Props = {
   /**
@@ -35,7 +37,7 @@ export const DatasetWorkspace = ({
   helpTabContents,
   config
 }: Props): ReactElement => {
-  const { path } = useRouteMatch();
+  const { url, path } = useRouteMatch();
   const user = useCurrentUser();
   const vdiClient = useVdiClient();
 
@@ -65,12 +67,6 @@ export const DatasetWorkspace = ({
     [config, communityDatasetsEnabled, dataNoun, helpRoute, helpTabContents, managementViewTitle, user, vdiBundle, workspaceTitle]
   );
 
-  // routes that show the workspace navigation tab bar
-  const navBarRoutes = useMemo(
-    () => [helpRoute, `${path}/new`],
-    [helpRoute, path]
-  );
-
   // routes that are part of single-dataset management (no navbar)
   const mgmtRoutes = useMemo(
     () => ManagementRoutes.map((it) => path + it),
@@ -85,7 +81,6 @@ export const DatasetWorkspace = ({
     <ContextProvider value={context}>
       <Switch>
         <WdkRoute
-          path={navBarRoutes}
           requiresLogin={false} // uses custom guest views
           component={TabbedRoutes}
         />

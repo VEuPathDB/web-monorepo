@@ -1,11 +1,7 @@
-import {
-  PartialDatasetPostDetails,
-  PartialDatasetType,
-} from '@veupathdb/vdi-client';
+import { PartialDatasetPostDetails, PartialDatasetType } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { Possible } from '../../../utils';
-import { FileRefMap } from '../../../utils/file-refs';
+import { FileRefMap, Possible } from '../../../utils';
 
 export const setVarPropsFiles = makeActionCreator(
   'ud/new/variable-props',

@@ -5,10 +5,9 @@ import React, { ReactElement, useCallback, useEffect, useMemo, useState } from '
 import { useDispatch } from 'react-redux';
 import { useRouteMatch } from 'react-router-dom';
 import { DeleteButton, GrantAccessButton } from '../../common/components';
-import { useWorkspaceContext } from '../../common/context';
-import { useCurrentUser } from '../../Hooks/global-state';
+import { useCurrentUser, useToggle } from '../../common/hooks';
+import { useWorkspaceContext } from '../../common/workspace-context';
 import { BiConsumer, Consumer, Predicate, RequestStatus, Runnable } from '../../utils';
-import { useToggle } from '../../utils/hooks';
 import { projectId } from '../../window-context';
 import { fetchDatasetList, updateProjectFilter } from './actions';
 import { EmptyMessage } from './components/EmptyMessage';

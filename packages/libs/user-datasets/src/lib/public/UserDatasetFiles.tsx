@@ -1,9 +1,8 @@
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { useEffect, useState } from 'react';
 import { DatasetFileTable, Props as DatasetFileTableProps } from '../common/components/file-table/DatasetFileTable';
-import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/context';
-import { useVdiClient } from '../common/hooks';
-import { useCurrentUser } from '../Hooks/global-state';
+import { useCurrentUser, useVdiClient } from '../common/hooks';
+import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/workspace-context';
 import { emptyArray, emptyRecord, ifPresent, resolveVdiBundle } from '../utils';
 
 export type Props = DatasetFileTableProps;

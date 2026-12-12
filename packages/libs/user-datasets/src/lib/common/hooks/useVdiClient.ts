@@ -2,9 +2,9 @@ import { newVdiClient, VdiClient } from '@veupathdb/vdi-client';
 import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { useEffect, useState } from 'react';
-import { useCurrentUser } from '../../Hooks/global-state';
 import { Possible, requireValue } from '../../utils';
 import { vdiServiceUrl } from '../../window-context';
+import { useCurrentUser } from './useCurrentUser';
 
 export const useVdiClient = (): Possible<VdiClient> => {
   const [client, setClient] = useState<VdiClient>();

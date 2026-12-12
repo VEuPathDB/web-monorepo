@@ -1,13 +1,12 @@
 import { DatasetId, DatasetMetadata, isVdiError, PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import React, { JSXElementConstructor, ReactElement, useCallback } from 'react';
-import { SubmissionModal } from '../common/components';
-import { useWorkspaceContext } from '../common/context';
-import { DatasetFormConfig } from '../config';
-import { Func, ifDefined, Nullable, RequestStatus } from '../utils';
-import { useToggle } from '../utils/hooks';
-import { MetadataImportModalController } from '../workspace/update/MetaImportModal';
-import { DatasetFormContext, FormContextProvider } from './DatasetFormContext';
-import { DatasetFormProps } from './DatasetFormProps';
+import { DatasetFormConfig } from '../../../config';
+import { Func, ifDefined, Nullable, RequestStatus } from '../../../utils';
+import { MetadataImportModalController } from '../../../workspace/update/MetaImportModal';
+import { DatasetFormContext, DatasetFormProps, FormContextProvider } from '../../forms';
+import { useToggle } from '../../hooks';
+import { useWorkspaceContext } from '../../workspace-context';
+import { SubmissionModal } from '../form-common';
 
 export type FormControllerProps<P extends DatasetFormProps = DatasetFormProps> = {
   readonly context: DatasetFormContext;

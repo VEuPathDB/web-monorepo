@@ -1,14 +1,6 @@
 import { Either, left, right } from 'fp-ts/Either';
 import { isEmpty } from 'lodash';
-import {
-  Consumer,
-  Func,
-  Nullable,
-  Optional,
-  Possible,
-  Predicate,
-  Producer,
-} from './types';
+import { Consumer, Func, Nullable, Optional, Possible, Predicate, Producer } from './types';
 
 /**
  * Executes the given function (`fn`) with the given value if and only if the
@@ -16,32 +8,15 @@ import {
  *
  * The given function _will_ be called if `value` is `null`.
  */
-export function ifDefined<T, R>(
-  value: Possible<T>,
-  fn: Func<T, R>
-): Possible<R>;
-export function ifDefined<T, R>(
-  value: Possible<T>,
-  fn: Func<T, R>,
-  fallback: R
-): R;
-export function ifDefined<T, R>(
-  value: Possible<T>,
-  fn: Func<T, R>,
-  fallback?: R
-): R | undefined {
+export function ifDefined<T, R>(value: Possible<T>, fn: Func<T, R>): Possible<R>;
+export function ifDefined<T, R>(value: Possible<T>, fn: Func<T, R>, fallback: R): R;
+export function ifDefined<T, R>(value: Possible<T>, fn: Func<T, R>, fallback?: R): R | undefined {
   return value === undefined ? fallback : fn(value);
 }
 
 export function tryCatch<R>(action: Producer<R>): Either<R, unknown>;
-export function tryCatch<R, E>(
-  action: Producer<R>,
-  errorMapper: Func<unknown, E>
-): Either<R, E>;
-export function tryCatch<R, E>(
-  action: Producer<R>,
-  errorMapper?: Func<any, E>
-): Either<R, E | unknown> {
+export function tryCatch<R, E>(action: Producer<R>, errorMapper: Func<unknown, E>): Either<R, E>;
+export function tryCatch<R, E>(action: Producer<R>, errorMapper?: Func<any, E>): Either<R, E | unknown> {
   try {
     return left(action());
   } catch (e: unknown) {
@@ -49,18 +24,9 @@ export function tryCatch<R, E>(
   }
 }
 
-export function ifNotEmpty<T extends ReadonlyArray<any>, R>(
-  arr: Optional<T>,
-  fn: Func<T, R>
-): Possible<R>;
-export function ifNotEmpty<T extends object, R>(
-  obj: Optional<T>,
-  fn: Func<T, R>
-): Possible<R>;
-export function ifNotEmpty<T extends string, R>(
-  value: Optional<T>,
-  fn: Func<T, R>
-): Possible<R>;
+export function ifNotEmpty<T extends ReadonlyArray<any>, R>(arr: Optional<T>, fn: Func<T, R>): Possible<R>;
+export function ifNotEmpty<T extends object, R>(obj: Optional<T>, fn: Func<T, R>): Possible<R>;
+export function ifNotEmpty<T extends string, R>(value: Optional<T>, fn: Func<T, R>): Possible<R>;
 export function ifNotEmpty<R>(thing: any, fn: Func<any, R>): Possible<R> {
   return isEmpty(thing) ? undefined : fn(thing);
 }
@@ -87,19 +53,8 @@ export const isNotNull = <T>(value: Nullable<T>): value is NonNullable<T> =>
 export const isPresent = <T>(value: Optional<T>): value is NonNullable<T> =>
   value != null;
 
-export function ifPresent<T, R>(
-  value: Optional<T>,
-  fn: Func<T, R>
-): Possible<R>;
-export function ifPresent<T, R>(
-  value: Optional<T>,
-  fn: Func<T, R>,
-  fallback: R
-): R;
-export function ifPresent<T, R>(
-  value: Optional<T>,
-  fn: Func<T, R>,
-  fallback?: R
-): Possible<R> {
+export function ifPresent<T, R>(value: Optional<T>, fn: Func<T, R>): Possible<R>;
+export function ifPresent<T, R>(value: Optional<T>, fn: Func<T, R>, fallback: R): R;
+export function ifPresent<T, R>(value: Optional<T>, fn: Func<T, R>, fallback?: R): Possible<R> {
   return isPresent(value) ? fn(value) : fallback;
 }

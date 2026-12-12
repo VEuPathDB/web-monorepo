@@ -12,15 +12,10 @@ import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import { isEmpty, merge, noop } from 'lodash';
 import React, { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useWorkspaceContext } from '../../common/context';
+import { DatasetFormController, DatasetFormControllerConfig } from '../../common/components/dataset-form';
+import { DatasetFormContext, DatasetFormError, DatasetFormProps, FIELD_NAME_DATA_PROP_FILE } from '../../common/forms';
+import { useWorkspaceContext } from '../../common/workspace-context';
 import { configureFormProps, DatasetFormConfig } from '../../config';
-import { DatasetFormContext, DatasetFormError } from '../../Forms/DatasetFormContext';
-import { DatasetFormController } from '../../Forms/DatasetFormController';
-import { DatasetFormControllerConfig } from '../../Forms/DatasetFormControllerConfig';
-import { DatasetFormProps } from '../../Forms/DatasetFormProps';
-import { FIELD_NAME_DATA_PROP_FILE } from '../../Forms/form-constants';
-import { newUpdateUploads } from '../../Service';
-import { convertDetailsToMeta } from '../../Service/utils/conversions';
 import {
   emptyArray,
   FileRefMap,
@@ -41,7 +36,7 @@ import {
 import { Submit } from './action';
 import { useSubmitState } from './hooks';
 import { UpdateForm, UpdateFormProps } from './UpdateForm';
-import { cleanUpdate, convertMetaToPatch, toUploadError } from './utils';
+import { cleanUpdate, convertDetailsToMeta, convertMetaToPatch, newUpdateUploads, toUploadError } from './utils';
 
 
 export type UpdateFormControllerProps = DatasetFormControllerConfig

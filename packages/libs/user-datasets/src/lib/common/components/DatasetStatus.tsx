@@ -11,7 +11,7 @@ import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectC
 import React, { ReactElement } from 'react';
 import { useRouteMatch } from 'react-router-dom';
 import { projectId } from '../../window-context';
-import { useWorkspaceContext } from '../context';
+import { useWorkspaceContext } from '../workspace-context';
 
 type DatasetInfo = Pick<
   DatasetDetails | DatasetListEntry,

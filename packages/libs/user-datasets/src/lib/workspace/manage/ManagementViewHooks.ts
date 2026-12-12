@@ -1,9 +1,8 @@
 import { DatasetDetails } from '@veupathdb/vdi-client';
 
 import Lodash from 'lodash';
-import Redux from 'react-redux';
-import { StoreModuleKey } from '../../store';
-import { StateSlice, WorkspaceState } from '../../store/types';
+import * as Redux from 'react-redux';
+import { StateSlice, StoreModuleKey, WorkspaceState } from '../../store';
 
 import { Func, ifDefined, Possible, RequestStatus } from '../../utils';
 import { FetchDataset, FetchSearches } from './actions';

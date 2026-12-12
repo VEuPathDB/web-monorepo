@@ -1,9 +1,4 @@
-import {
-  ImportStatusCode,
-  InstallStatusCode,
-  StatusInfo,
-  UploadStatusCode,
-} from '@veupathdb/vdi-client';
+import { ImportStatusCode, InstallStatusCode, StatusInfo, UploadStatusCode } from '@veupathdb/vdi-client';
 
 /**
  * What the poller should do next, given a dataset's current status.

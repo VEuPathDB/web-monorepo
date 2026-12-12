@@ -2,7 +2,7 @@ import { Loading } from '@veupathdb/coreui';
 import { DatasetId, DatasetListEntry } from '@veupathdb/vdi-client';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import React, { ReactElement, useEffect, useState } from 'react';
-import { useWorkspaceContext } from '../../../common/context';
+import { useWorkspaceContext } from '../../../common/workspace-context';
 import { ifDefined, successOrThrow } from '../../../utils';
 import { DatasetSelectionModal } from './DatasetSelectionModal';
 import { MetadataImportModalProps } from './MetadataImportModalProps';

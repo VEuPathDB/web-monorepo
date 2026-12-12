@@ -2,7 +2,7 @@ import { DatasetDetails, DatasetId, WdkUserId } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { UserDatasetSharingModal } from '../../../common/components';
-import { useWorkspaceContext } from '../../../common/context';
+import { useWorkspaceContext } from '../../../common/workspace-context';
 import { BiConsumer, Runnable } from '../../../utils';
 import { useShareState } from '../../list/hooks';
 import { shareDataset, unshareDataset } from '../actions/share-dataset';

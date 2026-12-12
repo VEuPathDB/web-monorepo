@@ -4,12 +4,11 @@ import React, { ReactElement, useCallback, useEffect, useMemo, useRef, useState 
 import { Link, useRouteMatch } from 'react-router-dom';
 import { SubmittableState, UploadButton, UploadErrorBanner } from '../../../common/components';
 import { MetadataSection, RootDetailsSection } from '../../../common/components/form-sections';
-import { useFormContext } from '../../../Forms/DatasetFormContext';
-import { DatasetFormProps } from '../../../Forms/DatasetFormProps';
-import { isDatasetFormValid } from '../../../Forms/form-validation';
+import { DatasetFormProps, isDatasetFormValid, useFormContext } from '../../../common/forms';
 import { JsonPathBuilder, RequestStatus } from '../../../utils';
-import '../../Common/Forms/DatasetForm.scss';
 import { useFormState } from '../hooks';
+
+import '../../../common/components/dataset-form/DatasetForm.scss';
 
 function InfoBanner(): React.ReactElement {
   const { url: baseUrl } = useRouteMatch();

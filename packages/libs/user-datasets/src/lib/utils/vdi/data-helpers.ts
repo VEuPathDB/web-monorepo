@@ -1,9 +1,4 @@
-import {
-  DatasetDetails,
-  DatasetListEntry,
-  ListEntryShareUser,
-  PartialUser, WdkUserId,
-} from '@veupathdb/vdi-client';
+import { DatasetDetails, DatasetListEntry, ListEntryShareUser, PartialUser, WdkUserId } from '@veupathdb/vdi-client';
 
 type Visible = Pick<DatasetDetails | DatasetListEntry, 'visibility'>;
 

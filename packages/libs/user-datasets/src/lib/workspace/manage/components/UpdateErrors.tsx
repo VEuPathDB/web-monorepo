@@ -2,7 +2,7 @@ import { ErrorCodes, isVdiError } from '@veupathdb/vdi-client';
 import { IconAlt as Icon } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, ReactNode } from 'react';
 import { CommunityAccess } from '../../../common/components';
-import { useWorkspaceContext } from '../../../common/context';
+import { useWorkspaceContext } from '../../../common/workspace-context';
 import { IllegalStateError, Producer, RequestStatus, Runnable, using } from '../../../utils';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 

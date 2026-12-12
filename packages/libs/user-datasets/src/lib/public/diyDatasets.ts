@@ -1,17 +1,15 @@
-export function isDiyWdkRecordId(wdkDatasetId: string) {
-  return wdkDatasetId.startsWith('EDAUD_');
-}
+import { DatasetId } from '@veupathdb/vdi-client';
 
-export function wdkRecordIdToDiyUserDatasetId(wdkDatasetId: string) {
+export const isDiyWdkRecordId = (wdkDatasetId: string) =>
+  wdkDatasetId.startsWith('EDAUD_');
+
+export const wdkRecordIdToDiyUserDatasetId = (wdkDatasetId: string): DatasetId => {
   if (!isDiyWdkRecordId(wdkDatasetId)) {
-    throw new Error(
-      `Tried to obtain the user dataset id of an incompatible WDK record with id ${wdkDatasetId}`
-    );
+    throw new Error(`Tried to obtain the user dataset id of an incompatible WDK record with id ${wdkDatasetId}`);
   }
 
   return wdkDatasetId.replace(/^EDAUD_/, '');
-}
+};
 
-export function diyUserDatasetIdToWdkRecordId(userDatasetId: string) {
-  return `EDAUD_${userDatasetId}`;
-}
+export const diyUserDatasetIdToWdkRecordId = (userDatasetId: DatasetId) =>
+  `EDAUD_${userDatasetId}`;

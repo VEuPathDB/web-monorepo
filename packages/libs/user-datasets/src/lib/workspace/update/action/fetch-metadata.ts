@@ -1,9 +1,4 @@
-import {
-  DatasetDetails,
-  DatasetId,
-  isVdiError,
-  ServiceError,
-} from '@veupathdb/vdi-client';
+import { DatasetDetails, DatasetId, isVdiError, ServiceError } from '@veupathdb/vdi-client';
 import { ActionThunk } from '@veupathdb/wdk-client/lib/Core/WdkMiddleware';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';

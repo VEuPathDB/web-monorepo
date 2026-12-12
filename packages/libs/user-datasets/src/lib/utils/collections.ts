@@ -1,7 +1,6 @@
 import { isEmpty, partial } from 'lodash';
-import { apply, ifDefined, takeIf, takeUnless } from './ergonomics';
+import { apply, ifDefined, takeUnless } from './ergonomics';
 import { Func, Optional, Possible } from './types';
-import { isNonEmpty } from './value-tests';
 
 export const computeIfAbsent = <K, V>(
   map: Map<K, V>,

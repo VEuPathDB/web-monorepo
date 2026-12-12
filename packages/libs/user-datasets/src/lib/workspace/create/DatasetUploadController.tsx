@@ -17,11 +17,9 @@ type RouteParams = {
 };
 
 export const DatasetUploadController = (props: Props): ReactElement =>
-  props.availableDataTypes.length === 1 ? (
-    <SingleTypeUpload {...props} />
-  ) : (
-    <MultiTypeUpload {...props} />
-  );
+  props.availableDataTypes.length === 1
+    ? <SingleTypeUpload {...props} />
+    : <MultiTypeUpload {...props} />;
 
 const SingleTypeUpload = ({
   formConfigurators,

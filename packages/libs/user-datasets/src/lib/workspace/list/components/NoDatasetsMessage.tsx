@@ -1,6 +1,6 @@
 import { Link } from '@veupathdb/wdk-client/lib/Components';
 import { useRouteMatch } from 'react-router-dom';
-import { useWorkspaceContext } from '../../../common/context';
+import { useWorkspaceContext } from '../../../common/workspace-context';
 import { uploadsAllowed } from '../../../utils';
 
 export const NoDatasetsMessage = () => {

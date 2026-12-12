@@ -1,4 +1,4 @@
-import io from 'io-ts';
+import * as io from 'io-ts';
 import { stringArray } from '../common/utility-types';
 import { serverError } from './container-core/server-error';
 import { simpleError } from './container-core/simple-errors';
