@@ -1,4 +1,5 @@
-import { AsyncFunc, Func, IllegalStateError } from '../../../utils';
+import { IllegalStateError } from '../../../utils';
+import { AsyncFunc, Func } from '../../../utils/types';
 import { CitationLookupResult } from './CitationLookupResult';
 
 export type CitationQuery = {

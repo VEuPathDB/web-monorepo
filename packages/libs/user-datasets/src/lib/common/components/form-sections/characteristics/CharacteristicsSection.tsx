@@ -1,7 +1,8 @@
 import { PartialCharacteristics, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { DatasetCharacteristicsFormSectionConfig } from '../../../../config';
-import { Consumer, JsonPathBuilder } from '../../../../utils';
+import { JsonPathBuilder } from '../../../../utils';
+import { Consumer } from '../../../../utils/types';
 import { useFormContext } from '../../../forms';
 import { InputBlock, LabelInputPair, StringArrayInputList, YesNoToggle } from '../../form-common';
 import { SampleYears } from './SampleYears';

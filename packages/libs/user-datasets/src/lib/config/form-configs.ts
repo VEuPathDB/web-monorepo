@@ -1,6 +1,8 @@
 import { PartialDatasetType } from '@veupathdb/vdi-client';
-import { DataTypes, Func, IllegalStateError, requireValue, takeIf, Tuple } from '../utils';
+import { DataTypes, IllegalStateError, requireValue, takeIf } from '../utils';
+import { Func, Tuple } from '../utils/types';
 import { DatasetFormConfig, DatasetTypeConfig } from './index';
+
 
 export type UploadFormPropConstructor = Func<DatasetTypeConfig, DatasetFormConfig>;
 
@@ -8,10 +10,7 @@ export type UploadFormConfiguratorItem = Tuple<PartialDatasetType, UploadFormPro
 
 export type DatasetFormConfigurators = ReadonlyArray<UploadFormConfiguratorItem>;
 
-export const configureFormProps = (
-  dataType: DatasetTypeConfig,
-  configs: DatasetFormConfigurators
-): DatasetFormConfig =>
+export const configureFormProps = (dataType: DatasetTypeConfig, configs: DatasetFormConfigurators): DatasetFormConfig =>
   requireValue(
     takeIf(
       configs.filter(([dt, _]) => DataTypes.areSame(dataType, dt)),

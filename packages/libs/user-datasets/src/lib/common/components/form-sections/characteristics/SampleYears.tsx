@@ -1,6 +1,7 @@
 import { PartialSampleYearRange, SampleYearRange } from '@veupathdb/vdi-client';
 import { ReactElement, RefObject, useRef } from 'react';
-import { Consumer, JsonPathBuilder, Possible } from '../../../../utils';
+import { JsonPathBuilder } from '../../../../utils';
+import { Consumer, Possible } from '../../../../utils/types';
 import { LabelInputPair } from '../../form-common';
 
 export type Props = {

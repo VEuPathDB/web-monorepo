@@ -1,5 +1,6 @@
 import { ReactElement, ReactNode } from 'react';
-import { FileRefMap, Func, Possible, UnaryFunc } from '../utils';
+import { FileRefMap } from '../utils';
+import { Func, Possible, UnaryFunc } from '../utils/types';
 import { DataInputConfig } from './DataInputConfig';
 import { DatasetCharacteristicsFormSectionConfig } from './DatasetCharacteristicsFormSectionConfig';
 import { DatasetFormVerbiage } from './DatasetFormVerbiage';

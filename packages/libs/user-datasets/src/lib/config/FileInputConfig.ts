@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { DataFileInputProps } from '../common/components/form-sections/root-details/DataFileInput';
-import { BiFunc, Producer } from '../utils';
+import { BiFunc, Producer } from '../utils/types';
 
 /**
  * One data file input. Position in `slots` maps to position in `dataFiles`.

@@ -3,7 +3,8 @@ import { IconAlt as Icon } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, ReactNode } from 'react';
 import { CommunityAccess } from '../../../common/components';
 import { useWorkspaceContext } from '../../../common/workspace-context';
-import { IllegalStateError, Producer, RequestStatus, Runnable, using } from '../../../utils';
+import { IllegalStateError, RequestStatus, using } from '../../../utils';
+import { Producer, Runnable } from '../../../utils/types';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 
 type Props = {

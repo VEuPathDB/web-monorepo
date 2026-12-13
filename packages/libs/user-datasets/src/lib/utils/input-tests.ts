@@ -1,6 +1,8 @@
 import { isEmpty } from 'lodash';
 import { FileInputProps, TextAreaProps, TextInputProps } from '../common/components';
-import { isNonBlank, Predicate, using } from './';
+import { using } from './ergonomics';
+import { Predicate } from './types';
+import { isNonBlank } from './value-tests';
 
 type TextProps = TextInputProps | TextAreaProps;
 

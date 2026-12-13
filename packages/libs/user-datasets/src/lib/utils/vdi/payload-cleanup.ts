@@ -14,14 +14,12 @@ import {
   ifPresent,
   isNonBlank,
   isNonEmpty,
-  Mutable,
-  Optional,
-  Possible,
   requireValue,
   takeIf,
   takeUnless,
 } from '../../utils';
 import { projectId } from '../../window-context';
+import { Mutable, Optional, Possible } from '../types';
 
 // region Full Submission Payload
 

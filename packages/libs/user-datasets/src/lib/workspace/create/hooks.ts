@@ -1,6 +1,5 @@
 import { useWorkspaceSelector } from '../../common/hooks';
-import { Possible } from '../../utils';
-import { State } from './store';
+import { initState, State } from './redux';
 
 export const useFormState = () =>
-  useWorkspaceSelector<Possible<State>>((it) => it.uploadForm);
+  useWorkspaceSelector<State>(it => it.uploadForm ?? initState());

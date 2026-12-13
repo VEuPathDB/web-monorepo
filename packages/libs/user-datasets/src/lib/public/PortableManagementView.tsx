@@ -4,7 +4,8 @@ import { ReactElement, useEffect, useState } from 'react';
 import { useCurrentUser, useVdiClient } from '../common/hooks';
 import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/workspace-context';
 import { DataNoun, EdaStudyLinks } from '../config';
-import { emptyArray, emptyRecord, Func, ifPresent, resolveVdiBundle } from '../utils';
+import { emptyArray, emptyRecord, ifPresent, resolveVdiBundle } from '../utils';
+import { Func } from '../utils/types';
 import { ManagementViewController } from '../workspace/manage/ManagementViewController';
 
 export type Props = {

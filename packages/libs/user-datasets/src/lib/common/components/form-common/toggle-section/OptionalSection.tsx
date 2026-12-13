@@ -1,5 +1,5 @@
 import { ReactElement, ReactNode } from 'react';
-import { Consumer, Optional } from '../../../../utils';
+import { Consumer, Optional } from '../../../../utils/types';
 import { YesNoToggle } from './YesNoToggle';
 
 export type ToggleProps = {

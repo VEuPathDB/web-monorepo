@@ -13,7 +13,8 @@ import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDepen
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, ReactNode } from 'react';
 import { DataNoun } from '../../../config';
-import { BiConsumer, Consumer, Datasets, RequestStatus, resemblesEmail, Runnable } from '../../../utils';
+import { Datasets, RequestStatus, resemblesEmail } from '../../../utils';
+import { BiConsumer, Consumer, Runnable } from '../../../utils/types';
 import { Share } from '../../../workspace/list/actions';
 
 import './UserDatasetSharingModal.scss';

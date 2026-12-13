@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { Nullable } from '../../../utils';
+import { Nullable } from '../../../utils/types';
 import { DatasetSelectionModalController } from './DatasetSelectionModalController';
 import { MetadataImportModalProps } from './MetadataImportModalProps';
 import { OverwriteWarningModal } from './OverwriteWarningModal';

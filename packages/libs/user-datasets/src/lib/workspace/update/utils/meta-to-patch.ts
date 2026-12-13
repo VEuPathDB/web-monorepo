@@ -6,7 +6,7 @@ import {
   PatchDatasetRequest,
 } from '@veupathdb/vdi-client';
 import { isEmpty, isEqual } from 'lodash';
-import { Nullable, ReadonlyRecord } from '../../../utils';
+import { Nullable, ReadonlyRecord } from '../../../utils/types';
 
 type PatchValue =
   | OptionalValuePatch<any>

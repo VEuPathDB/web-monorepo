@@ -9,12 +9,12 @@ import {
   ifNotEmpty,
   MANIFEST_NAME,
   newJMap,
-  ReadonlyRecord,
   SAMPLE_INFO_FIELD_NAME,
   SAMPLE_INFO_MAX_BYTES,
   using,
   utf8ByteLength,
 } from '../../../utils';
+import { ReadonlyRecord } from '../../../utils/types';
 
 /**
  * Validate the upload form state, performing basic checks that the user has
@@ -68,19 +68,11 @@ export const validateFormState = (
     // if compared with `.some`).
 
     for (const [field, { name }] of FileRefs.iterator(dataFiles)) {
-      if (
-        hasAllowedExtension(name, archiveTypes) ||
-        hasAllowedExtension(name, allowed)
-      )
+      if (hasAllowedExtension(name, archiveTypes) || hasAllowedExtension(name, allowed))
         continue;
 
-      keyedErrors
-        .computeIfAbsent(field, () => [])
-        .push(
-          `"${name}" is not an accepted file type - permitted types are ${allowed.join(
-            ', '
-          )}`
-        );
+      keyedErrors.computeIfAbsent(field, () => [])
+        .push(`"${name}" is not an accepted file type - permitted types are ${allowed.join(', ')}`);
     }
   }
 

@@ -5,7 +5,8 @@ import { Switch, useRouteMatch } from 'react-router-dom';
 import { useCurrentUser, useVdiClient } from '../common/hooks';
 import { ContextProvider, VdiBundle, WorkspaceContext } from '../common/workspace-context';
 import { DataNoun, DatasetWorkspaceConfig } from '../config';
-import { Nullable, Producer, resolveVdiBundle } from '../utils';
+import { resolveVdiBundle } from '../utils';
+import { Nullable, Producer } from '../utils/types';
 import { ManagementRoutes, ManageOrEditDatasetRoute } from './manage/ManagementViewRoute';
 import { TabbedRoutes } from './TabbedRoutes';
 
@@ -37,7 +38,7 @@ export const DatasetWorkspace = ({
   helpTabContents,
   config
 }: Props): ReactElement => {
-  const { url, path } = useRouteMatch();
+  const { path } = useRouteMatch();
   const user = useCurrentUser();
   const vdiClient = useVdiClient();
 

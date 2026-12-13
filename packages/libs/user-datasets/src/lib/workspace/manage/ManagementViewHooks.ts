@@ -4,7 +4,8 @@ import Lodash from 'lodash';
 import * as Redux from 'react-redux';
 import { StateSlice, StoreModuleKey, WorkspaceState } from '../../store';
 
-import { Func, ifDefined, Possible, RequestStatus } from '../../utils';
+import { ifDefined, RequestStatus } from '../../utils';
+import { Func, Possible } from '../../utils/types';
 import { FetchDataset, FetchSearches } from './actions';
 import * as MgmtStore from './ManagementViewStore';
 

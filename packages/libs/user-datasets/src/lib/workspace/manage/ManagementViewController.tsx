@@ -8,16 +8,8 @@ import { useHistory, useLocation, useRouteMatch } from 'react-router-dom';
 import { useToggle } from '../../common/hooks';
 import { useWorkspaceContext } from '../../common/workspace-context';
 import { DatasetTypeConfig } from '../../config';
-import {
-  findDatasetTypeConfig,
-  ifDefined,
-  isNonEmpty,
-  Nullable,
-  Optional,
-  Possible,
-  promotedTypeConfigs,
-  RequestStatus,
-} from '../../utils';
+import { findDatasetTypeConfig, ifDefined, isNonEmpty, promotedTypeConfigs, RequestStatus } from '../../utils';
+import { Nullable, Optional, Possible } from '../../utils/types';
 import { projectId } from '../../window-context';
 import { UpdateFormController } from '../update/UpdateFormController';
 import { fetchDataset } from './actions/fetch-dataset';

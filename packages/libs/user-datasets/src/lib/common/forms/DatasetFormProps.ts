@@ -1,5 +1,5 @@
 import { DatasetFormConfig } from '../../config';
-import { Runnable } from '../../utils';
+import { Runnable } from '../../utils/types';
 
 export type DatasetFormProps = {
   readonly formConfig: DatasetFormConfig;

@@ -2,7 +2,8 @@ import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import lodash from 'lodash';
 import React, { useMemo } from 'react';
 import { DatasetFormConfig } from '../../../../config';
-import { Consumer, FileRefMap, JsonPathBuilder, newTextLengthTest, Possible, Runnable } from '../../../../utils';
+import { FileRefMap, JsonPathBuilder, newTextLengthTest } from '../../../../utils';
+import { Consumer, Possible, Runnable } from '../../../../utils/types';
 import { FIELD_NAME_DATA_PROP_FILE, useFormContext } from '../../../forms';
 import { LabelInputPair, SubmittableState, UploadButton } from '../../form-common';
 import { DatasetDependencies } from './DatasetDependencies';
@@ -11,7 +12,7 @@ import { FileUploadProps, RootDataInput, UrlUploadProps } from './RootDataInput'
 import { SamplesDescriptionInput } from './SamplesDescriptionInput';
 import { VisibilityOptions } from './VisibilityOptions';
 
-export interface RootDetailsSectionProps {
+export type Props = {
   readonly formConfig: DatasetFormConfig;
 
   readonly onSubmit: Runnable;
@@ -47,7 +48,7 @@ export interface RootDetailsSectionProps {
   readonly uploadButtonText?: string;
 
   readonly requireDatasetPropertiesFile?: boolean;
-}
+};
 
 const TEST_NAME_LENGTH = newTextLengthTest(3, 1024);
 const TEST_SUMMARY_LENGTH = newTextLengthTest(3, 4000);
@@ -56,7 +57,7 @@ export const RootDetailsSection = ({
   formConfig,
   detailsJsonPath: jsonPath,
   ...props
-}: RootDetailsSectionProps): React.ReactElement => {
+}: Props): React.ReactElement => {
   const {
     metadata,
     updateMetadata,

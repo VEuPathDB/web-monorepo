@@ -1,7 +1,8 @@
 import { DatasetId, DatasetMetadata, isVdiError, PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import React, { JSXElementConstructor, ReactElement, useCallback } from 'react';
 import { DatasetFormConfig } from '../../../config';
-import { Func, ifDefined, Nullable, RequestStatus } from '../../../utils';
+import { ifDefined, RequestStatus } from '../../../utils';
+import { Func, Nullable } from '../../../utils/types';
 import { MetadataImportModalController } from '../../../workspace/update/MetaImportModal';
 import { DatasetFormContext, DatasetFormProps, FormContextProvider } from '../../forms';
 import { useToggle } from '../../hooks';

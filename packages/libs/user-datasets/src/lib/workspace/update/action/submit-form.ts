@@ -6,20 +6,18 @@ import { toUnion, tryCatch } from 'fp-ts/TaskEither';
 import { identity, isEmpty } from 'lodash';
 import * as Redux from 'redux';
 import {
-  AsyncFunc,
-  AsyncProducer,
   FileRef,
   FileRefList,
   FileRefs,
   ifNotEmpty,
   ifPresent,
   isNonEmpty,
-  Nullable,
   RequestStatus,
   States,
   vdiThunk,
   wrapError,
 } from '../../../utils';
+import { AsyncFunc, AsyncProducer, Nullable } from '../../../utils/types';
 
 export type State = {
   readonly status: RequestStatus;

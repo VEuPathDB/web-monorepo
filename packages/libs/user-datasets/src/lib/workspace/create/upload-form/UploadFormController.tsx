@@ -2,26 +2,15 @@ import { ErrorCodes, isNotVdiError, PartialDatasetPostDetails, PostDatasetDetail
 import { useSetDocumentTitle } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
 import { getTransitioner, TransitionFunction } from '@veupathdb/wdk-client/lib/Utils/PageTransitioner';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import { useHistory, useRouteMatch } from 'react-router-dom';
-import { Dispatch } from 'redux';
 import { DatasetFormController } from '../../../common/components/dataset-form';
 import { DatasetFormContext, DatasetFormError, FormErrors } from '../../../common/forms';
 import { useWorkspaceContext, VdiBundle } from '../../../common/workspace-context';
 import { DatasetFormConfig } from '../../../config';
-import {
-  Consumer,
-  createValidationError,
-  FileRefMap,
-  isNonEmpty,
-  Possible,
-  RequestStatus,
-  Runnable,
-} from '../../../utils';
-import { patchMetadata, resetFormState, setDataFiles, setDataType, setDataUrl, setVarPropsFiles } from '../actions';
-import { clearUploadResult, setServiceError, setValidationError } from '../actions/post-dataset';
+import { createValidationError, FileRefMap, isNonEmpty, RequestStatus } from '../../../utils';
+import { Consumer, Possible, Runnable } from '../../../utils/types';
 import { useFormState } from '../hooks';
-import { initState } from '../store';
+import { Dispatch, Form, Upload, useDispatch } from '../redux';
 import { newDatasetSubmission, Uploads, validateFormState } from '../utils';
 import { UploadForm } from './UploadForm';
 
@@ -37,7 +26,7 @@ export function UploadFormController({
   const dispatch = useDispatch();
 
   const { metadata, dataFiles, dataUrl, varPropsFiles, submitRequest } =
-    useFormState() ?? initState();
+    useFormState();
 
   const [uploadProgress, onProgress] = useState(0);
 
@@ -45,7 +34,7 @@ export function UploadFormController({
 
   useSetDocumentTitle(formConfig.verbiage.formTitle);
   useEffect(() => {
-    dispatch(setDataType(formConfig.dataType));
+    dispatch(Form.setDataType(formConfig.dataType));
   }, [dispatch, formConfig.dataType]);
 
   const submit = useCallback<Runnable>(
@@ -83,31 +72,35 @@ export function UploadFormController({
     [submitRequest]
   );
 
+  const updateMetadata = useCallback<Consumer<PartialDatasetPostDetails>>(
+    it => dispatch(Form.patchMetadata(it)),
+    [dispatch]
+  );
+
+  const setDataFiles = useCallback<Consumer<FileRefMap>>(
+    it => dispatch(Form.setDataFiles(it)),
+    [dispatch]
+  );
+
+  const setDataUrl = useCallback<Consumer<Possible<string>>>(
+    it => dispatch(Form.setDataUrl(it)),
+    [dispatch]
+  );
+
+  const setVarPropsFiles = useCallback<Consumer<FileRefMap>>(
+    it => dispatch(Form.setVarPropsFiles(it)),
+    [dispatch]
+  );
+
   const context: DatasetFormContext = {
     metadata,
-    updateMetadata: useCallback<Consumer<PartialDatasetPostDetails>>(
-      (it) => dispatch(patchMetadata(it)),
-      [dispatch]
-    ),
-
+    updateMetadata,
     dataFiles,
-    setDataFiles: useCallback<Consumer<FileRefMap>>(
-      (it) => dispatch(setDataFiles(it)),
-      [dispatch]
-    ),
-
+    setDataFiles,
     dataUrl,
-    setDataUrl: useCallback<Consumer<Possible<string>>>(
-      (it) => dispatch(setDataUrl(it)),
-      [dispatch]
-    ),
-
+    setDataUrl,
     varPropsFiles,
-    setVarPropsFiles: useCallback<Consumer<FileRefMap>>(
-      (it) => dispatch(setVarPropsFiles(it)),
-      [dispatch]
-    ),
-
+    setVarPropsFiles,
     errors,
   };
 
@@ -135,7 +128,7 @@ const submitForm = async (
   transitioner: TransitionFunction
 ) => {
   // Clear out previous error attempt messages.
-  dispatch(clearUploadResult());
+  dispatch(Upload.clearUploadResult());
 
   const dataUrl = typeof data === 'string' ? data : undefined;
   let dataFiles = typeof data === 'string' ? {} : data;
@@ -148,7 +141,7 @@ const submitForm = async (
   );
 
   if (isNonEmpty(validationResult)) {
-    dispatch(setValidationError(createValidationError(validationResult)));
+    dispatch(Upload.setValidationError(createValidationError(validationResult)));
     return;
   }
 
@@ -157,10 +150,11 @@ const submitForm = async (
       dataFiles = formConfig.prepareDataFiles(dataFiles);
     } catch (e) {
       dispatch(
-        setServiceError({
+        Upload.setServiceError({
           status: ErrorCodes.BadRequest,
-          message:
-            e instanceof Error ? e.message : 'Failed to prepare upload files',
+          message: e instanceof Error
+            ? e.message
+            : 'Failed to prepare upload files',
         })
       );
       return;
@@ -185,13 +179,13 @@ const submitForm = async (
     );
 
     if (isNotVdiError(result)) {
-      dispatch(resetFormState());
+      dispatch(Form.resetFormState());
       transitioner(`${baseUrl}/${result.datasetId}`);
     } else {
-      dispatch(setServiceError(result));
+      dispatch(Upload.setServiceError(result));
     }
   } catch (err) {
-    return setServiceError({
+    return Upload.setServiceError({
       status: ErrorCodes.InternalServerError,
       requestId: 'n/a',
       message: String(err) ?? 'Failed to upload dataset',

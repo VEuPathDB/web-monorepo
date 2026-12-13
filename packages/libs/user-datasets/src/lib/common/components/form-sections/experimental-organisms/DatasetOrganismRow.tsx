@@ -1,6 +1,7 @@
 import { Organism } from '@veupathdb/vdi-client';
 import React, { ReactElement, useMemo } from 'react';
-import { BiConsumer, Consumer, isNonBlank, JsonPathBuilder, newTextLengthTest, Tuple } from '../../../../utils';
+import { isNonBlank, JsonPathBuilder, newTextLengthTest } from '../../../../utils';
+import { BiConsumer, Consumer, Tuple } from '../../../../utils/types';
 import { LabelInputPair } from '../../form-common';
 
 const TEST_ORG_TEXT = newTextLengthTest(3, 128);

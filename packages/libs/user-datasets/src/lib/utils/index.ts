@@ -10,6 +10,5 @@ export * from './formatting';
 export * from './input-tests';
 export * from './rnaseq';
 export * from './sanitization';
-export * from './types';
 export * from './value-tests';
 export * from './vdi';

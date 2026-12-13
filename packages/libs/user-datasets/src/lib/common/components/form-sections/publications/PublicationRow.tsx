@@ -8,12 +8,11 @@ import React, {
   useState,
 } from 'react';
 import {
-  BiConsumer,
   ifDefined,
   isNonBlank,
   JsonPathBuilder,
-  Predicate,
 } from '../../../../utils';
+import { BiConsumer, Predicate } from '../../../../utils/types';
 import {
   CitationLookupResult,
   lookupCitation,

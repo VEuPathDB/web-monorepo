@@ -3,12 +3,13 @@ import {
   isVdiError,
   NewDatasetResult,
   PostDatasetRequest,
+  ProgressCallback,
   ServiceError,
   ValidationInfo,
 } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { BiConsumer, ReadActionState, States, using, vdiThunk } from '../../../utils';
+import { ReadActionState, States, using, vdiThunk } from '../../../utils';
 
 export type State = ReadActionState<NewDatasetResult>;
 
@@ -16,7 +17,7 @@ export const Action = makeActionCreator('ud/new/submit', identity<State>);
 
 export const postDataset = (
   request: PostDatasetRequest,
-  onProgress?: BiConsumer<number, number>
+  onProgress?: ProgressCallback
 ) => [
   Action(States.Pending),
   vdiThunk(async (vdi) =>
@@ -29,12 +30,7 @@ export const postDataset = (
 export const clearUploadResult = () => Action(States.NotStarted);
 
 export const setValidationError = (errors: ValidationInfo) =>
-  Action(
-    States.error({
-      status: ErrorCodes.InvalidInput,
-      errors,
-    })
-  );
+  Action(States.error({ status: ErrorCodes.InvalidInput, errors }));
 
 export const setServiceError = (error: ServiceError) =>
   Action(States.error(error));

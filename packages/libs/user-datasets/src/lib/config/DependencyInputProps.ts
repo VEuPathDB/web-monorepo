@@ -1,5 +1,5 @@
 import { DatasetDependency } from '@veupathdb/vdi-client';
-import { Consumer } from '../utils';
+import { Consumer } from '../utils/types';
 
 export type DependencyInputProps = {
   readonly dependencies: ReadonlyArray<DatasetDependency>;

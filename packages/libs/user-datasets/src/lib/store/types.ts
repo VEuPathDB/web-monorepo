@@ -1,7 +1,7 @@
 import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
 import { State as UserDatasetListState } from '../workspace/list/DatasetListStore';
 import { State as ManagementViewState } from '../workspace/manage/ManagementViewStore';
-import { State as UploadFormState } from '../workspace/create/store';
+import { State as UploadFormState } from '../workspace/create/redux';
 import { State as UpdateFormState } from '../workspace/update/store';
 
 export type WorkspaceState = {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { DatasetFormConfig } from '../../../config';
-import { JsonPathBuilder, Runnable } from '../../../utils';
+import { JsonPathBuilder } from '../../../utils';
+import { Runnable } from '../../../utils/types';
 import { SecondaryButton } from '../secondary-button';
 import { CoreDatasetInformation } from './core-details';
 import { RecommendedInformation } from './recommended-info';

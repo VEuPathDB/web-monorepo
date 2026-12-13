@@ -1,6 +1,7 @@
 import { emptyPublication, PartialDatasetPostDetails, Publication, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback, useEffect } from 'react';
-import { BiConsumer, Consumer, isNonBlank, isNonEmpty, JsonPathBuilder, replaceElement } from '../../../../utils';
+import { isNonBlank, isNonEmpty, JsonPathBuilder, replaceElement } from '../../../../utils';
+import { BiConsumer, Consumer } from '../../../../utils/types';
 import { useFormContext } from '../../../forms';
 import { AddRowButton, InputBlock, OptionalSection } from '../../form-common';
 import { PublicationRow } from './PublicationRow';

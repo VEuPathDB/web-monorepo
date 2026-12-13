@@ -1,5 +1,5 @@
 import React, { ReactElement } from 'react';
-import { Predicate } from '../../../../utils';
+import { Predicate } from '../../../../utils/types';
 import { baseInputProps, BaseProps } from './BaseProps';
 
 export type Props = BaseProps<number, 'number', HTMLInputElement> & {

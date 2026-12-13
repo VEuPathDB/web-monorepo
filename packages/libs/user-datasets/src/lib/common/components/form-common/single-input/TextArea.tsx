@@ -1,5 +1,5 @@
 import React, { ChangeEvent, ReactElement, useCallback } from 'react';
-import { Consumer, Predicate } from '../../../../utils';
+import { Consumer, Predicate } from '../../../../utils/types';
 import { baseInputProps, BaseProps } from './BaseProps';
 
 export type Props = BaseProps<string, 'textarea', HTMLTextAreaElement> & {

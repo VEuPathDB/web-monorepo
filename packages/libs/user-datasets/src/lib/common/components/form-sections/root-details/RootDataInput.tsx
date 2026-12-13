@@ -1,7 +1,8 @@
 import { RadioList } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, ReactNode, useState } from 'react';
 import { DatasetTypeConfig, FileUploadConfig, UrlUploadConfig } from '../../../../config';
-import { Consumer, FileRefMap, formatFileSize, JsonPathBuilder, Possible } from '../../../../utils';
+import { FileRefMap, formatFileSize, JsonPathBuilder } from '../../../../utils';
+import { Consumer, Possible } from '../../../../utils/types';
 import { DataFileInputList } from './DataFileInput';
 
 // region Root Dataset Data Input Component

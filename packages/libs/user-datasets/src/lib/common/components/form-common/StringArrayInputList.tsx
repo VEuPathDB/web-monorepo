@@ -10,18 +10,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  BiConsumer,
-  Consumer,
-  ifDefined,
-  isNonEmpty,
-  JsonPathBuilder,
-  Nullable,
-  Possible,
-  Producer,
-  replaceElement,
-  takeIf,
-} from '../../../utils';
+import { ifDefined, isNonEmpty, JsonPathBuilder, replaceElement, takeIf } from '../../../utils';
+import { BiConsumer, Consumer, Nullable, Possible, Producer } from '../../../utils/types';
 import { AddRowButton } from './AddRowButton';
 import { FieldHelpText } from './FieldHelpText';
 
@@ -55,7 +45,7 @@ export const StringArrayInputList = ({
 }: Props): ReactElement => {
   const safeValues = useMemo(
     () => (isNonEmpty(values) ? values : ['']),
-    [values]
+    [values],
   );
 
   const [addedValue, setAddedValue] = useState(false);
@@ -67,10 +57,10 @@ export const StringArrayInputList = ({
       disabled
         ? noop
         : () => {
-            setValues([...safeValues, '']);
-            setAddedValue(true);
-          },
-    [disabled, setValues, safeValues, setAddedValue]
+          setValues([...safeValues, '']);
+          setAddedValue(true);
+        },
+    [disabled, setValues, safeValues, setAddedValue],
   );
 
   const setter = useCallback<Setter>(
@@ -79,7 +69,7 @@ export const StringArrayInputList = ({
         setValues(replaceElement(values, index, event.target.value));
       }
     },
-    [disabled, values, setValues]
+    [disabled, values, setValues],
   );
 
   useEffect(() => {

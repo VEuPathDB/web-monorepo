@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { Runnable } from '../../../utils';
+import { Runnable } from '../../../utils/types';
 
 import './SecondaryButton.scss';
 

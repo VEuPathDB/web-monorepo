@@ -1,4 +1,5 @@
-import { IllegalStateError, Nullable, requireValue, using } from '../../../utils';
+import { IllegalStateError, requireValue, using } from '../../../utils';
+import { Nullable } from '../../../utils/types';
 import { CitationLookupResult } from './CitationLookupResult';
 import { CitationQueryContext, newCitationQueryFactory } from './query-base';
 

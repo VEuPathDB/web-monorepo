@@ -4,7 +4,7 @@ import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
 import { diyUserDatasetIdToWdkRecordId } from '../../../../../public';
-import { Possible } from '../../../../../utils';
+import { Possible } from '../../../../../utils/types';
 import { Attribute } from './Attribute';
 
 export type AvailableSearchesProps = {

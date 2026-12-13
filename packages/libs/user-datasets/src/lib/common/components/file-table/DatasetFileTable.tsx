@@ -6,8 +6,9 @@ import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { isEmpty } from 'lodash';
 import React, { CSSProperties, MouseEventHandler, ReactNode, useEffect, useState } from 'react';
 import { formatFileSize, ifNotEmpty } from '../../../utils';
-import './DatasetFileTable.scss';
 import { useWorkspaceContext } from '../../workspace-context';
+
+import './DatasetFileTable.scss';
 
 export type FileType = 'upload' | 'install' | 'documents' | 'datasetProperties';
 

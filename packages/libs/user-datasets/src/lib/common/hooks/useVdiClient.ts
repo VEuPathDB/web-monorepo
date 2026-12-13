@@ -2,7 +2,8 @@ import { newVdiClient, VdiClient } from '@veupathdb/vdi-client';
 import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { useEffect, useState } from 'react';
-import { Possible, requireValue } from '../../utils';
+import { requireValue } from '../../utils';
+import { Possible } from '../../utils/types';
 import { vdiServiceUrl } from '../../window-context';
 import { useCurrentUser } from './useCurrentUser';
 

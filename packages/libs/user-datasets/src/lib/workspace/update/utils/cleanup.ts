@@ -1,6 +1,7 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import { cleanDatasetDetails, ifDefined, Mutable, pruneSimpleRecords } from '../../../utils';
+import { cleanDatasetDetails, ifDefined, pruneSimpleRecords } from '../../../utils';
+import { Mutable } from '../../../utils/types';
 import { projectId } from '../../../window-context';
 
 export const cleanUpdate = (

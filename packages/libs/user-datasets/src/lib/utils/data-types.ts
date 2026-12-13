@@ -63,25 +63,6 @@ export const promoteTypeConfig = (
   return undefined;
 };
 
-export function* availableDataTypes(
-  clientTypes: ReadonlyArray<ClientDatasetTypeConfig>,
-  plugins: ReadonlyArray<VdiPluginInfo>
-): Generator<ClientDatasetTypeConfig> {
-  const serviceTypes = new Set<string>();
-
-  for (const plugin of plugins) {
-    for (const dt of plugin.dataTypes) {
-      serviceTypes.add(stringifyDataType(dt));
-    }
-  }
-
-  for (const type of clientTypes) {
-    if (serviceTypes.has(stringifyDataType(type))) {
-      yield type;
-    }
-  }
-}
-
 export function* promotedTypeConfigs(
   clientTypes: Iterable<ClientDatasetTypeConfig>,
   plugins: ReadonlyArray<VdiPluginInfo>

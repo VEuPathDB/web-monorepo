@@ -1,7 +1,7 @@
 import React, { ReactElement } from 'react';
 import { GrantAccessButton as Button } from '../../../../../common/components/GrantAccessButton';
 import { useWorkspaceContext } from '../../../../../common/workspace-context';
-import { Runnable } from '../../../../../utils';
+import { Runnable } from '../../../../../utils/types';
 import { CommunityPromotability } from '../../../model';
 
 export type GrantAccessButtonProps = {

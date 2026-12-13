@@ -1,6 +1,6 @@
 import React from 'react';
 import { DeleteButton } from '../../../../../common/components';
-import { Runnable } from '../../../../../utils';
+import { Runnable } from '../../../../../utils/types';
 import { EditDatasetButton } from './EditDatasetButton';
 import { GrantAccessButton, GrantAccessButtonProps } from './GrantAccessButton';
 

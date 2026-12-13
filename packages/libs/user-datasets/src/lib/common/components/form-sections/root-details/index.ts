@@ -1,4 +1,4 @@
 export {
   RootDetailsSection,
-  type RootDetailsSectionProps,
+  type Props,
 } from './RootDetailsSection';

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Producer } from '../utils';
+import { Producer } from '../utils/types';
 import { FileUploadConfig } from './FileUploadConfig';
 import { UrlUploadConfig } from './UrlUploadConfig';
 

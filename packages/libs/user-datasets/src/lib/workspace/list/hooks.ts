@@ -3,7 +3,7 @@ import { userPreferences } from '@veupathdb/wdk-client/lib/StoreModules/StepAnal
 import Lodash from 'lodash';
 import * as Redux from 'react-redux';
 import { useWorkspaceSelector } from '../../common/hooks';
-import { Func } from '../../utils';
+import { Func } from '../../utils/types';
 import { Fetch, Share } from './actions';
 import { initialState, State } from './DatasetListStore';
 import { FILTER_BY_PROJECT_PREF } from './project-filter';

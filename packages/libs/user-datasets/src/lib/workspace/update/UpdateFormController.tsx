@@ -21,18 +21,15 @@ import {
   FileRefMap,
   FileRefs,
   findDatasetTypeConfig,
-  Func,
   ifDefined,
   ifNotEmpty,
   ifPresent,
-  Nullable,
-  Possible,
   RequestStatus,
   requireValue,
-  Runnable,
   takeUnless,
   using,
 } from '../../utils';
+import { Func, Nullable, Possible, Runnable } from '../../utils/types';
 import { Submit } from './action';
 import { useSubmitState } from './hooks';
 import { UpdateForm, UpdateFormProps } from './UpdateForm';

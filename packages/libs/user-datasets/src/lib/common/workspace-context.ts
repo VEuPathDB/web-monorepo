@@ -2,7 +2,8 @@ import { ServiceInformation, VdiClient, VdiPluginInfo } from '@veupathdb/vdi-cli
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { createContext, ReactNode, useContext } from 'react';
 import { DataNoun, DatasetWorkspaceConfig } from '../config';
-import { IllegalStateError, Possible, Producer, requireValue } from '../utils';
+import { IllegalStateError, requireValue } from '../utils';
+import { Possible, Producer } from '../utils/types';
 
 export type VdiBundle = {
   readonly client: VdiClient;
