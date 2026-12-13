@@ -49,6 +49,7 @@ import betaImage from '@veupathdb/wdk-client/lib/Core/Style/images/beta2-30.png'
 import { LinksPosition } from '@veupathdb/coreui/lib/components/inputs/checkboxes/CheckboxTree/CheckboxTree';
 import { AlphaFoldRecordSection } from './AlphaFoldAttributeSection';
 import { AiExpressionSummary } from './AiExpressionSummary';
+import { UserDatasetsPhenotypeTable } from './UserDatasetsPhenotypeTable';
 import { StrainMsaForm } from '../common/StrainMsaForm';
 import { DEFAULT_TABLE_STATE } from '@veupathdb/wdk-client/lib/StoreModules/RecordStoreModule';
 import { Link } from 'react-router-dom';
@@ -619,6 +620,9 @@ export function RecordTable(props) {
           childRow={UDTranscriptomicsChildRow}
         />
       );
+
+    case 'UserDatasetsPhenotypeGraphsDataTable':
+      return <UserDatasetsPhenotypeTable {...props} />;
 
     case 'MercatorTable':
       return <MercatorTable {...props} />;
