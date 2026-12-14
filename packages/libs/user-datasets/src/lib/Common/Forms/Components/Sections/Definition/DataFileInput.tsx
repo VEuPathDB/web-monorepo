@@ -91,6 +91,10 @@ export function DataFileInput(props: DataFileInputProps): React.ReactElement {
     inputConfig.buttonText ??
     (isEmpty(props.files) ? 'Choose file' : 'Change file');
 
+  const validator = inputConfig.required && isEmpty(props.files)
+    ? testFileRequired
+    : undefined;
+
   return (
     <LabelInputPair
       type="file"
@@ -102,7 +106,7 @@ export function DataFileInput(props: DataFileInputProps): React.ReactElement {
       required={props.inputConfig.required}
       value={props.files}
       onChange={props.setFiles}
-      validator={inputConfig.required ? testFileRequired : undefined}
+      validator={validator}
     />
   );
 }
