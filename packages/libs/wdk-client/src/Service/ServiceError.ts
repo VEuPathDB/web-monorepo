@@ -25,9 +25,10 @@ export class ThrottledServiceError extends ServiceError {
   readonly isThrottled = true;
   constructor(response: string, status: number, logMarker: string) {
     super(THROTTLED_MESSAGE, response, status, logMarker);
-    this.message = response
-      ? `${THROTTLED_MESSAGE} (${response})`
-      : THROTTLED_MESSAGE;
+    // Exactly the plain copy: the server's text (possibly an HTML error page
+    // from a proxy) stays in `response`, and identical messages let the
+    // unhandled-error modal group concurrent give-ups under one heading.
+    this.message = THROTTLED_MESSAGE;
   }
 }
 

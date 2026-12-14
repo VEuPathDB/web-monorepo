@@ -31,7 +31,8 @@ describe('throttledErrorFromResponse', () => {
     expect(isThrottledError(e)).toBe(true);
     expect(e && e.status).toBe(429);
     expect(e && e.logMarker).toBe('m1');
-    expect(e && e.message).toBe(`${THROTTLED_MESSAGE} (${SERVER_TEXT})`);
+    expect(e && e.message).toBe(THROTTLED_MESSAGE);
+    expect(e && e.response).toBe(SERVER_TEXT);
   });
 
   it('makes one for a 503 with Retry-After', () =>
@@ -62,13 +63,14 @@ describe('ThrottledServiceError', () => {
     expect(e.logMarker).toBe('abc');
   });
 
-  it('message leads with the plain copy', () => {
+  it('message is exactly the plain copy, whatever the server sent', () => {
     expect(new ThrottledServiceError(SERVER_TEXT, 429, 'abc').message).toBe(
-      'The server is busy. Please wait a moment and try again. (Too Many Requests.  Violates X.)'
+      'The server is busy. Please wait a moment and try again.'
     );
-    expect(new ThrottledServiceError('', 503, 'abc').message).toBe(
-      THROTTLED_MESSAGE
-    );
+    expect(
+      new ThrottledServiceError('<!DOCTYPE HTML><html>503</html>', 503, 'abc')
+        .message
+    ).toBe(THROTTLED_MESSAGE);
   });
 
   it('is still a ServiceError', () => {
@@ -96,9 +98,17 @@ describe('getTypedError for throttled errors', () => {
       const typed = getTypedError(
         new ThrottledServiceError(SERVER_TEXT, status, 'marker-1')
       );
-      expect(typed.message).toBe(`${THROTTLED_MESSAGE} (${SERVER_TEXT})`);
+      expect(typed.message).toBe(THROTTLED_MESSAGE);
       expect(typed.type).toBe('client');
       expect(typed.id).toBe('marker-1');
     }
   );
+
+  it('keeps the plain copy after the URL is appended to the message', () => {
+    // _fetchJson's appendUrlAndRethrow rewrites error.message per request;
+    // the modal groups by message, so throttled errors must all read the same.
+    const error = new ThrottledServiceError(SERVER_TEXT, 429, 'marker-1');
+    error.message += ' (Attempting to request http://example.org/service/a.)';
+    expect(getTypedError(error).message).toBe(THROTTLED_MESSAGE);
+  });
 });
