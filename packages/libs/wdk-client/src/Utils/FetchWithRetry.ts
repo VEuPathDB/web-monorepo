@@ -126,9 +126,23 @@ const defaultDeps: FetchWithRetryDeps = {
 };
 
 /**
- * Execute a fetch request, with retry logic. `maxRetry` specifies the maximum number of times to retry the request.
- * When this maximum is reached, any thrown errors are propagated to the caller.
- * There is a delay between tries in an attempt to allow external conditions to settle.
+ * Execute a fetch request, retrying two independent kinds of failure:
+ *
+ * - **Network failures** (`fetch` itself throws): retried up to `maxRetry`
+ *   times, 250ms apart, to ride out a momentary network blip. Once `maxRetry`
+ *   is exhausted the error is thrown to the caller.
+ * - **Throttling** (a 429, or a 503 with `Retry-After`; see
+ *   `isThrottledResponse`): not governed by `maxRetry`. Each retry waits as the
+ *   server's `Retry-After` directs, or `defaultBackoffMs` when it is absent,
+ *   and stops after `THROTTLE_MAX_RETRIES` retries or once the next wait would
+ *   take the total past `THROTTLE_MAX_TOTAL_WAIT_MS`. On giving up, the last
+ *   throttled `Response` is returned (never thrown), so the caller handles it
+ *   like any other non-ok response.
+ *
+ * Throttling is reported on `throttleEvents` for UI feedback. Aborting
+ * `init.signal` cancels any wait. Every attempt carries an
+ * `x-client-retry-count` header counting all prior attempts of both kinds.
+ * `deps` exists for tests; production callers omit it.
  */
 export async function fetchWithRetry(
   maxRetry: number,
