@@ -1,3 +1,6 @@
+import { v4 as uuid } from 'uuid';
+import { isThrottledResponse } from '../Utils/FetchWithRetry';
+
 export class ServiceError extends Error {
   name = 'ServiceError';
   constructor(
@@ -26,6 +29,22 @@ export class ThrottledServiceError extends ServiceError {
       ? `${THROTTLED_MESSAGE} (${response})`
       : THROTTLED_MESSAGE;
   }
+}
+
+/**
+ * For a response that is still throttled after fetchWithRetry gave up, the
+ * error to throw; `undefined` for any other response.
+ */
+export function throttledErrorFromResponse(
+  response: { status: number; headers: { get(name: string): string | null } },
+  text: string
+): ThrottledServiceError | undefined {
+  if (!isThrottledResponse(response)) return undefined;
+  return new ThrottledServiceError(
+    text,
+    response.status,
+    response.headers.get('x-log-marker') || uuid()
+  );
 }
 
 export function isServiceError(error: unknown): error is ServiceError {

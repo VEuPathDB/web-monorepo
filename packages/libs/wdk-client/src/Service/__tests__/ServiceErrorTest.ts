@@ -4,10 +4,55 @@ import {
   THROTTLED_MESSAGE,
   isServiceError,
   isThrottledError,
+  throttledErrorFromResponse,
 } from '../ServiceError';
 import { getTypedError } from '../../Utils/Errors';
 
 const SERVER_TEXT = 'Too Many Requests.  Violates X.';
+
+const response = (status: number, headers: Record<string, string> = {}) => ({
+  status,
+  headers: {
+    get: (name: string) => {
+      const key = Object.keys(headers).find(
+        (k) => k.toLowerCase() === name.toLowerCase()
+      );
+      return key == null ? null : headers[key];
+    },
+  },
+});
+
+describe('throttledErrorFromResponse', () => {
+  it('makes a ThrottledServiceError for a final 429', () => {
+    const e = throttledErrorFromResponse(
+      response(429, { 'x-log-marker': 'm1' }),
+      SERVER_TEXT
+    );
+    expect(isThrottledError(e)).toBe(true);
+    expect(e && e.status).toBe(429);
+    expect(e && e.logMarker).toBe('m1');
+    expect(e && e.message).toBe(`${THROTTLED_MESSAGE} (${SERVER_TEXT})`);
+  });
+
+  it('makes one for a 503 with Retry-After', () =>
+    expect(
+      isThrottledError(
+        throttledErrorFromResponse(response(503, { 'Retry-After': '3' }), '')
+      )
+    ).toBe(true));
+
+  it('generates a log marker when the server sends none', () => {
+    const e = throttledErrorFromResponse(response(429), '');
+    expect(e && e.logMarker).toMatch(/\S/);
+  });
+
+  it.each([[500], [404], [200]])('returns undefined for %i', (status) =>
+    expect(throttledErrorFromResponse(response(status), '')).toBeUndefined()
+  );
+
+  it('returns undefined for a plain 503', () =>
+    expect(throttledErrorFromResponse(response(503), '')).toBeUndefined());
+});
 
 describe('ThrottledServiceError', () => {
   it('keeps status, response and logMarker', () => {

@@ -9,11 +9,11 @@ import {
 } from '../Service/DelayedResultError';
 import {
   ServiceError,
-  ThrottledServiceError,
   isServerError,
   isThrottledError,
+  throttledErrorFromResponse,
 } from '../Service/ServiceError';
-import { fetchWithRetry, isThrottledResponse } from '../Utils/FetchWithRetry';
+import { fetchWithRetry } from '../Utils/FetchWithRetry';
 import * as Decode from '../Utils/Json';
 import { alert } from '../Utils/Platform';
 import { pendingPromise } from '../Utils/PromiseUtils';
@@ -326,13 +326,8 @@ export const ServiceBase = (serviceUrl: string) => {
 
           // fetchWithRetry has already waited out and retried throttling; a
           // throttled response here means it gave up.
-          if (isThrottledResponse(response)) {
-            throw new ThrottledServiceError(
-              text,
-              response.status,
-              response.headers.get('x-log-marker') || uuid()
-            );
-          }
+          const throttledError = throttledErrorFromResponse(response, text);
+          if (throttledError) throw throttledError;
 
           // FIXME Get uuid from response header when available
           throw new ServiceError(
@@ -385,11 +380,18 @@ export const ServiceBase = (serviceUrl: string) => {
       .then((storeConfig) => {
         if (storeConfig == null) {
           return fetchWithRetry(1, serviceUrl)
-            .then((response) => {
+            .then(async (response) => {
               if (!response.ok) {
                 console.error(
                   `Fetching ${serviceUrl} failed for _initializeStore: ${response.statusText}`
                 );
+                // Throttled even after retrying: surface the plain "server
+                // busy" error, which is not reported to /client-errors.
+                const throttledError = throttledErrorFromResponse(
+                  response,
+                  await response.text()
+                );
+                if (throttledError) throw throttledError;
                 throw new Error('Failed to initialize service');
               }
               return response.json();
