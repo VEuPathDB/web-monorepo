@@ -36,7 +36,7 @@ export function UpdateForm({
   const metaPath = JsonPathBuilder.Root;
 
   const formState = useDatasetFormState();
-  const datasetDetails = useDatasetMetadata();
+  const { datasetDetails } = formState;
   const fileUploads = useMemo(
     () => newDatasetUploads(formState),
     [formState]
@@ -79,8 +79,7 @@ export function UpdateForm({
       && props.formConfig.dataType.vdiConfig.usesDataProperties
       && isEmpty(fileUploads.dataPropertiesFiles)
       && isEmpty(originalDataset.files.datasetProperties),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [datasetDetails]
+    [datasetDetails, fileUploads, originalDataset, props.formConfig]
   );
 
   useEffect(
@@ -90,8 +89,6 @@ export function UpdateForm({
         dd => isDatasetFormValid(dd, props.formConfig, updateSection) && !isMissingDatasetProperties
       ) ?? false,
     ),
-    // formState covers relevant state changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [datasetDetails, props, isMissingDatasetProperties]
   );
 
