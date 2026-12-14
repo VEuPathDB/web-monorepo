@@ -9,7 +9,7 @@ import { useToggle } from '../../hooks';
 import { useWorkspaceContext } from '../../workspace-context';
 import { SubmissionModal } from '../form-common';
 
-export type FormControllerProps<P extends DatasetFormProps = DatasetFormProps> = {
+export type Props<P extends DatasetFormProps = DatasetFormProps> = {
   readonly context: DatasetFormContext;
   readonly form: JSXElementConstructor<P>;
   readonly formConfig: DatasetFormConfig;
@@ -25,7 +25,7 @@ export const DatasetFormController = <P extends DatasetFormProps>({
   propFactory,
   submissionProgress,
   submissionStatus,
-}: FormControllerProps<P>): ReactElement => {
+}: Props<P>): ReactElement => {
   const { vdi: { client: service } } = useWorkspaceContext();
 
   // region Dataset Selection Modal
@@ -47,7 +47,7 @@ export const DatasetFormController = <P extends DatasetFormProps>({
           );
         }
 
-        context.updateMetadata(applyMetadata(context.metadata ?? {}, res));
+        context.updateMetadata(applyMetadata(context.metadata, res));
       }),
     // the vdi instance itself doesn't matter as long as it exists
     // eslint-disable-next-line react-hooks/exhaustive-deps

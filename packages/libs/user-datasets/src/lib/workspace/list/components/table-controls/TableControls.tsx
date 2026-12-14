@@ -1,13 +1,13 @@
 import { SearchBox } from '@veupathdb/coreui';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, useMemo } from 'react';
-import { useWorkspaceContext } from '../../../common/workspace-context';
-import { Consumer, Runnable } from '../../../utils/types';
+import { useWorkspaceContext } from '../../../../common/workspace-context';
+import { Consumer, Runnable } from '../../../../utils/types';
+import { SharingModal } from '../SharingModal';
 import { TableRow } from '../table';
 import { ProjectToggle } from './ProjectToggle';
 import { QuotaUsage } from './QuotaUsage';
 import { RowCountHints } from './RowCountHints';
-import { SharingModal } from './SharingModal';
 
 export type Props = {
   readonly closeSharingModal: Runnable;
@@ -56,6 +56,7 @@ export const TableControls = ({
   if (isSharingModalOpen && selectedDatasets.length > 0) {
     stack.push(
       <SharingModal
+        key={stack.length}
         closeSharingModal={closeSharingModal}
         dataNoun={dataNoun}
         onDeselectRow={deselectRow}
@@ -67,6 +68,7 @@ export const TableControls = ({
 
   stack.push(
     <SearchBox
+      key={stack.length}
       placeholderText={'Search ' + dataNoun.plural}
       searchTerm={searchText}
       onSearchTermChange={setSearchText}
@@ -75,6 +77,7 @@ export const TableControls = ({
 
   stack.push(
     <RowCountHints
+      key={stack.length}
       totalRowCount={datasets.length}
       filteredRowCount={filteredDatasets.length}
       dataNoun={dataNoun}
@@ -84,6 +87,7 @@ export const TableControls = ({
   if (offerProjectToggle) {
     stack.push(
       <ProjectToggle
+        key={stack.length}
         dataNoun={dataNoun}
         projectName={projectName}
         filterByProject={filterByProject}
@@ -92,7 +96,13 @@ export const TableControls = ({
     );
   }
 
-  stack.push(<QuotaUsage totalDataSize={totalDataSize} userQuotaSize={userMaxStorageSize} />);
+  stack.push(
+    <QuotaUsage
+      key={stack.length}
+      totalDataSize={totalDataSize}
+      userQuotaSize={userMaxStorageSize}
+    />
+  );
 
   return <div className="stack">{stack}</div>;
 };

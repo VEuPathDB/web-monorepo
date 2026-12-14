@@ -1,4 +1,4 @@
 export {
   PublicationsSection,
-  type PublicationsSectionProps,
+  type Props,
 } from './PublicationsSection';

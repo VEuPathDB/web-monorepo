@@ -1,5 +1,4 @@
 import { Contact, emptyContact, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
-import { omit } from 'lodash';
 import React, { ReactElement, useCallback } from 'react';
 import { isNonEmpty, JsonPathBuilder } from '../../../../utils';
 import { Consumer } from '../../../../utils/types';
@@ -11,19 +10,14 @@ export type Props = {
   readonly pathBuilder: JsonPathBuilder;
 };
 
-export const CollaboratorsSection = (props: Props): ReactElement => {
-  const pathBuilder =
-    props.pathBuilder.append<PartialDatasetPostDetails>('contacts');
+export const CollaboratorsSection = ({ pathBuilder: jPath }: Props): ReactElement => {
+  const pathBuilder = jPath.append<PartialDatasetPostDetails>('contacts');
 
-  const { contacts, updateMetadata, isPublic } = useFormContext(
-    ({ metadata: { contacts, visibility }, updateMetadata }) => ({
-      contacts,
-      updateMetadata,
-      isPublic: visibility === Visibilities.Public,
-    })
-  );
+  const { metadata: { contacts, visibility }, updateMetadata } = useFormContext();
 
-  const safeContacts = isNonEmpty(contacts) ? contacts : [emptyContact()];
+  const safeContacts = isNonEmpty(contacts)
+    ? contacts
+    : [emptyContact()];
 
   const hasPrimary = safeContacts.some((it) => it.isPrimary);
 
@@ -35,14 +29,11 @@ export const CollaboratorsSection = (props: Props): ReactElement => {
   const onUpdateContact = React.useCallback(
     (contact: Contact, index: number) => {
       if (isNonEmpty(contacts)) {
-        const newContacts = scrubContactPrimaries(
-          contacts,
-          contact.isPrimary === true
-        );
-        newContacts[index] = scrubContactPrimary(contact);
+        const newContacts = scrubContactPrimaries(contacts, contact.isPrimary);
+        newContacts[index] = contact;
         setContacts(newContacts);
       } else {
-        setContacts([scrubContactPrimary(contact)]);
+        setContacts([contact]);
       }
     },
     [contacts, setContacts]
@@ -58,7 +49,7 @@ export const CollaboratorsSection = (props: Props): ReactElement => {
         index={index}
         contact={contact}
         updateContact={onUpdateContact}
-        isPublic={isPublic}
+        isPublic={visibility === Visibilities.Public}
         primaryExists={hasPrimary}
       />
     );
@@ -83,13 +74,7 @@ export const CollaboratorsSection = (props: Props): ReactElement => {
   );
 };
 
-const scrubContactPrimaries = (
-  contacts: ReadonlyArray<Contact>,
-  unsetAll: boolean = false
-): Array<Contact> =>
+const scrubContactPrimaries = (contacts: ReadonlyArray<Contact>, unsetAll: boolean = false): Array<Contact> =>
   unsetAll
-    ? contacts.map(({ isPrimary: _, ...contact }) => contact)
-    : contacts.map(scrubContactPrimary);
-
-const scrubContactPrimary = (contact: Contact): Contact =>
-  contact.isPrimary === true ? contact : omit(contact, 'isPrimary');
+    ? contacts.map(it => it.isPrimary ? { ...it, isPrimary: false } : it)
+    : [...contacts];

@@ -1,41 +1,46 @@
 import { ErrorCodes, isNotVdiError, PartialDatasetPostDetails, PostDatasetDetails } from '@veupathdb/vdi-client';
 import { useSetDocumentTitle } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
 import { getTransitioner, TransitionFunction } from '@veupathdb/wdk-client/lib/Utils/PageTransitioner';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { useHistory, useRouteMatch } from 'react-router-dom';
 import { DatasetFormController } from '../../../common/components/dataset-form';
-import { DatasetFormContext, DatasetFormError, FormErrors } from '../../../common/forms';
+import { DatasetFormError, FormErrors } from '../../../common/forms';
 import { useWorkspaceContext, VdiBundle } from '../../../common/workspace-context';
 import { DatasetFormConfig } from '../../../config';
 import { createValidationError, FileRefMap, isNonEmpty, RequestStatus } from '../../../utils';
 import { Consumer, Possible, Runnable } from '../../../utils/types';
-import { useFormState } from '../hooks';
-import { Dispatch, Form, Upload, useDispatch } from '../redux';
+import { Dispatch, Form, initState, Upload, useDispatch } from '../redux';
+import { selectFormState } from '../redux/selectors';
 import { newDatasetSubmission, Uploads, validateFormState } from '../utils';
-import { UploadForm } from './UploadForm';
+import { NewDatasetForm } from './NewDatasetForm';
 
-export interface UploadFormControllerProps {
+export type Props = {
   readonly formConfig: DatasetFormConfig;
-}
+};
 
-export function UploadFormController({
-  formConfig,
-}: UploadFormControllerProps) {
+export const NewDatasetFormController = ({ formConfig }: Props): ReactElement => {
   const { url: baseUrl } = useRouteMatch();
   const { vdi } = useWorkspaceContext();
   const dispatch = useDispatch();
 
-  const { metadata, dataFiles, dataUrl, varPropsFiles, submitRequest } =
-    useFormState();
+  const {
+    metadata,
+    dataFiles,
+    dataUrl,
+    varPropsFiles,
+    submitRequest,
+  } = useSelector(selectFormState) ?? initState();
 
   const [uploadProgress, onProgress] = useState(0);
 
   const transitioner = getTransitioner(useHistory()).transitionToInternalPage;
 
   useSetDocumentTitle(formConfig.verbiage.formTitle);
-  useEffect(() => {
-    dispatch(Form.setDataType(formConfig.dataType));
-  }, [dispatch, formConfig.dataType]);
+  useEffect(
+    () => { dispatch(Form.setDataType(formConfig.dataType)); },
+    [dispatch, formConfig.dataType],
+  );
 
   const submit = useCallback<Runnable>(
     () =>
@@ -69,7 +74,7 @@ export function UploadFormController({
       submitRequest.status === RequestStatus.Error
         ? [FormErrors.fromVdi(submitRequest.error)]
         : undefined,
-    [submitRequest]
+    [submitRequest],
   );
 
   const updateMetadata = useCallback<Consumer<PartialDatasetPostDetails>>(
@@ -92,29 +97,27 @@ export function UploadFormController({
     [dispatch]
   );
 
-  const context: DatasetFormContext = {
-    metadata,
-    updateMetadata,
-    dataFiles,
-    setDataFiles,
-    dataUrl,
-    setDataUrl,
-    varPropsFiles,
-    setVarPropsFiles,
-    errors,
-  };
-
   return (
     <DatasetFormController
-      context={context}
-      form={UploadForm}
+      context={{
+        metadata,
+        updateMetadata,
+        dataFiles,
+        setDataFiles,
+        dataUrl,
+        setDataUrl,
+        varPropsFiles,
+        setVarPropsFiles,
+        errors,
+      }}
+      form={NewDatasetForm}
       formConfig={formConfig}
       submissionProgress={uploadProgress}
       submissionStatus={submitRequest.status}
       propFactory={(props) => ({ ...props, submit })}
     />
   );
-}
+};
 
 const submitForm = async (
   dispatch: Dispatch,

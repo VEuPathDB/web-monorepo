@@ -1,15 +1,18 @@
 import { Link } from '@veupathdb/wdk-client/lib/Components';
+import { ReactElement } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { useWorkspaceContext } from '../../../common/workspace-context';
-import { uploadsAllowed } from '../../../utils';
+import { useWorkspaceContext } from '../../../../common/workspace-context';
+import { uploadsAllowed } from '../../../../utils';
 
-export const NoDatasetsMessage = () => {
+import './NoDatasetsMessage.scss';
+
+export const NoDatasetsMessage = (): ReactElement => {
   const { url: baseUrl } = useRouteMatch();
   const { helpRoute, workspaceConfig } = useWorkspaceContext();
 
   return (
-    <div className="UserDataset-NoDatasets">
-      <div className="UserDataset-NoDatasets__lead">
+    <div className="no-datasets">
+      <div className="lead">
         You do not have any datasets.
       </div>
       <ul>

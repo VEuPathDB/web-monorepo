@@ -1,2 +1,2 @@
-export { DatasetFormController, type FormControllerProps } from './DatasetFormController';
+export { DatasetFormController, type Props } from './DatasetFormController';
 export { type DatasetFormControllerConfig } from './DatasetFormControllerConfig';

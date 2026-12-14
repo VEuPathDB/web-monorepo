@@ -4,7 +4,7 @@ import { emptyObject } from '../utils';
 import * as UploadForm from '../workspace/create/redux';
 import * as DatasetList from '../workspace/list/DatasetListStore';
 import * as Management from '../workspace/manage/ManagementViewStore';
-import { StateSlice, StoreModuleKey, WorkspaceState } from './types';
+import { StoreModuleKey, WorkspaceState } from './types';
 
 export const key = 'userDatasetDetail';
 
@@ -29,15 +29,13 @@ export function wrapStoreModules(
   };
 }
 
-export const reduce = (state: StateSlice, action: Action | any): StateSlice => {
-  const moduleState: WorkspaceState = state?.[StoreModuleKey] ?? emptyObject();
+export const reduce = (state: WorkspaceState, action: Action | any): WorkspaceState => {
+  const moduleState: WorkspaceState = state ?? emptyObject();
 
   return {
     ...state,
-    [StoreModuleKey]: {
-      managementView: Management.reduce(moduleState.managementView, action),
-      datasetListView: DatasetList.reduce(moduleState.datasetListView, action),
-      uploadForm: UploadForm.reduce(moduleState.uploadForm, action),
-    },
+    managementView: Management.reduce(moduleState.managementView, action),
+    datasetListView: DatasetList.reduce(moduleState.datasetListView, action),
+    uploadForm: UploadForm.reduce(moduleState.uploadForm, action),
   };
 };

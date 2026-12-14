@@ -14,18 +14,15 @@ export type Props = {
 
 export const ExperimentalOrganisms = (props: Props): React.ReactElement => {
   const {
-    isPublic = false,
-    organismList,
-    hasOrganismData,
-    metadataContentFlags,
+    metadata: {
+      visibility,
+      experimentalOrganisms: organismList,
+      metadataContentFlags,
+    },
     updateMetadata,
-  } = useFormContext(({ metadata, updateMetadata }) => ({
-    isPublic: metadata.visibility === Visibilities.Public,
-    organismList: metadata.experimentalOrganisms,
-    hasOrganismData: metadata.metadataContentFlags?.hasOrganismData,
-    metadataContentFlags: metadata.metadataContentFlags,
-    updateMetadata,
-  }));
+  } = useFormContext();
+  const isPublic = visibility === Visibilities.Public;
+  const hasOrganismData = metadataContentFlags?.hasOrganismData;
 
   const jsonPath = props.jsonPath.append<PartialDatasetPostDetails>(
     'experimentalOrganisms'

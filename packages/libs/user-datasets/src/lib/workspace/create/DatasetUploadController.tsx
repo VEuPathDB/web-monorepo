@@ -5,7 +5,7 @@ import { useRouteMatch } from 'react-router-dom';
 import { configureFormProps, DatasetFormConfigurators, DatasetTypeConfig } from '../../config';
 import { DataTypes, findDatasetTypeConfig, ifDefined } from '../../utils';
 import { UploadTypeMenu } from './type-selection';
-import { UploadFormController } from './upload-form/UploadFormController';
+import { NewDatasetFormController } from './upload-form';
 
 export type Props = {
   readonly formConfigurators: DatasetFormConfigurators;
@@ -30,7 +30,7 @@ const SingleTypeUpload = ({
     [dataType, formConfigurators]
   );
 
-  return <UploadFormController formConfig={formConfig} />;
+  return <NewDatasetFormController formConfig={formConfig} />;
 };
 
 const MultiTypeUpload = ({
@@ -62,5 +62,5 @@ const MultiTypeUpload = ({
     );
   }
 
-  return <UploadFormController formConfig={formConfig!} />;
+  return <NewDatasetFormController formConfig={formConfig!} />;
 };

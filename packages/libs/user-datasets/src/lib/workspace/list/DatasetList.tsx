@@ -11,7 +11,7 @@ import { RequestStatus } from '../../utils';
 import { BiConsumer, Consumer, Predicate, Runnable } from '../../utils/types';
 import { projectId } from '../../window-context';
 import { fetchDatasetList, updateProjectFilter } from './actions';
-import { EmptyMessage } from './components/EmptyMessage';
+import { EmptyMessage } from './components/empty-message';
 import { TableControls } from './components/TableControls';
 import { useFetchState, useFilterByProjectPref } from './hooks';
 import { filterRows, makeColumns, makeRowGenerator, removeDatasets, sortRows, TableRow } from './table';
@@ -133,9 +133,10 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     [selectedRows, dispatch, dataNoun, user.id]
   );
 
-  useEffect(() => {
-    fetchDatasetList(filterByProject ? projectId : undefined);
-  }, [filterByProject]);
+  useEffect(
+    () => { dispatch(fetchDatasetList(filterByProject ? projectId : undefined)); },
+    [filterByProject, dispatch],
+  );
 
   const tableState: MesaStateProps<TableRow> = {
     rows,
@@ -191,7 +192,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
   };
 
   return (
-    <div className="UserDatasetList">
+    <div className="dataset-list">
       <Mesa state={tableState}>
         <TableControls
           projectName={projectName}

@@ -8,15 +8,12 @@ import { PublicationRow } from './PublicationRow';
 import { fixPrimaries } from './utils';
 import './PublicationsSection.scss';
 
-export type PublicationsSectionProps = {
+export type Props = {
   readonly jsonPath: JsonPathBuilder;
 };
 
-export const PublicationsSection = (
-  props: PublicationsSectionProps
-): ReactElement => {
-  const jsonPath =
-    props.jsonPath.append<PartialDatasetPostDetails>('publications');
+export const PublicationsSection = ({ jsonPath }: Props): ReactElement => {
+  const jPath = jsonPath.append<PartialDatasetPostDetails>('publications');
 
   const {
     metadata: { publications, metadataContentFlags, visibility },
@@ -105,7 +102,7 @@ export const PublicationsSection = (
                 isRequired={calcRequired(pub, index)}
                 isSingular={safePubs.length === 1}
                 isDisabled={!isEnabled}
-                jsonPath={jsonPath.append(index)}
+                jsonPath={jPath.append(index)}
                 isDuplicate={isDuplicate}
               />
             );

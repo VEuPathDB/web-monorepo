@@ -7,7 +7,7 @@ import {
 } from '@veupathdb/vdi-client';
 import { noop } from 'lodash';
 import { createContext, useContext } from 'react';
-import { FileRefMap, using } from '../../utils';
+import { emptyObject, FileRefMap, using } from '../../utils';
 import { Consumer, Func } from '../../utils/types';
 
 export enum FormErrorType {
@@ -80,11 +80,11 @@ export type DatasetFormContext = {
 };
 
 const formContext = createContext<DatasetFormContext>({
-  metadata: {},
+  metadata: emptyObject(),
   updateMetadata: noop,
-  dataFiles: {},
+  dataFiles: emptyObject(),
   setDataFiles: noop,
-  varPropsFiles: {},
+  varPropsFiles: emptyObject(),
   setVarPropsFiles: noop,
   setDataUrl: noop,
 });

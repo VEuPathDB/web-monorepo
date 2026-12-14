@@ -1,43 +1,17 @@
 import { Refresh } from '@material-ui/icons';
-import Banner, { BannerProps } from '@veupathdb/coreui/lib/components/banners/Banner';
 import React, { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useRouteMatch } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { SubmittableState, UploadButton, UploadErrorBanner } from '../../../common/components';
 import { MetadataSection, RootDetailsSection } from '../../../common/components/form-sections';
 import { DatasetFormProps, isDatasetFormValid, useFormContext } from '../../../common/forms';
 import { JsonPathBuilder, RequestStatus } from '../../../utils';
-import { useFormState } from '../hooks';
+import { initState } from '../redux';
+import { selectFormState } from '../redux/selectors';
+import InfoBanner from './InfoBanner';
 
 import '../../../common/components/dataset-form/DatasetForm.scss';
 
-function InfoBanner(): React.ReactElement {
-  const { url: baseUrl } = useRouteMatch();
-
-  const bannerConfig: BannerProps = React.useMemo(
-    () => ({
-      type: 'info',
-      message: (
-        <>
-          Before uploading your dataset, please be sure your{' '}
-          <span style={{ fontWeight: 'bold' }}>files are formatted </span>{' '}
-          according to the instructions listed in the{' '}
-          <Link
-            to={{ pathname: `${baseUrl}/help` }}
-            style={{ fontWeight: 'bold' }}
-          >
-            "My datasets help"
-          </Link>{' '}
-          tab.
-        </>
-      ),
-    }),
-    [baseUrl]
-  );
-
-  return <Banner banner={bannerConfig} />;
-}
-
-export function UploadForm({
+export function NewDatasetForm({
   formConfig,
   openMetaImportModal,
   submit,
@@ -46,33 +20,39 @@ export function UploadForm({
 
   const [formIsValid, setFormIsValid] = useState<boolean>(true);
 
-  const { submitRequest } = useFormState() ?? {};
+  const { submitRequest: { status } } = useSelector(selectFormState) ?? initState();
 
   // Determine if the upload form should be submittable, and if not, why not.
   // !! This is intentionally not nested ternaries!  The automated code
   // !! formatting in use by some committers makes nested ternaries
   // !! nearly incomprehensible.
-  const uploadSubmittable = useMemo(() => {
-    if (!formIsValid) return SubmittableState.Invalid;
+  const uploadSubmittable = useMemo(
+    () => {
+      if (!formIsValid)
+        return SubmittableState.Invalid;
 
-    if (submitRequest?.status === RequestStatus.Pending)
-      return SubmittableState.InProgress;
+      if (status === RequestStatus.Pending)
+        return SubmittableState.InProgress;
 
-    return SubmittableState.Submittable;
-  }, [formIsValid, submitRequest?.status]);
+      return SubmittableState.Submittable;
+    },
+    [formIsValid, status],
+  );
 
-  const onSubmit = useCallback(() => {
-    submit();
-    window.scrollTo(0, 0);
-  }, [submit]);
+  const onSubmit = useCallback(
+    () => {
+      submit();
+      window.scrollTo(0, 0);
+    },
+    [submit],
+  );
 
   const { metadata, errors: badUploadState } = useFormContext();
 
   const uploadSection = useRef<HTMLElement>(null);
 
   useEffect(
-    () =>
-      setFormIsValid(isDatasetFormValid(metadata, formConfig, uploadSection)),
+    () => setFormIsValid(isDatasetFormValid(metadata, formConfig, uploadSection)),
     [setFormIsValid, metadata, formConfig]
   );
 

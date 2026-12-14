@@ -1,7 +1,7 @@
 @import '@veupathdb/wdk-client/lib/Core/Style/palette';
 
-.UserDatasetList,
-.DatasetManagement,
+.dataset-list,
+.dataset-management,
 .UserDataset-SharingModal {
   .success,
   .Community-visible {
@@ -91,21 +91,6 @@
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-.UserDataset-NoDatasets {
-  font-size: 1.4em;
-  text-align: center;
-  line-height: 1.5;
-  margin: 2em;
-
-  &__lead {
-    font-size: 1.2em;
-    font-weight: 500;
-  }
-  ul {
-    list-style: none;
   }
 }
 

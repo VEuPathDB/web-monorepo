@@ -1,4 +1,9 @@
 {
   "extends": "@veupathdb/tsconfig/tsconfig.json",
-  "include": ["src"]
+  "include": ["src"],
+  "compilerOptions": {
+    "paths": {
+      "ud/*": ["./src/lib/*"],
+    }
+  }
 }

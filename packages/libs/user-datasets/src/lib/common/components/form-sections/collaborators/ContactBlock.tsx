@@ -59,13 +59,13 @@ enum Strictness {
 
 const TEST_CONTACT_NAME = newTextLengthTest(2, 300);
 const testEmail = ({ disabled, value, required }: TextInputProps): boolean =>
-  disabled === true ||
-  (!required && isBlank(value)) ||
-  (isNonBlank(value) && value.length <= 1024 && resemblesEmail(value));
+  disabled === true
+  || (!required && isBlank(value))
+  || (isNonBlank(value) && value.length <= 1024 && resemblesEmail(value));
 const testAffiliation = newTextLengthTest(3, 4000);
 const testCountry = newTextLengthTest(3, 200);
 
-export function ContactBlock(props: Props): React.ReactElement {
+export const ContactBlock = (props: Props): React.ReactElement =>{
   const { index, contact, updateContact } = props;
 
   const makePath = (key: ContactProp) => props.path.appendToString(key);
@@ -157,9 +157,9 @@ export function ContactBlock(props: Props): React.ReactElement {
       </div>
     </li>
   );
-}
+};
 
-function determineStrictness(props: Props): Strictness {
+const determineStrictness = (props: Props): Strictness => {
   if (!props.isPublic)
     return isContactEmpty(props.contact)
       ? Strictness.Disabled
@@ -170,7 +170,7 @@ function determineStrictness(props: Props): Strictness {
   return props.contact.isPrimary || (!props.primaryExists && props.index === 0)
     ? Strictness.Primary
     : Strictness.Secondary;
-}
+};
 
 const isContactEmpty = (contact: Contact): boolean => {
   for (const key of Object.keys(contact) as ReadonlyArray<ContactProp>) {

@@ -1,0 +1,1 @@
+export { TableControls, type Props as TableControlProps } from './TableControls';

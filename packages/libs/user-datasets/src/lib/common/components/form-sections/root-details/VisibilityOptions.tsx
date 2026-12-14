@@ -62,7 +62,7 @@ export const VisibilityOptions = ({ jsonPath }: Props): ReactElement => {
       </div>
     </>
   );
-}
+};
 
 /**
  * In VDI the visibility value is an enum with more options than 'private' and

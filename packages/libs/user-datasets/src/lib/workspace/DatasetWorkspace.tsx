@@ -82,14 +82,14 @@ export const DatasetWorkspace = ({
     <ContextProvider value={context}>
       <Switch>
         <WdkRoute
-          requiresLogin={false} // uses custom guest views
-          component={TabbedRoutes}
-        />
-        <WdkRoute
           path={mgmtRoutes}
           exact={true}
           requiresLogin={true}
           component={ManageOrEditDatasetRoute}
+        />
+        <WdkRoute
+          requiresLogin={false} // uses custom guest views
+          component={TabbedRoutes}
         />
       </Switch>
     </ContextProvider>

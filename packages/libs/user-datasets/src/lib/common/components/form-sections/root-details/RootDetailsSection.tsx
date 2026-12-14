@@ -55,7 +55,7 @@ const TEST_SUMMARY_LENGTH = newTextLengthTest(3, 4000);
 
 export const RootDetailsSection = ({
   formConfig,
-  detailsJsonPath: jsonPath,
+  detailsJsonPath: jPath,
   ...props
 }: Props): React.ReactElement => {
   const {
@@ -69,13 +69,11 @@ export const RootDetailsSection = ({
     setDataUrl,
   } = useFormContext();
 
-  const nameKey = jsonPath.appendToString<PartialDatasetPostDetails>('name');
-  const summaryKey =
-    jsonPath.appendToString<PartialDatasetPostDetails>('summary');
+  const nameKey = jPath.appendToString<PartialDatasetPostDetails>('name');
+  const summaryKey = jPath.appendToString<PartialDatasetPostDetails>('summary');
 
-  const showDataPropsInput =
-    formConfig.dataType.vdiConfig.usesDataProperties &&
-    formConfig.verbiage.formInputs?.datasetProperties;
+  const showDataPropsInput = formConfig.dataType.vdiConfig.usesDataProperties
+    && formConfig.verbiage.formInputs?.datasetProperties;
 
   const dataPropsFieldName = showDataPropsInput
     ? FIELD_NAME_DATA_PROP_FILE.toString()
@@ -95,9 +93,9 @@ export const RootDetailsSection = ({
     setDataUrl
   );
 
-  const referenceGenome = formConfig.dependencies ? (
-    <DatasetDependencies config={formConfig.dependencies} />
-  ) : null;
+  const referenceGenome = formConfig.dependencies
+    ? <DatasetDependencies config={formConfig.dependencies} />
+    : null;
 
   return (
     <section id="define-dataset">
@@ -138,7 +136,7 @@ export const RootDetailsSection = ({
 
         {referenceGenome}
 
-        {props.showVisibilities && <VisibilityOptions jsonPath={jsonPath} />}
+        {props.showVisibilities && <VisibilityOptions jsonPath={jPath} />}
 
         {props.showDataInputs && (
           <RootDataInput

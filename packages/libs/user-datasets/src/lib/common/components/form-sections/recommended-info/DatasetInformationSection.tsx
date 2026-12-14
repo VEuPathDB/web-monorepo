@@ -11,10 +11,7 @@ export type Props = {
 export const DatasetInformationSection = ({
   jsonPath,
 }: Props): ReactElement => {
-  const {
-    metadata: { description },
-    updateMetadata,
-  } = useFormContext();
+  const { metadata: { description }, updateMetadata } = useFormContext();
 
   const setDescription = React.useCallback(
     (it: string) => updateMetadata({ description: it }),

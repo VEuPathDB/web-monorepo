@@ -17,13 +17,14 @@ export const Action = makeActionCreator('ud/new/submit', identity<State>);
 
 export const postDataset = (
   request: PostDatasetRequest,
-  onProgress?: ProgressCallback
+  onProgress?: ProgressCallback,
 ) => [
   Action(States.Pending),
   vdiThunk(async (vdi) =>
-    using(await vdi.postDataset(request, onProgress), (res) =>
-      Action(isVdiError(res) ? States.error(res) : States.success(res))
-    )
+    using(
+      await vdi.postDataset(request, onProgress),
+      res => Action(isVdiError(res) ? States.error(res) : States.success(res)),
+    ),
   ),
 ];
 

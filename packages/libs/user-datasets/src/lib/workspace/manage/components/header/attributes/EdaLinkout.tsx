@@ -29,7 +29,7 @@ export const EdaLinkout = ({ dataset }: EdaLinkoutProps): ReactElement => {
 
   if (workspaceUrl || mapUrl) {
     links.push(
-      <Attribute label="Explore">
+      <Attribute label="Explore" key="explore">
         <ul className="eda-linkout">
           {!workspaceUrl ? null : (
             <li>
@@ -57,7 +57,7 @@ export const EdaLinkout = ({ dataset }: EdaLinkoutProps): ReactElement => {
 
   if (workspaceUrl)
     links.push(
-      <Attribute label="View">
+      <Attribute label="View" key="view">
         <Link to={`${workspaceUrl}/details`}>Dataset details</Link>
       </Attribute>
     );

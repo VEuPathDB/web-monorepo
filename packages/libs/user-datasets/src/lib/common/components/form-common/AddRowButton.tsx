@@ -12,7 +12,7 @@ export const AddRowButton = ({
   onClick,
   ...props
 }: Props): ReactElement => {
-  const cn = 'input-appender' + (isNonBlank(className) ? className : '');
+  const cn = 'input-appender' + (isNonBlank(className) ? ' ' + className : '');
 
   return (
     <span className={cn}>

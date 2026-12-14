@@ -11,8 +11,8 @@ export const fetchDataset = (datasetId: DatasetId) => [
   Action(States.Pending),
   vdiThunk(async (vdi) => using(
     await vdi.getDatasetDetails(datasetId),
-    result => isVdiError(result)
+    result => Action(isVdiError(result)
       ? States.error(result)
-      : States.success(result),
+      : States.success(result)),
   )),
 ];
