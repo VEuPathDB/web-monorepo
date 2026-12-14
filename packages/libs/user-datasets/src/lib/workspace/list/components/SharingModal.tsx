@@ -1,11 +1,11 @@
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { SharableDataset, ShareCallback, UnshareCallback, UserDatasetSharingModal } from '../../../common/components';
-import { DataNoun } from '../../../config';
-import { Consumer, Runnable } from '../../../utils/types';
-import { Share, Update } from '../actions';
+import { SharableDataset, ShareCallback, UnshareCallback, UserDatasetSharingModal } from 'ud/common/components';
+import { DataNoun } from 'ud/config';
+import { Consumer, Runnable } from 'ud/utils/types';
 import { useShareState } from '../hooks';
+import { Share, Update } from '../redux';
 
 export type SharingModalProps<T extends SharableDataset> = {
   readonly closeSharingModal: Runnable;
@@ -30,14 +30,14 @@ export const SharingModal = <T extends SharableDataset>({
     (datasets, recipients) => {
       dispatch(Share.shareDatasets(datasets, recipients));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const unshareDataset: UnshareCallback = useCallback(
     (datasetId, recipientId) => {
       dispatch(Share.unshareDatasets([datasetId], recipientId));
     },
-    [dispatch]
+    [dispatch],
   );
 
   return (

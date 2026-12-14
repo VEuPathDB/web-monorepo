@@ -1,5 +1,5 @@
-import { States } from '../../utils';
-import { Action, Delete, Fetch, Share, Update } from './actions';
+import { States } from 'ud/utils';
+import { Action, Delete, Fetch, Share, Update } from './redux';
 
 export type State = {
   readonly deleteState: Delete.State;

@@ -4,17 +4,24 @@ import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectC
 import React, { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useRouteMatch } from 'react-router-dom';
-import { DeleteButton, GrantAccessButton } from '../../common/components';
-import { useCurrentUser, useToggle } from '../../common/hooks';
-import { useWorkspaceContext } from '../../common/workspace-context';
-import { RequestStatus } from '../../utils';
-import { BiConsumer, Consumer, Predicate, Runnable } from '../../utils/types';
-import { projectId } from '../../window-context';
-import { fetchDatasetList, updateProjectFilter } from './actions';
-import { EmptyMessage } from './components/empty-message';
-import { TableControls } from './components/TableControls';
+import { DeleteButton, GrantAccessButton } from 'ud/common/components';
+import { useCurrentUser, useToggle } from 'ud/common/hooks';
+import { useWorkspaceContext } from 'ud/common/workspace-context';
+import { RequestStatus } from 'ud/utils';
+import { BiConsumer, Consumer, Predicate, Runnable } from 'ud/utils/types';
+import { projectId } from 'ud/window-context';
+import {
+  EmptyMessage,
+  filterRows,
+  makeColumns,
+  makeRowGenerator,
+  removeDatasets,
+  sortRows,
+  TableControls,
+  TableRow,
+} from './components';
 import { useFetchState, useFilterByProjectPref } from './hooks';
-import { filterRows, makeColumns, makeRowGenerator, removeDatasets, sortRows, TableRow } from './table';
+import { fetchDatasetList, updateProjectFilter } from './redux';
 
 type Column = MesaColumn<TableRow>;
 type SortObject = MesaSortObject<keyof TableRow>;
@@ -44,7 +51,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     () => fetchStatus.status === RequestStatus.Success && user != null
       ? Array.from(makeRowGenerator(user.id, fetchStatus.result, communityDatasetsEnabled))
       : [],
-    [fetchStatus, user, communityDatasetsEnabled]
+    [fetchStatus, user, communityDatasetsEnabled],
   );
 
   // Test if there are any datasets for other projects then show a toggle that
@@ -52,9 +59,9 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
   const offerProjectToggle = useMemo(
     () =>
       rows.some(({ installTargets }) =>
-        installTargets.some((it) => it !== projectId)
+        installTargets.some((it) => it !== projectId),
       ),
-    [rows]
+    [rows],
   );
 
   const [searchText, setSearchText] = useState('');
@@ -67,26 +74,26 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
     () =>
       sortRows(
         sorting,
-        searchText.length > 0 ? filterRows(searchText, rows) : rows
+        searchText.length > 0 ? filterRows(searchText, rows) : rows,
       ),
-    [rows, searchText, sorting]
+    [rows, searchText, sorting],
   );
 
   const [isSharingModalOpen, openSharingModal, closeSharingModal] = useToggle();
 
   const onSort = useCallback<BiConsumer<Column, SortDirection>>(
     ({ key: columnKey }, direction) => setSorting({ columnKey, direction }),
-    [setSorting]
+    [setSorting],
   );
 
   const onRowSelect = useCallback<Consumer<TableRow>>(
     (row) => setSelectedRows([...selectedRows, row]),
-    [selectedRows, setSelectedRows]
+    [selectedRows, setSelectedRows],
   );
 
   const onRowDeselect = useCallback<Consumer<TableRow>>(
     (row) => setSelectedRows(selectedRows.filter((it) => it !== row)),
-    [selectedRows, setSelectedRows]
+    [selectedRows, setSelectedRows],
   );
 
   const onMultipleRowSelect = useCallback<Consumer<ReadonlyArray<TableRow>>>(
@@ -95,7 +102,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
       rows.forEach((it) => newSelection.add(it));
       setSelectedRows(Array.from(newSelection));
     },
-    [selectedRows, setSelectedRows]
+    [selectedRows, setSelectedRows],
   );
 
   const onMultipleRowDeselect = useCallback<Consumer<ReadonlyArray<TableRow>>>(
@@ -104,24 +111,24 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
       rows.forEach((it) => newSelection.delete(it));
       setSelectedRows(Array.from(newSelection));
     },
-    [selectedRows, setSelectedRows]
+    [selectedRows, setSelectedRows],
   );
 
   const isRowSelected = useCallback<Predicate<TableRow>>(
     (row) => selectedRows.includes(row),
-    [selectedRows]
+    [selectedRows],
   );
 
   const clearSearchText = useCallback<Runnable>(
     () => setSearchText(''),
-    [setSearchText]
+    [setSearchText],
   );
 
   const setFilterByProject = useCallback<Consumer<boolean>>(
     (value) => {
       dispatch(updateProjectFilter(value));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const disableFilterByProject = useCallback<Runnable>(() => {
@@ -130,7 +137,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
 
   const runDelete = useCallback(
     () => removeDatasets(selectedRows, dispatch, dataNoun, user.id),
-    [selectedRows, dispatch, dataNoun, user.id]
+    [selectedRows, dispatch, dataNoun, user.id],
   );
 
   useEffect(
@@ -146,7 +153,7 @@ export const DatasetList = ({ hasDirectUpload }: Props): ReactElement => {
       dispatch,
       communityDatasetsEnabled,
       vdiConfig,
-      dataNoun
+      dataNoun,
     ),
     uiState: {
       sort: sorting,

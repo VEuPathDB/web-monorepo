@@ -1,11 +1,11 @@
 import { MesaSortObject } from '@veupathdb/coreui/lib/components/Mesa/types';
 import Lodash from 'lodash';
-import { Func, Optional } from '../../../utils/types';
+import { Func, Optional } from 'ud/utils/types';
 import { TableRow } from './TableRow';
 
 export const sortRows = (
   sort: Optional<MesaSortObject<keyof TableRow>>,
-  rows: ReadonlyArray<TableRow>
+  rows: ReadonlyArray<TableRow>,
 ): Array<TableRow> => {
   if (!sort) {
     return [...rows];
@@ -17,7 +17,7 @@ export const sortRows = (
 };
 
 const getColumnSortValueMapper = (
-  key: keyof TableRow
+  key: keyof TableRow,
 ): Func<TableRow, TableRow[typeof key]> => {
   switch (key) {
     case 'type':

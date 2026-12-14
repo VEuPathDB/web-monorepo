@@ -1,3 +1,4 @@
 export * from './empty-message';
-export { TableControls, type Props as TableControlProps } from './TableControls';
+export * from './table-controls';
+export * from './table';
 export { SharingModal, type SharingModalProps } from './SharingModal';

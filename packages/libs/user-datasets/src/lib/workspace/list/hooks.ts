@@ -2,11 +2,11 @@ import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
 import { userPreferences } from '@veupathdb/wdk-client/lib/StoreModules/StepAnalysis/StepAnalysisSelectors';
 import Lodash from 'lodash';
 import * as Redux from 'react-redux';
-import { useWorkspaceSelector } from '../../common/hooks';
-import { Func } from '../../utils/types';
-import { Fetch, Share } from './actions';
+import { useWorkspaceSelector } from 'ud/common/hooks';
+import { Func } from 'ud/utils/types';
 import { initialState, State } from './DatasetListStore';
 import { FILTER_BY_PROJECT_PREF } from './project-filter';
+import { Fetch, Share } from './redux';
 
 export const useFilterByProjectPref = () =>
   Redux.useSelector<RootState, boolean>(

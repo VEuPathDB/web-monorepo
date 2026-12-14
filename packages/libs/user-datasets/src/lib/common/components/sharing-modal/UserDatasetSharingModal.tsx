@@ -15,7 +15,7 @@ import React, { ReactElement, ReactNode } from 'react';
 import { DataNoun } from '../../../config';
 import { Datasets, RequestStatus, resemblesEmail } from '../../../utils';
 import { BiConsumer, Consumer, Runnable } from '../../../utils/types';
-import { Share } from '../../../workspace/list/actions';
+import { Share } from 'src/lib/workspace/list/redux';
 
 import './UserDatasetSharingModal.scss';
 

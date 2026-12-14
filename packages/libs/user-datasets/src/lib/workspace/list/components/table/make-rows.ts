@@ -1,7 +1,7 @@
 import { DatasetListEntry } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import { newJMap, Datasets } from '../../../utils';
-import { Func } from '../../../utils/types';
+import { Datasets, newJMap } from 'ud/utils';
+import { Func } from 'ud/utils/types';
 import { TableRow } from './TableRow';
 
 const SELF_NAME = 'Me';
@@ -9,14 +9,14 @@ const SELF_NAME = 'Me';
 export const makeRowGenerator = function* (
   userId: number,
   datasets: ReadonlyArray<DatasetListEntry>,
-  isCommunityEnabled: boolean
+  isCommunityEnabled: boolean,
 ): Generator<TableRow> {
   const projectDisplayNames = newJMap<string, string>();
 
   const nameMapper: Func<string, string> = (projectId) =>
     projectDisplayNames.computeIfAbsent(
       projectId,
-      (it) => projectIdToDisplayName(it) ?? it
+      (it) => projectIdToDisplayName(it) ?? it,
     );
 
   for (const dataset of datasets) {

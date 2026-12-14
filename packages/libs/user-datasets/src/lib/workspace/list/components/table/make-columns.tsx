@@ -6,11 +6,11 @@ import { Link, SaveableTextEditor } from '@veupathdb/wdk-client/lib/Components';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React from 'react';
 import { Dispatch } from 'redux';
-import { DatasetStatus, DateTime } from '../../../common/components';
-import { DataNoun } from '../../../config';
-import { formatFileSize } from '../../../utils';
-import { projectId } from '../../../window-context';
-import { updateDataset } from '../actions';
+import { DatasetStatus, DateTime } from 'ud/common/components';
+import { DataNoun } from 'ud/config';
+import { formatFileSize } from 'ud/utils';
+import { projectId } from 'ud/window-context';
+import { updateDataset } from '../../redux';
 import { TableRow } from './TableRow';
 
 export const makeColumns = (
@@ -18,12 +18,12 @@ export const makeColumns = (
   dispatch: Dispatch,
   isCommunityEnabled: boolean,
   vdiConfig: ServiceConfig,
-  dataNoun: DataNoun
+  dataNoun: DataNoun,
 ): Array<MesaColumn<TableRow>> => {
   const updateRow = (
     { datasetId }: TableRow,
     key: keyof PatchDatasetRequest,
-    value: PatchValueType<PatchDatasetRequest[typeof key]>
+    value: PatchValueType<PatchDatasetRequest[typeof key]>,
   ) => {
     dispatch(updateDataset(datasetId, { [key]: { value } }));
   };
@@ -169,11 +169,11 @@ export const makeColumns = (
       key: 'size',
       name: 'Size',
       helpText: `The dataset size. Users can store up to ${formatFileSize(
-        vdiConfig.api.userMaxStorageSize
+        vdiConfig.api.userMaxStorageSize,
       )} of data in their “My Datasets” workspace.`,
       sortable: true,
       renderCell: ({ row }) => formatFileSize(row.size),
-    }
+    },
   );
 
   return columns;

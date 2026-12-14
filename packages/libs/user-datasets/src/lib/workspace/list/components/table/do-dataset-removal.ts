@@ -1,14 +1,14 @@
 import { DatasetId } from '@veupathdb/vdi-client';
 import { Dispatch } from 'redux';
-import { DataNoun } from '../../../config';
-import { Delete, Share } from '../actions';
+import { DataNoun } from 'ud/config';
+import { Delete, Share } from '../../redux';
 import { TableRow } from './TableRow';
 
 export const removeDatasets = (
   datasets: ReadonlyArray<TableRow>,
   dispatch: Dispatch,
   dataNoun: DataNoun,
-  userId: number
+  userId: number,
 ) => {
   const [noun, pronoun] =
     datasets.length === 1

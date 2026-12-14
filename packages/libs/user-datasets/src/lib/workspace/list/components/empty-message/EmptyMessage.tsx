@@ -1,7 +1,7 @@
 import React, { ReactElement } from 'react';
-import { DataNoun } from '../../../../config';
-import { Runnable } from '../../../../utils/types';
-import { TableRow } from '../../table';
+import { DataNoun } from 'ud/config';
+import { Runnable } from 'ud/utils/types';
+import { TableRow } from '../table';
 import { NoDatasetsMessage } from './NoDatasetsMessage';
 
 export type Props = {

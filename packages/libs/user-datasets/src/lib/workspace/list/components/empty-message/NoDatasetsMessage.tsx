@@ -1,8 +1,8 @@
 import { Link } from '@veupathdb/wdk-client/lib/Components';
 import { ReactElement } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { useWorkspaceContext } from '../../../../common/workspace-context';
-import { uploadsAllowed } from '../../../../utils';
+import { useWorkspaceContext } from 'ud/common/workspace-context';
+import { uploadsAllowed } from 'ud/utils';
 
 import './NoDatasetsMessage.scss';
 

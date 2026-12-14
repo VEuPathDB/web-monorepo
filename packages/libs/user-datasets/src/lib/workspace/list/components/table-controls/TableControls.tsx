@@ -1,8 +1,8 @@
 import { SearchBox } from '@veupathdb/coreui';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, useMemo } from 'react';
-import { useWorkspaceContext } from '../../../../common/workspace-context';
-import { Consumer, Runnable } from '../../../../utils/types';
+import { useWorkspaceContext } from 'ud/common/workspace-context';
+import { Consumer, Runnable } from 'ud/utils/types';
 import { SharingModal } from '../SharingModal';
 import { TableRow } from '../table';
 import { ProjectToggle } from './ProjectToggle';
@@ -101,7 +101,7 @@ export const TableControls = ({
       key={stack.length}
       totalDataSize={totalDataSize}
       userQuotaSize={userMaxStorageSize}
-    />
+    />,
   );
 
   return <div className="stack">{stack}</div>;
