@@ -207,6 +207,7 @@ function pruneCategoriesByMetaTable(categoryTree, record) {
     // Always show UserDatasetsTranscriptomicsGraphs regardless of MetaTable
     if (tableName === 'UserDatasetsTranscriptomicsGraphs') return true;
     if (tableName === 'UserDatasetsEdaPhenotype') return true;
+    if (tableName === 'UserDatasetsPhenotypeGraphsDataTable') return true;
 
     //  if (metaTableIndex[key] === undefined) return true;
     if (metaTableIndex[key] === undefined && targetType == 'table') {
