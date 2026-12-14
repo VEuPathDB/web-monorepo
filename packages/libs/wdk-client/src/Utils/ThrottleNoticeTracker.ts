@@ -1,18 +1,44 @@
 import { THROTTLE_NOTICE_AFTER_MS } from './FetchWithRetry';
 
 /**
- * Decides when to tell the user the server is busy: once any outstanding
- * throttled request has been waiting `noticeAfterMs`. Pure bookkeeping (the
- * caller supplies the time), so it can be tested without React or timers.
+ * After a throttle wait ends, how long a request still counts as "being
+ * retried": covers the round-trip of an immediate re-rejection, whose next
+ * throttled event extends the wait.
+ */
+export const THROTTLE_NOTICE_GRACE_MS = 2_000;
+
+interface Entry {
+  firstThrottledAt: number;
+  throttledUntil: number;
+}
+
+/**
+ * Decides when to tell the user the server is busy: while any outstanding
+ * request first throttled at least `noticeAfterMs` ago is still inside a
+ * throttle wait. A request whose retry was accepted and is merely slow does
+ * not count. Pure bookkeeping (the caller supplies the time), so it can be
+ * tested without React or timers.
  */
 export class ThrottleNoticeTracker {
-  /** Outstanding throttled request ids → when each was first throttled. */
-  private readonly outstanding = new Map<string, number>();
+  private readonly outstanding = new Map<string, Entry>();
 
-  constructor(private readonly noticeAfterMs = THROTTLE_NOTICE_AFTER_MS) {}
+  constructor(
+    private readonly noticeAfterMs = THROTTLE_NOTICE_AFTER_MS,
+    private readonly graceMs = THROTTLE_NOTICE_GRACE_MS
+  ) {}
 
-  throttled(id: string, firstThrottledAt: number): void {
-    if (!this.outstanding.has(id)) this.outstanding.set(id, firstThrottledAt);
+  /** A request was throttled; it waits until `throttledUntil` before retrying. */
+  throttled(
+    id: string,
+    firstThrottledAt: number,
+    throttledUntil: number
+  ): void {
+    const entry = this.outstanding.get(id);
+    if (entry == null) {
+      this.outstanding.set(id, { firstThrottledAt, throttledUntil });
+    } else {
+      entry.throttledUntil = Math.max(entry.throttledUntil, throttledUntil);
+    }
   }
 
   settled(id: string): void {
@@ -24,13 +50,33 @@ export class ThrottleNoticeTracker {
   }
 
   shouldShow(now: number): boolean {
-    return this.msUntilNotice(now) === 0;
+    return Array.from(this.outstanding.values()).some(
+      (e) =>
+        now - e.firstThrottledAt >= this.noticeAfterMs &&
+        now <= e.throttledUntil + this.graceMs
+    );
   }
 
-  /** Time until the notice is due: `undefined` if nothing is outstanding, 0 if due now. */
-  msUntilNotice(now: number): number | undefined {
-    if (this.outstanding.size === 0) return undefined;
-    const earliest = Math.min(...Array.from(this.outstanding.values()));
-    return Math.max(0, earliest + this.noticeAfterMs - now);
+  /**
+   * Time until `shouldShow` may next change on its own (a request reaching
+   * the notice threshold, or leaving its throttle wait); `undefined` if it
+   * cannot change without a new event.
+   */
+  msUntilChange(now: number): number | undefined {
+    let soonest: number | undefined;
+    this.outstanding.forEach((e) => {
+      const noticeAt = e.firstThrottledAt + this.noticeAfterMs;
+      const waitEndsAt = e.throttledUntil + this.graceMs + 1;
+      const at =
+        now < noticeAt
+          ? noticeAt <= e.throttledUntil + this.graceMs
+            ? noticeAt
+            : undefined
+          : now < waitEndsAt
+          ? waitEndsAt
+          : undefined;
+      if (at != null && (soonest == null || at < soonest)) soonest = at;
+    });
+    return soonest == null ? undefined : soonest - now;
   }
 }

@@ -26,25 +26,30 @@ export function useThrottleNotification(): void {
     const update = () => {
       const now = Date.now();
       const t = tracker.current;
-      if (t.shouldShow(now) && openKey.current == null) {
+      const show = t.shouldShow(now);
+      if (show && openKey.current == null) {
         openKey.current = enqueueSnackbar(THROTTLE_NOTICE_MESSAGE, {
           persist: true,
         });
       }
-      if (!t.hasOutstanding() && openKey.current != null) {
+      if (!show && openKey.current != null) {
         closeSnackbar(openKey.current);
         openKey.current = undefined;
       }
-      // At most one pending timer: for when the earliest outstanding request
-      // crosses the notice threshold.
+      // At most one pending timer: for the next moment `show` can change on
+      // its own (a request reaching 30s, or a throttle wait ending).
       if (timer != null) clearTimeout(timer);
       timer = undefined;
-      const wait = t.msUntilNotice(now);
-      if (wait != null && wait > 0) timer = setTimeout(update, wait);
+      const wait = t.msUntilChange(now);
+      if (wait != null) timer = setTimeout(update, Math.max(0, wait));
     };
 
     const offThrottled = throttleEvents.onThrottled((event) => {
-      tracker.current.throttled(event.id, event.firstThrottledAt);
+      tracker.current.throttled(
+        event.id,
+        event.firstThrottledAt,
+        Date.now() + event.waitMs
+      );
       update();
     });
     const offSettled = throttleEvents.onSettled((event) => {
