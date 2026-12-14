@@ -18,6 +18,7 @@ import colors, {
 } from '@veupathdb/coreui/lib/definitions/colors';
 import { useCoreUIFonts } from '@veupathdb/coreui/lib/hooks';
 import makeSnackbarProvider from '@veupathdb/coreui/lib/components/notifications/SnackbarProvider';
+import { ThrottleNotification } from '@veupathdb/wdk-client/lib/Components/ThrottleNotification';
 
 // Create a stable QueryClient instance
 const queryClient = new QueryClient({
@@ -51,6 +52,7 @@ export function Page(DefaultComponent: React.ComponentType<Props>) {
             }}
           >
             <ClinEpiSnackbarProvider styleProps={{}}>
+              <ThrottleNotification />
               <DefaultComponent {...props} />
             </ClinEpiSnackbarProvider>
           </UIThemeProvider>

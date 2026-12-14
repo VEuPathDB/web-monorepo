@@ -6,6 +6,7 @@ import { Props } from '@veupathdb/wdk-client/lib/Components/Layout/Page';
 // import { useAttemptActionClickHandler } from '@veupathdb/study-data-access/lib/data-restriction/dataRestrictionHooks';
 
 import { ReduxNotificationHandler } from '@veupathdb/wdk-client/lib/Components/Notifications';
+import { ThrottleNotification } from '@veupathdb/wdk-client/lib/Components/ThrottleNotification';
 import makeSnackbarProvider, {
   SnackbarStyleProps,
 } from '@veupathdb/coreui/lib/components/notifications/SnackbarProvider';
@@ -58,6 +59,7 @@ export function Page(DefaultComponent: React.ComponentType<Props>) {
             }}
           >
             <MicrobiomeSnackbarProvider styleProps={snackbarStyleProps}>
+              <ThrottleNotification />
               <ReduxNotificationHandler>
                 <DefaultComponent {...props} />
               </ReduxNotificationHandler>

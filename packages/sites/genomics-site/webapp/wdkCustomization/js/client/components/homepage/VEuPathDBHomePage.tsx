@@ -23,6 +23,7 @@ import makeSnackbarProvider, {
 
 import { Loading, Link } from '@veupathdb/wdk-client/lib/Components';
 import { ReduxNotificationHandler } from '@veupathdb/wdk-client/lib/Components/Notifications';
+import { ThrottleNotification } from '@veupathdb/wdk-client/lib/Components/ThrottleNotification';
 import { ErrorBoundary } from '@veupathdb/wdk-client/lib/Controllers';
 import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
 import { useSessionBackedState } from '@veupathdb/wdk-client/lib/Hooks/SessionBackedState';
@@ -114,6 +115,7 @@ const VEuPathDBHomePageViewFull: FunctionComponent<Props> = (props) => {
   const cx = makeClassNameHelper('wdk-RootContainer');
   return (
     <VEuPathDBSnackbarProvider styleProps={{ headerExpanded: false }}>
+      <ThrottleNotification />
       <ReduxNotificationHandler>
         <div className={cx('', props.classNameModifier)}>{props.children}</div>
       </ReduxNotificationHandler>
@@ -274,6 +276,7 @@ const VEuPathDBHomePageViewStandard: FunctionComponent<Props> = (props) => {
 
   return (
     <VEuPathDBSnackbarProvider styleProps={snackbarStyleProps}>
+      <ThrottleNotification />
       <ReduxNotificationHandler>
         <div className={rootContainerClassName}>
           <ErrorBoundary>
