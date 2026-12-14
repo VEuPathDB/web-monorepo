@@ -7,8 +7,13 @@ import {
   DelayedResultError,
   isDelayedResultError,
 } from '../Service/DelayedResultError';
-import { ServiceError, isServerError } from '../Service/ServiceError';
-import { fetchWithRetry } from '../Utils/FetchWithRetry';
+import {
+  ServiceError,
+  ThrottledServiceError,
+  isServerError,
+  isThrottledError,
+} from '../Service/ServiceError';
+import { fetchWithRetry, isThrottledResponse } from '../Utils/FetchWithRetry';
 import * as Decode from '../Utils/Json';
 import { alert } from '../Utils/Platform';
 import { pendingPromise } from '../Utils/PromiseUtils';
@@ -230,8 +235,12 @@ export const ServiceBase = (serviceUrl: string) => {
     );
   }
 
-  async function submitErrorIfNot500(error: unknown, extra?: any): Promise<void> {
-    if (isServerError(error)) return;
+  async function submitErrorIfNot500(
+    error: unknown,
+    extra?: any
+  ): Promise<void> {
+    // Throttling is the server working as designed, not a client bug.
+    if (isServerError(error) || isThrottledError(error)) return;
     return submitError(getTypedError(error), extra);
   }
 
@@ -313,6 +322,16 @@ export const ServiceBase = (serviceUrl: string) => {
           // further updates to the UI.
           if (_isInvalidating) {
             return pendingPromise as Promise<T>;
+          }
+
+          // fetchWithRetry has already waited out and retried throttling; a
+          // throttled response here means it gave up.
+          if (isThrottledResponse(response)) {
+            throw new ThrottledServiceError(
+              text,
+              response.status,
+              response.headers.get('x-log-marker') || uuid()
+            );
           }
 
           // FIXME Get uuid from response header when available
