@@ -1,8 +1,8 @@
 import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
-import { DatasetTypeConfig, FileInputConfig } from 'ud/config';
-import { FileRef, filterNullish, testFileRequired } from 'ud/utils';
-import { Consumer, Nullable, Possible } from 'ud/utils/types';
+import { DatasetTypeConfig, FileInputConfig } from 'ud-config';
+import { FileRef, filterNullish, testFileRequired } from 'ud-utils';
+import { Consumer, Nullable, Possible } from 'ud-utils/types';
 import { useFormContext } from '../../../forms';
 import { useWorkspaceContext } from '../../../workspace-context';
 import { LabelInputPair } from '../../form-common';

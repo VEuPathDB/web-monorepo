@@ -1,9 +1,9 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import lodash from 'lodash';
 import React, { useMemo } from 'react';
-import { DatasetFormConfig } from 'ud/config';
-import { FileRefMap, JsonPathBuilder, newTextLengthTest } from 'ud/utils';
-import { Consumer, Possible, Runnable } from 'ud/utils/types';
+import { DatasetFormConfig } from 'ud-config';
+import { FileRefMap, JsonPathBuilder, newTextLengthTest } from 'ud-utils';
+import { Consumer, Possible, Runnable } from 'ud-utils/types';
 import { FIELD_NAME_DATA_PROP_FILE, useFormContext } from '../../../forms';
 import { LabelInputPair, SubmittableState, UploadButton } from '../../form-common';
 import { DatasetDependencies } from './DatasetDependencies';

@@ -4,9 +4,9 @@ import { DatasetDetails } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import React, { ReactElement, useState } from 'react';
-import { isNonEmptyString } from 'ud/utils';
-import { Nullable } from 'ud/utils/types';
-import { projectId } from 'ud/window-context';
+import { isNonEmptyString } from 'ud-utils';
+import { Nullable } from 'ud-utils/types';
+import { projectId } from 'window-context';
 import { BigwigGBrowseUploader } from '../gbrowse/BigwigGBrowseUploader';
 
 export type TracksProps = {

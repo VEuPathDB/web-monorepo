@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
-import { DataNoun } from 'ud/config';
-import { Runnable } from 'ud/utils/types';
+import { DataNoun } from 'ud-config';
+import { Runnable } from 'ud-utils/types';
 import { TableRow } from '../table';
 import { NoDatasetsMessage } from './NoDatasetsMessage';
 

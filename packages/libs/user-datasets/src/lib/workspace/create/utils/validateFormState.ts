@@ -1,6 +1,6 @@
 import { PartialDatasetPostDetails, ServiceInformation } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
-import { DatasetFormConfig } from 'ud/config';
+import { DatasetFormConfig } from 'ud-config';
 import {
   FileRefMap,
   FileRefs,
@@ -13,8 +13,8 @@ import {
   SAMPLE_INFO_MAX_BYTES,
   using,
   utf8ByteLength,
-} from 'ud/utils';
-import { ReadonlyRecord } from 'ud/utils/types';
+} from 'ud-utils';
+import { ReadonlyRecord } from 'ud-utils/types';
 
 /**
  * Validate the upload form state, performing basic checks that the user has

@@ -1,6 +1,6 @@
 import { IconAlt as Icon } from '@veupathdb/wdk-client/lib/Components';
 import React from 'react';
-import { formatFileSize } from 'ud/utils';
+import { formatFileSize } from 'ud-utils';
 
 export type QuotaUsageProps = {
   readonly totalDataSize: number;

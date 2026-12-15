@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Runnable, Thruple } from 'ud/utils/types';
+import { Runnable, Thruple } from 'ud-utils/types';
 
 /**
  * Wrapper around React's `useState` for boolean values that returns separate

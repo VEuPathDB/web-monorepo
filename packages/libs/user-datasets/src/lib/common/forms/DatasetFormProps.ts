@@ -1,5 +1,5 @@
-import { DatasetFormConfig } from 'ud/config';
-import { Runnable } from 'ud/utils/types';
+import { DatasetFormConfig } from 'ud-config';
+import { Runnable } from 'ud-utils/types';
 
 export type DatasetFormProps = {
   readonly formConfig: DatasetFormConfig;

@@ -1,1 +1,1 @@
-export * from './DatasetFileTable';
+export { DatasetFileTable, type Props as DatasetFileTableProps } from './DatasetFileTable';

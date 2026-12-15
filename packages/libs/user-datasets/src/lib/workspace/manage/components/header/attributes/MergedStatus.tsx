@@ -1,18 +1,18 @@
 import Icon from '@veupathdb/coreui/lib/components/Mesa/Components/Icon';
-import { DatasetDetails } from '@veupathdb/vdi-client';
+import { StatusInfo } from '@veupathdb/vdi-client';
 import React, { ReactElement, useMemo } from 'react';
-import { computeDatasetStatus } from '../../../../../common/components/DatasetStatus';
-import { VdiBundle } from '../../../../../common/workspace-context';
+import { computeDatasetStatus } from 'ud-common/components/DatasetStatus';
+import { VdiBundle } from 'ud-common/workspace-context';
 import { Attribute } from './Attribute';
 
 export type UnifiedStatusProps = {
-  readonly dataset: DatasetDetails;
+  readonly status: StatusInfo;
   readonly dataNoun: string;
   readonly vdiMetadata: VdiBundle;
 };
 
 export const UnifiedStatus = ({
-  dataset: { status },
+  status,
   dataNoun,
   vdiMetadata: {
     serviceInfo: {
@@ -24,7 +24,7 @@ export const UnifiedStatus = ({
 }: UnifiedStatusProps): ReactElement => {
   const statusContent = useMemo(
     () => computeDatasetStatus(status, dataNoun, reconciler),
-    [status, reconciler, dataNoun]
+    [status, reconciler, dataNoun],
   );
 
   return (

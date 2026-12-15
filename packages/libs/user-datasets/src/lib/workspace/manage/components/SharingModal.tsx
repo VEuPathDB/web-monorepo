@@ -1,9 +1,9 @@
 import { DatasetDetails, DatasetId, WdkUserId } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { UserDatasetSharingModal } from 'ud/common/components';
-import { useWorkspaceContext } from 'ud/common/workspace-context';
-import { BiConsumer, Runnable } from 'ud/utils/types';
+import { UserDatasetSharingModal } from 'ud-common/components';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { BiConsumer, Runnable } from 'ud-utils/types';
 import { initState, ShareOffer, useShareState } from '../redux';
 
 export type Props = {

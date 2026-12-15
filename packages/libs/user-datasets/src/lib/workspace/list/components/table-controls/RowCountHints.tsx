@@ -1,5 +1,5 @@
 import React from 'react';
-import { DataNoun } from 'ud/config';
+import { DataNoun } from 'ud-config';
 
 export type RowCountHintsProps = {
   readonly totalRowCount: number;

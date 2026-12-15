@@ -1,5 +1,5 @@
 import React, { ReactElement, useCallback } from 'react';
-import { CoreInputConfigs } from 'ud/config';
+import { CoreInputConfigs } from 'ud-config';
 import {
   FileRefs,
   getSamplesDescription,
@@ -8,7 +8,7 @@ import {
   testNonBlank,
   using,
   utf8ByteLength,
-} from 'ud/utils';
+} from 'ud-utils';
 import { useFormContext } from '../../../forms';
 import { LabelInputPair } from '../../form-common';
 

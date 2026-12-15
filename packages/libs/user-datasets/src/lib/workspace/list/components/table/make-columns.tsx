@@ -6,10 +6,10 @@ import { Link, SaveableTextEditor } from '@veupathdb/wdk-client/lib/Components';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React from 'react';
 import { Dispatch } from 'redux';
-import { DatasetStatus, DateTime } from 'ud/common/components';
-import { DataNoun } from 'ud/config';
-import { formatFileSize } from 'ud/utils';
-import { projectId } from 'ud/window-context';
+import { DatasetStatus, DateTime } from 'ud-common/components';
+import { DataNoun } from 'ud-config';
+import { formatFileSize } from 'ud-utils';
+import { projectId } from 'window-context';
 import { updateDataset } from '../../redux';
 import { TableRow } from './TableRow';
 

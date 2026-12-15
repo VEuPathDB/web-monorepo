@@ -1,7 +1,7 @@
 import { DatasetId, isVdiError, ServiceError } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import Lodash from 'lodash';
-import { States, vdiThunk, WriteActionState } from 'ud/utils';
+import { States, vdiThunk, WriteActionState } from 'ud-utils';
 
 export type State = WriteActionState<ReadonlyArray<ServiceError>>;
 

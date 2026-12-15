@@ -4,12 +4,12 @@ import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectC
 import React, { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useRouteMatch } from 'react-router-dom';
-import { DeleteButton, GrantAccessButton } from 'ud/common/components';
-import { useCurrentUser, useToggle } from 'ud/common/hooks';
-import { useWorkspaceContext } from 'ud/common/workspace-context';
-import { RequestStatus } from 'ud/utils';
-import { BiConsumer, Consumer, Predicate, Runnable } from 'ud/utils/types';
-import { projectId } from 'ud/window-context';
+import { DeleteButton, GrantAccessButton } from 'ud-common/components';
+import { useCurrentUser, useToggle } from 'ud-common/hooks';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { RequestStatus } from 'ud-utils';
+import { BiConsumer, Consumer, Predicate, Runnable } from 'ud-utils/types';
+import { projectId } from 'window-context';
 import {
   EmptyMessage,
   filterRows,

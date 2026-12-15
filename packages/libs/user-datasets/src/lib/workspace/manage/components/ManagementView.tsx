@@ -1,26 +1,32 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
-import React, { JSXElementConstructor } from 'react';
-import { DatasetFileTable } from 'ud/common/components/file-table';
+import { DatasetId, FileIndex, VdiClient } from '@veupathdb/vdi-client';
+import React, { JSXElementConstructor, ReactElement } from 'react';
+import { DatasetFileTable } from 'ud-common/components/file-table';
 import { ManagementViewHeader, ManagementViewHeaderProps } from './header';
 
-export type ManagementViewProps = {
-  readonly dataset: DatasetDetails;
-  readonly modal?: JSXElementConstructor<any>;
+export type Props = {
+  readonly datasetId: DatasetId;
+  readonly datasetFiles: FileIndex;
+  readonly vdi: VdiClient;
   readonly postfixSections?: JSXElementConstructor<any>;
-} & ManagementViewHeaderProps;
+}
+  & ManagementViewHeaderProps;
 
 export const ManagementView = ({
-  dataset,
-  modal: Modal,
   postfixSections: Postfix,
+  datasetId,
+  datasetFiles,
+  vdi,
   ...props
-}: ManagementViewProps): React.ReactElement => {
-  return (
-    <div className="dataset-management">
-      <ManagementViewHeader dataset={dataset} {...props} />
-      <DatasetFileTable datasetId={dataset.datasetId} datasetFiles={dataset.files} />
-      {Postfix && <Postfix />}
-      {Modal && <Modal />}
-    </div>
-  );
-};
+}: Props): ReactElement => (
+  <div className="dataset-management">
+    <ManagementViewHeader {...props} />
+
+    <DatasetFileTable
+      datasetId={datasetId}
+      datasetFiles={datasetFiles}
+      vdi={vdi}
+    />
+
+    {Postfix && <Postfix />}
+  </div>
+);

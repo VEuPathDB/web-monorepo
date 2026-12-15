@@ -1,6 +1,6 @@
 import React, { ChangeEvent, MutableRefObject, ReactElement } from 'react';
-import { JsonPathBuilder, takeIf } from 'ud/utils';
-import { BiConsumer, Nullable } from 'ud/utils/types';
+import { JsonPathBuilder, takeIf } from 'ud-utils';
+import { BiConsumer, Nullable } from 'ud-utils/types';
 
 export type Setter = BiConsumer<number, ChangeEvent<HTMLInputElement>>;
 

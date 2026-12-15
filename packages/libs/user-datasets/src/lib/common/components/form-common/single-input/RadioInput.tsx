@@ -1,5 +1,5 @@
 import React, { ChangeEvent, ReactElement } from 'react';
-import { baseInputProps, BaseProps } from 'ud/common/components/form-common/single-input/BaseProps';
+import { baseInputProps, BaseProps } from 'ud-common/components/form-common/single-input/BaseProps';
 
 export type RadioProps = BaseProps<ChangeEvent<HTMLInputElement>, 'radio', HTMLInputElement>
   & {

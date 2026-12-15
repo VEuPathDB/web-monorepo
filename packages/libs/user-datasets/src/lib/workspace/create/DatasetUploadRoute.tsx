@@ -2,8 +2,8 @@ import WdkRoute from '@veupathdb/wdk-client/lib/Core/WdkRoute';
 import { isEmpty } from 'lodash';
 import React, { CSSProperties, ReactElement, useCallback, useMemo } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { DatasetFormConfigurators, DatasetTypeConfig } from 'ud/config';
-import { Tuple } from 'ud/utils/types';
+import { DatasetFormConfigurators, DatasetTypeConfig } from 'ud-config';
+import { Tuple } from 'ud-utils/types';
 import { DatasetUploadController } from './DatasetUploadController';
 
 export const UserDatasetRoutes = {

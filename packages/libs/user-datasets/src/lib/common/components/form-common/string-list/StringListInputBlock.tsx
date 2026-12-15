@@ -1,8 +1,8 @@
 import { isString, noop } from 'lodash';
 import React, { ReactElement, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { InputList, Setter } from 'ud/common/components/form-common/string-list/InputList';
-import { ifDefined, isNonEmpty, JsonPathBuilder, replaceElement } from 'ud/utils';
-import { Consumer, Possible, Producer } from 'ud/utils/types';
+import { InputList, Setter } from 'ud-common/components/form-common/string-list/InputList';
+import { ifDefined, isNonEmpty, JsonPathBuilder, replaceElement } from 'ud-utils';
+import { Consumer, Possible, Producer } from 'ud-utils/types';
 import { AddRowButton } from '../AddRowButton';
 import { FieldHelpText } from '../FieldHelpText';
 

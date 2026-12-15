@@ -1,6 +1,6 @@
 import React, { ButtonHTMLAttributes, ReactElement } from 'react';
-import { isNonBlank } from 'ud/utils';
-import { Runnable } from 'ud/utils/types';
+import { isNonBlank } from 'ud-utils';
+import { Runnable } from 'ud-utils/types';
 
 export type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   readonly onClick: Runnable;

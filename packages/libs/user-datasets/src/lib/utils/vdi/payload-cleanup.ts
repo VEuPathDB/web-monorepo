@@ -7,9 +7,9 @@ import {
 import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { isEmpty } from 'lodash';
-import { extractPublicationId } from 'ud/common/services/citation-lookup';
-import { hasValues, ifDefined, ifPresent, isNonBlank, isNonEmpty, requireValue, takeIf, takeUnless } from 'ud/utils';
-import { projectId } from 'ud/window-context';
+import { extractPublicationId } from 'ud-common/services/citation-lookup';
+import { hasValues, ifDefined, ifPresent, isNonBlank, isNonEmpty, requireValue, takeIf, takeUnless } from 'ud-utils';
+import { projectId } from 'window-context';
 import { Mutable, Optional, Possible } from '../types';
 
 // region Full Submission Payload

@@ -10,7 +10,7 @@ import { IconAlt as Icon, Link } from '@veupathdb/wdk-client/lib/Components';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React, { ReactElement } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { projectId } from 'ud/window-context';
+import { projectId } from 'window-context';
 import { useWorkspaceContext } from '../workspace-context';
 
 type DatasetInfo = Pick<

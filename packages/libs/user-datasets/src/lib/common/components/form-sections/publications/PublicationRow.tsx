@@ -1,10 +1,10 @@
 import { Publication, PublicationType } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { ReactElement, useCallback, useEffect, useRef, useState } from 'react';
-import { DocumentObjectIdentifiers } from 'ud/common/services/citation-lookup/doi-query';
-import { PubMedIDs } from 'ud/common/services/citation-lookup/pmid-query';
-import { ifDefined, isNonBlank, JsonPathBuilder } from 'ud/utils';
-import { BiConsumer, Predicate } from 'ud/utils/types';
+import { DocumentObjectIdentifiers } from 'ud-common/services/citation-lookup/doi-query';
+import { PubMedIDs } from 'ud-common/services/citation-lookup/pmid-query';
+import { ifDefined, isNonBlank, JsonPathBuilder } from 'ud-utils';
+import { BiConsumer, Predicate } from 'ud-utils/types';
 import { CitationLookupResult, lookupCitation, resemblesPublicationId } from '../../../services/citation-lookup';
 import { LabelInputPair, TextInputProps } from '../../form-common';
 import { CitationLine } from './CitationLine';

@@ -5,14 +5,13 @@ import NotFound from '@veupathdb/wdk-client/lib/Views/NotFound/NotFound';
 import React, { JSXElementConstructor, ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory, useLocation, useRouteMatch } from 'react-router-dom';
-import { useToggle } from 'ud/common/hooks';
-import { useWorkspaceContext } from 'ud/common/workspace-context';
-import { DatasetTypeConfig } from 'ud/config';
-import { findDatasetTypeConfig, ifDefined, isNonEmpty, promotedTypeConfigs, RequestStatus } from 'ud/utils';
-import { Nullable, Optional, Possible } from 'ud/utils/types';
-import { projectId } from 'ud/window-context';
+import { useToggle } from 'ud-common/hooks';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { DatasetTypeConfig } from 'ud-config';
+import { findDatasetTypeConfig, ifDefined, isNonEmpty, promotedTypeConfigs, RequestStatus, States } from 'ud-utils';
+import { Nullable, Optional, Possible } from 'ud-utils/types';
+import { projectId } from 'window-context';
 import { UpdateFormController } from '../update/UpdateFormController';
-import { fetchDataset } from 'ud/workspace/manage/redux/fetch-dataset';
 import { BigwigPostfixSections } from './components/bigwig';
 import { AllDatasetsLink } from './components/header/AllDatasetsLink';
 import { MakePublicModal } from './components/MakePublicModal';
@@ -20,6 +19,7 @@ import { ManagementView } from './components/ManagementView';
 import { DatasetSharingModalWrapper } from './components/SharingModal';
 import { useDatasetFetchState, useDatasetSearchFetchState } from './ManagementViewHooks';
 import { CommunityPromotability } from './model';
+import { fetchDataset } from './redux/fetch-dataset';
 
 export type ManagementViewControllerProps = {
   /**
@@ -61,7 +61,7 @@ export const ManagementViewController = ({
 
   const datasetFetch = useDatasetFetchState();
 
-  const dataset = datasetFetch.status === RequestStatus.Success
+  const dataset = States.isSuccess(datasetFetch)
     ? datasetFetch.result
     : undefined;
 
@@ -88,9 +88,8 @@ export const ManagementViewController = ({
   const handleDelete = useCallback(
     () => {
       if (dataset)
-        deleteDataset(vdi.client, isOwner, singularDataNoun, dataset).then(() =>
-          dispatch(transitionToInternalPage(baseUrl)),
-        );
+        deleteDataset(vdi.client, isOwner, singularDataNoun, dataset)
+          .then(() => dispatch(transitionToInternalPage(baseUrl)));
     },
     [vdi.client, dataset, isOwner, singularDataNoun, baseUrl, dispatch],
   );
@@ -176,7 +175,9 @@ export const ManagementViewController = ({
       <ManagementView
         includeAllLink={showAllDatasetsLink}
         includeDatasetName={showDatasetNameAttribute}
-        dataset={dataset}
+        datasetId={dataset.datasetId}
+        vdi={vdi.client}
+        datasetFiles={dataset.files}
         userIsOwner={isOwner}
         isEditable={vdiTypeConfig != null}
         isInstalled={isInstalled}

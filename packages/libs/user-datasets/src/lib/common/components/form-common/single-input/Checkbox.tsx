@@ -1,5 +1,5 @@
 import React, { ChangeEvent, ReactElement, useCallback } from 'react';
-import { Consumer, Predicate } from 'ud/utils/types';
+import { Consumer, Predicate } from 'ud-utils/types';
 import { baseInputProps, BaseProps } from './BaseProps';
 
 export type Props = BaseProps<boolean, 'checkbox', HTMLInputElement> & {

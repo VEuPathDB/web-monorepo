@@ -1,5 +1,5 @@
-import { IllegalStateError } from 'ud/utils';
-import { AsyncFunc, Func } from 'ud/utils/types';
+import { IllegalStateError } from 'ud-utils';
+import { AsyncFunc, Func } from 'ud-utils/types';
 import { CitationLookupResult } from './CitationLookupResult';
 
 export type CitationQuery = {

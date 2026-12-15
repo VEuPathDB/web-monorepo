@@ -1,8 +1,8 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import React, { ReactElement } from 'react';
-import { useWorkspaceContext } from '../../../../../common/workspace-context';
-import { Possible } from '../../../../../utils/types';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { Possible } from 'ud-utils/types';
+import { useDatasetDetails } from '../../../redux';
 import { AvailableSearches } from './AvailableSearches';
 import { CreationTimestamp } from './CreationTimestamp';
 import { DatasetDescription } from './DatasetDescription';
@@ -20,8 +20,6 @@ import { ViewLink } from './ViewLink';
 import { Visibility } from './Visibility';
 
 export type AttributeListProps = {
-  readonly dataset: DatasetDetails;
-
   readonly includeDatasetName: boolean;
   readonly isInstalled: boolean;
   readonly userIsOwner: boolean;
@@ -30,13 +28,17 @@ export type AttributeListProps = {
 };
 
 export const AttributeList = ({
-  dataset,
   includeDatasetName,
   isInstalled,
   questions,
   userIsOwner,
 }: AttributeListProps): ReactElement => {
   const { dataNoun, managementViewTitle, vdi } = useWorkspaceContext();
+  const dataset = useDatasetDetails();
+
+  if (!dataset) {
+    return <></>;
+  }
 
   return (
     <dl className="attribute-list">
@@ -44,7 +46,7 @@ export const AttributeList = ({
         <DatasetName datasetName={dataset.name} attributeLabel={managementViewTitle} />
       )}
 
-      <UnifiedStatus dataset={dataset} dataNoun={dataNoun.singular} vdiMetadata={vdi} />
+      <UnifiedStatus status={dataset.status} dataNoun={dataNoun.singular} vdiMetadata={vdi} />
       <EdaLinkout dataset={dataset} />
       <AvailableSearches dataset={dataset} questions={questions} />
       <ViewLink dataset={dataset} isInstalled={isInstalled} />

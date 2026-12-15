@@ -7,8 +7,8 @@
  */
 
 import { omit } from 'lodash';
-import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from 'ud/common/forms';
-import { FileRefMap, FileRefs, getSamplesDescription } from 'ud/utils';
+import { FIELD_NAME_DATA_FILE, FIELD_NAME_SAMPLE_INFO } from 'ud-common/forms';
+import { FileRefMap, FileRefs, getSamplesDescription } from 'ud-utils';
 
 /** Cap on sample-info size, mirroring the wrangler plugin's own check. */
 export const SAMPLE_INFO_MAX_BYTES = 100000;

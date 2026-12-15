@@ -1,9 +1,9 @@
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React, { ReactElement } from 'react';
 import { Link, useRouteMatch } from 'react-router-dom';
-import { DatasetTypeConfig } from 'ud/config';
-import { DataTypes } from 'ud/utils';
-import { projectId } from 'ud/window-context';
+import { DatasetTypeConfig } from 'ud-config';
+import { DataTypes } from 'ud-utils';
+import { projectId } from 'window-context';
 
 import './UploadFormMenu.scss';
 

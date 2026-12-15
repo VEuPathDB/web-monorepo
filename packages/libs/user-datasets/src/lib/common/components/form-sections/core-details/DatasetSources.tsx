@@ -1,8 +1,8 @@
 import { DatasetSource, emptySource, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { useCallback } from 'react';
-import { JsonPathBuilder, replaceElement, testNonBlank } from 'ud/utils';
-import { BiConsumer, Consumer } from 'ud/utils/types';
+import { JsonPathBuilder, replaceElement, testNonBlank } from 'ud-utils';
+import { BiConsumer, Consumer } from 'ud-utils/types';
 import { useFormContext } from '../../../forms';
 import { AddRowButton, InputBlock, LabelInputPair, TextInputProps, YesNoToggle } from '../../form-common';
 

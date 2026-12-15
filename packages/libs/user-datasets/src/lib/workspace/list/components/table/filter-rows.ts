@@ -1,4 +1,4 @@
-import { using } from 'ud/utils';
+import { using } from 'ud-utils';
 import { TableRow } from './TableRow';
 
 export const filterRows = (

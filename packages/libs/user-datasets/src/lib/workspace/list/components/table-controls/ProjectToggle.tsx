@@ -1,7 +1,7 @@
 import { Checkbox } from '@veupathdb/wdk-client/lib/Components';
 import React from 'react';
-import { DataNoun } from 'ud/config';
-import { Consumer } from 'ud/utils/types';
+import { DataNoun } from 'ud-config';
+import { Consumer } from 'ud-utils/types';
 
 export type ProjectToggleProps = {
   readonly dataNoun: DataNoun;

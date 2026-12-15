@@ -2,8 +2,8 @@ import { NotFoundController } from '@veupathdb/wdk-client/lib/Controllers';
 import { isEmpty } from 'lodash';
 import React, { ReactElement, useMemo } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { configureFormProps, DatasetFormConfigurators, DatasetTypeConfig } from 'ud/config';
-import { DataTypes, findDatasetTypeConfig, ifDefined } from 'ud/utils';
+import { configureFormProps, DatasetFormConfigurators, DatasetTypeConfig } from 'ud-config';
+import { DataTypes, findDatasetTypeConfig, ifDefined } from 'ud-utils';
 import { UploadTypeMenu } from './type-selection';
 import { NewDatasetFormController } from './upload-form';
 

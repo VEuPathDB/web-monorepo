@@ -1,9 +1,9 @@
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { SharableDataset, ShareCallback, UnshareCallback, UserDatasetSharingModal } from 'ud/common/components';
-import { DataNoun } from 'ud/config';
-import { Consumer, Runnable } from 'ud/utils/types';
+import { SharableDataset, ShareCallback, UnshareCallback, UserDatasetSharingModal } from 'ud-common/components';
+import { DataNoun } from 'ud-config';
+import { Consumer, Runnable } from 'ud-utils/types';
 import { useShareState } from '../hooks';
 import { Share, Update } from '../redux';
 

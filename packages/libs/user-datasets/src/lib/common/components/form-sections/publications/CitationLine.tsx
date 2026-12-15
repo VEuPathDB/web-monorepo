@@ -1,5 +1,5 @@
 import { CSSProperties, ReactElement } from 'react';
-import { ifPresent } from 'ud/utils';
+import { ifPresent } from 'ud-utils';
 import { CitationResult } from './CitationResult';
 import { collapseStatus, StatusTuple } from './utils';
 

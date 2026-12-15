@@ -1,6 +1,6 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import React, { ReactElement } from 'react';
-import { JsonPathBuilder } from 'ud/utils';
+import { JsonPathBuilder } from 'ud-utils';
 import { useFormContext } from '../../../forms';
 import { InputBlock, LabelInputPair } from '../../index';
 

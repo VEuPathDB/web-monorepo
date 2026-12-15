@@ -1,5 +1,5 @@
 import { InferAction } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
-import { States } from 'ud/utils';
+import { States } from 'ud-utils';
 import * as Delete from './delete-datasets';
 import * as Fetch from './fetch-datasets';
 import * as Share from './share-datasets';

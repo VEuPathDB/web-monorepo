@@ -4,9 +4,9 @@ import { DatasetDependency, DatasetDetails } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { DataNoun } from 'ud/config';
-import { StateSlice } from 'ud/store';
-import { projectId } from 'ud/window-context';
+import { DataNoun } from 'ud-config';
+import { StateSlice } from 'ud-store';
+import { projectId } from 'window-context';
 
 export type CompatibilityProps = {
   readonly dataNoun: DataNoun;

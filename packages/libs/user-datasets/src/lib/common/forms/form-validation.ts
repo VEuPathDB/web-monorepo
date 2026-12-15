@@ -1,8 +1,8 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import { RefObject } from 'react';
-import { DatasetFormConfig } from 'ud/config';
-import { isNonEmpty } from 'ud/utils';
+import { DatasetFormConfig } from 'ud-config';
+import { isNonEmpty } from 'ud-utils';
 
 export const isDatasetFormValid = (
   metadata: PartialDatasetPostDetails,

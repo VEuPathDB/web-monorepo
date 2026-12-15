@@ -5,15 +5,15 @@ import { AttributeList, AttributeListProps } from './attributes';
 
 export type ManagementViewHeaderProps = {
   readonly includeAllLink: boolean;
-} & AttributeListProps &
-  DatasetActionsProps;
+}
+  & AttributeListProps
+  & DatasetActionsProps;
 
 export const ManagementViewHeader = (props: ManagementViewHeaderProps) => (
   <section id="dataset-header">
     {props.includeAllLink && <AllDatasetsLink />}
     <div className="header">
       <AttributeList
-        dataset={props.dataset}
         includeDatasetName={props.includeDatasetName}
         isInstalled={props.isInstalled}
         questions={props.questions}
