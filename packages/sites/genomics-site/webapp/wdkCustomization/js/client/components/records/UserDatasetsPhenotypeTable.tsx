@@ -1,6 +1,8 @@
 import React, { ComponentType, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AttributeValue,
+  RecordInstance,
   TableField,
   TableValue,
 } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
@@ -10,6 +12,7 @@ type Row = Record<string, AttributeValue>;
 interface Props {
   value: TableValue;
   table: TableField;
+  record: RecordInstance;
   DefaultComponent: ComponentType<Record<string, unknown>>;
   [key: string]: unknown;
 }
@@ -30,7 +33,8 @@ function text(v: AttributeValue | undefined): string {
  * variables and their values for this gene.
  */
 export function UserDatasetsPhenotypeTable(props: Props) {
-  const { value, table, DefaultComponent } = props;
+  const { value, table, record, DefaultComponent } = props;
+  const geneId = record.id.find((pk) => pk.name === 'source_id')?.value;
 
   const datasetRows = useMemo(() => {
     const seen = new Set<string>();
@@ -59,29 +63,39 @@ export function UserDatasetsPhenotypeTable(props: Props) {
     () =>
       function PhenotypeVariablesChildRow(childProps: { rowData: Row }) {
         const datasetId = text(childProps.rowData.dataset_id);
+        const datasetName = text(childProps.rowData.dataset_name);
         const variables = value.filter(
           (row) => text(row.dataset_id) === datasetId
         );
         return (
-          <table className="wdk-DataTable">
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              {variables.map((row, i) => (
-                <tr key={i}>
-                  <td>{text(row.variable_display_name)}</td>
-                  <td>{text(row.value)}</td>
+          <>
+            <h4>
+              {variables.length === 1 ? 'Phenotype' : 'Phenotypes'} for {geneId}{' '}
+              in{' '}
+              <Link to={`/record/userdataset/EDAUD_${datasetId}`}>
+                {datasetName}
+              </Link>
+            </h4>
+            <table className="wdk-DataTable">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Value</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {variables.map((row, i) => (
+                  <tr key={i}>
+                    <td>{text(row.variable_display_name)}</td>
+                    <td>{text(row.value)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         );
       },
-    [value]
+    [value, geneId]
   );
 
   return (
