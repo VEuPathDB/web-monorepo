@@ -9,6 +9,8 @@ import {
   isServerError,
   isClientError,
   isInputError,
+  isThrottledError,
+  THROTTLED_MESSAGE,
 } from '../Service/ServiceError';
 import {
   ValidationBundle,
@@ -44,6 +46,18 @@ export type WdkError = Error &
   );
 
 export function getTypedError(error: unknown, info?: unknown): WdkError {
+  // Checked first: a throttled 503 would otherwise read "Internal server error",
+  // and a throttled 429 would show only the server's raw rejection text.
+  // The constant, not error.message: _fetchJson appends the request URL to it.
+  if (isThrottledError(error))
+    return {
+      name: error.name,
+      type: 'client',
+      message: THROTTLED_MESSAGE,
+      id: error.logMarker,
+      error,
+      info,
+    };
   if (isServerError(error))
     return {
       name: error.name,

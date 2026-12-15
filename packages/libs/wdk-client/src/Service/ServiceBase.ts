@@ -7,7 +7,12 @@ import {
   DelayedResultError,
   isDelayedResultError,
 } from '../Service/DelayedResultError';
-import { ServiceError, isServerError } from '../Service/ServiceError';
+import {
+  ServiceError,
+  isServerError,
+  isThrottledError,
+  throttledErrorFromResponse,
+} from '../Service/ServiceError';
 import { fetchWithRetry } from '../Utils/FetchWithRetry';
 import * as Decode from '../Utils/Json';
 import { alert } from '../Utils/Platform';
@@ -230,8 +235,12 @@ export const ServiceBase = (serviceUrl: string) => {
     );
   }
 
-  async function submitErrorIfNot500(error: unknown, extra?: any): Promise<void> {
-    if (isServerError(error)) return;
+  async function submitErrorIfNot500(
+    error: unknown,
+    extra?: any
+  ): Promise<void> {
+    // Throttling is the server working as designed, not a client bug.
+    if (isServerError(error) || isThrottledError(error)) return;
     return submitError(getTypedError(error), extra);
   }
 
@@ -315,6 +324,11 @@ export const ServiceBase = (serviceUrl: string) => {
             return pendingPromise as Promise<T>;
           }
 
+          // fetchWithRetry has already waited out and retried throttling; a
+          // throttled response here means it gave up.
+          const throttledError = throttledErrorFromResponse(response, text);
+          if (throttledError) throw throttledError;
+
           // FIXME Get uuid from response header when available
           throw new ServiceError(
             `Cannot ${method.toUpperCase()} ${url} (${response.status})`,
@@ -366,11 +380,18 @@ export const ServiceBase = (serviceUrl: string) => {
       .then((storeConfig) => {
         if (storeConfig == null) {
           return fetchWithRetry(1, serviceUrl)
-            .then((response) => {
+            .then(async (response) => {
               if (!response.ok) {
                 console.error(
                   `Fetching ${serviceUrl} failed for _initializeStore: ${response.statusText}`
                 );
+                // Throttled even after retrying: surface the plain "server
+                // busy" error, which is not reported to /client-errors.
+                const throttledError = throttledErrorFromResponse(
+                  response,
+                  await response.text()
+                );
+                if (throttledError) throw throttledError;
                 throw new Error('Failed to initialize service');
               }
               return response.json();

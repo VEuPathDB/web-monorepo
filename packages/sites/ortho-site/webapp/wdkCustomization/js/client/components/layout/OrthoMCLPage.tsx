@@ -12,6 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Link } from '@veupathdb/wdk-client/lib/Components';
 import { Props } from '@veupathdb/wdk-client/lib/Components/Layout/Page';
 import { ReduxNotificationHandler } from '@veupathdb/wdk-client/lib/Components/Notifications';
+import { ThrottleNotification } from '@veupathdb/wdk-client/lib/Components/ThrottleNotification';
 import { ErrorBoundary } from '@veupathdb/wdk-client/lib/Controllers';
 import { RootState } from '@veupathdb/wdk-client/lib/Core/State/Types';
 import { makeClassNameHelper } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
@@ -121,6 +122,7 @@ export const OrthoMCLPage: FunctionComponent<Props> = (props) => {
         }}
       >
         <OrthoMCLSnackbarProvider styleProps={snackbarStyleProps}>
+          <ThrottleNotification />
           <ReduxNotificationHandler>
             <div className={cx('RootContainer', props.classNameModifier)}>
               <ErrorBoundary>
