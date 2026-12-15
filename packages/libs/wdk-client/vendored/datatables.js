@@ -26305,7 +26305,7 @@ var _saveAs = (function(view) {
 							}), fs_error);
 						}), fs_error);
 					};
-					dir.getFile(name, {forEmptyRequest: false}, abortable(function(file) {
+					dir.getFile(name, {create: false}, abortable(function(file) {
 						// delete file if it already exists
 						file.remove();
 						save();
