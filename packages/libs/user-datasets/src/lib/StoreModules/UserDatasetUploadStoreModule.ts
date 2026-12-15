@@ -57,12 +57,19 @@ export interface State {
   readonly uploadProgress?: { progress: number | null };
 }
 
+const initState = (): State => ({
+  formState: DefaultDatasetFormState,
+  badUploadMessages: undefined,
+  badAllUploadsActionMessage: undefined,
+  uploadProgress: undefined,
+});
+
 export type BadUpload =
   | { type: 400; message: string }
   | { type: 422; errors: vdi.ValidationErrors }
   | { type: 500; message: string };
 
-export function reduce(state: State = {}, action: upload.Action | form.Action): State {
+export function reduce(state: State = initState(), action: upload.Action | form.Action): State {
   switch (action.type) {
 
     case form.overwriteMetaField.type:

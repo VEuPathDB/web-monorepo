@@ -25,7 +25,7 @@ import {
 import { isEmpty } from 'lodash';
 import { assertIsVdiCompatibleWdkService } from '../../Service/utils/compatibility';
 import { submitNewDataset } from '../../Service/Datasets';
-import { createValidationError } from '../../Service/Model/constructors';
+import { createValidationError, defaultDatasetDetails } from '../../Service/Model/constructors';
 import { useSetDocumentTitle } from '@veupathdb/wdk-client/lib/Utils/ComponentUtils';
 import { cleanDatasetDetails } from '../../Service/Datasets/payload-cleanup';
 import { newDatasetUploads } from '../../Service/Model';
@@ -133,6 +133,7 @@ function submitAction(
       await submitNewDataset({
         service: wdkService.vdi,
         details: {
+          ...defaultDatasetDetails(),
           type: {
             name: formConfig.dataType.name,
             version: formConfig.dataType.version,

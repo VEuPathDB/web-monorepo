@@ -18,11 +18,9 @@ export interface DatasetUploads {
 export function newDatasetUploads(state: DatasetFormState): DatasetUploads {
   return {
     url: state.dataFileUrl,
-    dataFiles: Object.values(state.dataFileSelections).flat(2),
-    documentFiles: Object.values(state.documentFileSelections).flat(2),
-    dataPropertiesFiles: Object.values(state.dataPropertiesFileSelections).flat(
-      2
-    ),
+    dataFiles: Object.values(state.dataFileSelections ?? []).flat(2),
+    documentFiles: Object.values(state.documentFileSelections ?? []).flat(2),
+    dataPropertiesFiles: Object.values(state.dataPropertiesFileSelections ?? []).flat(2),
   };
 }
 
