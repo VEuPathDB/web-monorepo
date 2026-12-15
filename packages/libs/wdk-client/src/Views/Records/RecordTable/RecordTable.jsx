@@ -400,7 +400,7 @@ class RecordTable extends Component {
 RecordTable.propTypes = {
   value: PropTypes.array.isRequired,
   table: PropTypes.object.isRequired,
-  childRow: PropTypes.oneOfType([PropTypes.string, PropTypes.func]),
+  childRow: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]),
   expandedRows: PropTypes.arrayOf(PropTypes.number),
   onExpandedRowsChange: PropTypes.func,
   className: PropTypes.string,
