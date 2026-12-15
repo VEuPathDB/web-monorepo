@@ -73,7 +73,7 @@ export function getSamplesDescription(
   dataFiles: UploadContentMap
 ): Possible<TextUploadContent> {
   return takeIf(
-    ifDefined(dataFiles[SAMPLE_INFO_FIELD_NAME], (files) =>
+    ifDefined(dataFiles?.[SAMPLE_INFO_FIELD_NAME], (files) =>
       ifNotEmpty(files, (it) => it[0])
     ),
     (it) => it?.type === 'text'
