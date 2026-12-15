@@ -1,6 +1,6 @@
 import { Contact } from '@veupathdb/vdi-client';
 import React from 'react';
-import { isBlank, isNonBlank, JsonPathBuilder, newTextLengthTest, resemblesEmail } from '../../../../utils';
+import { isBlank, isNonBlank, JsonPathBuilder, newTextLengthTest, resemblesEmail } from 'ud/utils';
 import { LabelInputPair, TextInputProps } from '../../form-common';
 
 export type Props = {
@@ -65,7 +65,7 @@ const testEmail = ({ disabled, value, required }: TextInputProps): boolean =>
 const testAffiliation = newTextLengthTest(3, 4000);
 const testCountry = newTextLengthTest(3, 200);
 
-export const ContactBlock = (props: Props): React.ReactElement =>{
+export const ContactBlock = (props: Props): React.ReactElement => {
   const { index, contact, updateContact } = props;
 
   const makePath = (key: ContactProp) => props.path.appendToString(key);
@@ -75,7 +75,7 @@ export const ContactBlock = (props: Props): React.ReactElement =>{
   const onChangePart = React.useCallback(
     (k: ContactProp, v: Contact[typeof k]) =>
       updateContact({ ...contact, [k]: v }, index),
-    [contact, updateContact, index]
+    [contact, updateContact, index],
   );
 
   const validationThreshold = determineStrictness(props);

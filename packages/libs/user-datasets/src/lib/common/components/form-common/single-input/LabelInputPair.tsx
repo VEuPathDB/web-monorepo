@@ -1,20 +1,12 @@
-import React, { ChangeEvent, ReactElement, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { FieldHelpText } from '../FieldHelpText';
-import { baseInputProps, BaseProps } from './BaseProps';
+import { BaseProps } from './BaseProps';
 import { Checkbox, Props as CheckboxProps } from './Checkbox';
 import { FileInput, Props as FileInputProps } from './FileInput';
 import { NumberInput, Props as NumberProps } from './NumberInput';
-import { TextArea, Props as TextAreaProps } from './TextArea';
-import { TextInput, Props as TextInputProps } from './TextInput';
-
-type RadioProps = BaseProps<
-  ChangeEvent<HTMLInputElement>,
-  'radio',
-  HTMLInputElement
-> & {
-  readonly value?: string;
-  readonly checked?: boolean;
-};
+import { RadioInput, RadioProps } from './RadioInput';
+import { Props as TextAreaProps, TextArea } from './TextArea';
+import { Props as TextInputProps, TextInput } from './TextInput';
 
 type InputType<E> = E extends BaseProps<any, infer T, any> ? T : never;
 
@@ -105,21 +97,6 @@ function useCustomValidator(props: InputPairProps): boolean {
         return props.validator(props);
     }
   }, [props]);
-}
-
-function RadioInput(props: RadioProps): ReactElement {
-  return (
-    <span className={props.className}>
-      <input
-        {...baseInputProps(props)}
-        type="radio"
-        value={props.value}
-        className={props.className}
-        onChange={props.onChange}
-        checked={props.checked ?? false}
-      />
-    </span>
-  );
 }
 
 function joinClasses(

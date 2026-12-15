@@ -1,7 +1,7 @@
 import { Organism } from '@veupathdb/vdi-client';
 import React, { ReactElement, useMemo } from 'react';
-import { isNonBlank, JsonPathBuilder, newTextLengthTest } from '../../../../utils';
-import { BiConsumer, Consumer, Tuple } from '../../../../utils/types';
+import { isNonBlank, JsonPathBuilder, newTextLengthTest } from 'ud/utils';
+import { BiConsumer, Consumer, Tuple } from 'ud/utils/types';
 import { LabelInputPair } from '../../form-common';
 
 const TEST_ORG_TEXT = newTextLengthTest(3, 128);
@@ -30,7 +30,7 @@ export const OrganismDetailsRow = ({
       species => setOrganism({ ...organism, species }, index),
       strain => setOrganism({ ...organism, strain }, index),
     ],
-    [organism, setOrganism, index]
+    [organism, setOrganism, index],
   );
 
   return (

@@ -1,6 +1,6 @@
 import React, { ChangeEventHandler, CSSProperties, useCallback, useMemo } from 'react';
-import { emptyArray, FileRefList, FileRefs, ifNotEmpty, ifPresent } from '../../../../utils';
-import { Predicate, Runnable } from '../../../../utils/types';
+import { emptyArray, FileRefList, FileRefs, ifNotEmpty, ifPresent } from 'ud/utils';
+import { Predicate, Runnable } from 'ud/utils/types';
 import { BaseProps } from './BaseProps';
 
 export type Props = BaseProps<FileRefList, 'file', HTMLInputElement> & {

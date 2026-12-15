@@ -2,8 +2,8 @@ import { NotFoundController } from '@veupathdb/wdk-client/lib/Controllers';
 import { isEmpty } from 'lodash';
 import React, { ReactElement, useMemo } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { configureFormProps, DatasetFormConfigurators, DatasetTypeConfig } from '../../config';
-import { DataTypes, findDatasetTypeConfig, ifDefined } from '../../utils';
+import { configureFormProps, DatasetFormConfigurators, DatasetTypeConfig } from 'ud/config';
+import { DataTypes, findDatasetTypeConfig, ifDefined } from 'ud/utils';
 import { UploadTypeMenu } from './type-selection';
 import { NewDatasetFormController } from './upload-form';
 
@@ -27,7 +27,7 @@ const SingleTypeUpload = ({
 }: Props): ReactElement => {
   const formConfig = useMemo(
     () => configureFormProps(dataType, formConfigurators),
-    [dataType, formConfigurators]
+    [dataType, formConfigurators],
   );
 
   return <NewDatasetFormController formConfig={formConfig} />;
@@ -44,14 +44,14 @@ const MultiTypeUpload = ({
   const dataType = useMemo(
     () =>
       ifDefined(type, (it) =>
-        findDatasetTypeConfig(DataTypes.parse(it), availableDataTypes)
+        findDatasetTypeConfig(DataTypes.parse(it), availableDataTypes),
       ),
-    [type, availableDataTypes]
+    [type, availableDataTypes],
   );
 
   const formConfig = useMemo(
     () => (dataType ? configureFormProps(dataType, formConfigurators) : null),
-    [dataType, formConfigurators]
+    [dataType, formConfigurators],
   );
 
   if (!dataType) {

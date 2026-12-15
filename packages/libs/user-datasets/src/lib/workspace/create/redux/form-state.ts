@@ -1,8 +1,8 @@
 import { PartialDatasetPostDetails, PartialDatasetType } from '@veupathdb/vdi-client';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
-import { FileRefMap } from '../../../utils';
-import { Possible } from '../../../utils/types';
+import { FileRefMap } from 'ud/utils';
+import { Possible } from 'ud/utils/types';
 
 export const patchMetadata = makeActionCreator('ud/new/update-metadata', identity<PartialDatasetPostDetails>);
 export const resetFormState = makeActionCreator('ud/new/reset-form');

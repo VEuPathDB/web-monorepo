@@ -1,6 +1,6 @@
 import { DatasetDetails } from '@veupathdb/vdi-client';
 import React, { JSXElementConstructor } from 'react';
-import { DatasetFileTable } from '../../../common/components/file-table';
+import { DatasetFileTable } from 'ud/common/components/file-table';
 import { ManagementViewHeader, ManagementViewHeaderProps } from './header';
 
 export type ManagementViewProps = {

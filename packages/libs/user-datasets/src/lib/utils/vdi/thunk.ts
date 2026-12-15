@@ -2,7 +2,7 @@ import { findAuthorizationToken } from '@veupathdb/http-utils';
 import { newVdiClient, VdiClient } from '@veupathdb/vdi-client';
 import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 import { ActionThunk } from '@veupathdb/wdk-client/lib/Core/WdkMiddleware';
-import { vdiServiceUrl } from '../../window-context';
+import { vdiServiceUrl } from 'ud/window-context';
 import { BiFunc, Nullable, Tuple } from '../types';
 
 export type VdiActionThunk<T> = BiFunc<VdiClient, EpicDependencies, Promise<T>>;

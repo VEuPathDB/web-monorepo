@@ -1,22 +1,22 @@
 import { CSSProperties, ReactElement } from 'react';
+import { ifPresent } from 'ud/utils';
 import { CitationResult } from './CitationResult';
 import { collapseStatus, StatusTuple } from './utils';
 
-interface CitationLineProps {
+export type Props = {
   readonly status: StatusTuple;
-}
+};
 
-export function CitationLine(props: CitationLineProps): ReactElement {
+const hidden: CSSProperties = { visibility: 'hidden' };
+
+export const CitationLine = (props: Props): ReactElement => {
   const result = collapseStatus(props.status);
 
-  let style: CSSProperties | undefined;
-  let className: string | undefined;
-
-  if (result == null) {
-    style = { visibility: 'hidden' };
-  } else if (result.status !== 'success') {
-    className = 'invalid';
-  }
+  const style = result == null ? hidden : undefined;
+  const className = ifPresent(
+    result,
+    ({ status }) => status === 'success' ? undefined : 'invalid',
+  );
 
   return (
     <div className="field-grid publication-hint" style={style}>
@@ -24,4 +24,4 @@ export function CitationLine(props: CitationLineProps): ReactElement {
       <CitationResult result={result} />
     </div>
   );
-}
+};

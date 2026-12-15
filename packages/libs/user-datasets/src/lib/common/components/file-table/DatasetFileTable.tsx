@@ -5,7 +5,7 @@ import { Loading } from '@veupathdb/wdk-client/lib/Components';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { isEmpty } from 'lodash';
 import React, { CSSProperties, MouseEventHandler, ReactNode, useEffect, useState } from 'react';
-import { formatFileSize, ifNotEmpty } from '../../../utils';
+import { formatFileSize, ifNotEmpty } from 'ud/utils';
 import { useWorkspaceContext } from '../../workspace-context';
 
 import './DatasetFileTable.scss';

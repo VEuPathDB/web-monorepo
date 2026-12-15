@@ -2,8 +2,8 @@ import StoreModules from '@veupathdb/wdk-client/lib/StoreModules';
 import { Action } from 'redux';
 import { emptyObject } from '../utils';
 import * as UploadForm from '../workspace/create/redux';
-import * as DatasetList from '../workspace/list/DatasetListStore';
-import * as Management from '../workspace/manage/ManagementViewStore';
+import * as DatasetList from '../workspace/list/redux/store';
+import * as Management from '../workspace/manage/redux/store';
 import { StoreModuleKey, WorkspaceState } from './types';
 
 export const key = 'userDatasetDetail';

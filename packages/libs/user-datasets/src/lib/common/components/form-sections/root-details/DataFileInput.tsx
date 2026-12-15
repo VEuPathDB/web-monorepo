@@ -1,8 +1,8 @@
 import { isEmpty } from 'lodash';
-import React from 'react';
-import { DatasetTypeConfig, FileInputConfig } from '../../../../config';
-import { FileRef, filterNullish, testFileRequired } from '../../../../utils';
-import { Consumer, Nullable, Possible } from '../../../../utils/types';
+import React, { ReactElement } from 'react';
+import { DatasetTypeConfig, FileInputConfig } from 'ud/config';
+import { FileRef, filterNullish, testFileRequired } from 'ud/utils';
+import { Consumer, Nullable, Possible } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
 import { useWorkspaceContext } from '../../../workspace-context';
 import { LabelInputPair } from '../../form-common';
@@ -14,9 +14,7 @@ export type DataFileInputListProps = {
   readonly disabled?: boolean;
 };
 
-export const DataFileInputList = (
-  props: DataFileInputListProps
-): Nullable<React.ReactElement> => {
+export const DataFileInputList = (props: DataFileInputListProps): Nullable<ReactElement> => {
   const { dataFiles, setDataFiles } = useFormContext();
 
   const configs: Array<DataFileInputProps> = props.inputConfigs.map((it, i) => {
@@ -41,7 +39,7 @@ export const DataFileInputList = (
     if (config.inputConfig.configOverride) {
       configs[config.inputIndex] = config.inputConfig.configOverride(
         config,
-        configs
+        configs,
       );
     }
   }
@@ -70,9 +68,7 @@ export interface DataFileInputProps {
   readonly files: Possible<ReadonlyArray<FileRef>>;
 }
 
-export const DataFileInput = (
-  props: DataFileInputProps
-): React.ReactElement => {
+export const DataFileInput = (props: DataFileInputProps): ReactElement => {
   const {
     vdi: {
       serviceInfo: { features },
@@ -85,7 +81,7 @@ export const DataFileInput = (
     inputConfig.accept ??
     buildFileExtensionList(
       features.supportedArchiveTypes,
-      props.dataType.vdiConfig.allowedFileExtensions
+      props.dataType.vdiConfig.allowedFileExtensions,
     );
 
   const buttonText =
@@ -108,10 +104,10 @@ export const DataFileInput = (
   );
 };
 
-function buildFileExtensionList(
+const buildFileExtensionList = (
   coreExtensions: ReadonlyArray<string>,
-  dataTypeExtensions: ReadonlyArray<string>
-): string {
+  dataTypeExtensions: ReadonlyArray<string>,
+): string => {
   const joined = [];
 
   for (const ext of dataTypeExtensions) {
@@ -123,7 +119,7 @@ function buildFileExtensionList(
   }
 
   return joined.join(',');
-}
+};
 
 /**
  * Trim multi-segment file extensions due to a mac-specific chromium file
@@ -131,7 +127,7 @@ function buildFileExtensionList(
  *
  * This issue was still being reported in 2023.
  */
-function sanitizeFileExtension(ext: string): string {
+const sanitizeFileExtension = (ext: string): string => {
   const i = ext.lastIndexOf('.');
 
   if (i === 0) return ext;
@@ -139,4 +135,4 @@ function sanitizeFileExtension(ext: string): string {
   if (i < 0) return '.' + ext;
 
   return ext.substring(i);
-}
+};

@@ -2,11 +2,11 @@ import { useUITheme } from '@veupathdb/coreui/src/components/theming';
 import React, { CSSProperties, ReactElement } from 'react';
 import { CitationLookupStatus } from './utils';
 
-interface CitationResultProps {
+export type CitationResultProps = {
   readonly result: CitationLookupStatus;
-}
+};
 
-export function CitationResult({ result }: CitationResultProps): ReactElement {
+export const CitationResult = ({ result }: CitationResultProps): ReactElement => {
   const theme = useUITheme()?.palette?.error;
 
   let content: string;
@@ -40,4 +40,4 @@ export function CitationResult({ result }: CitationResultProps): ReactElement {
       {prefix} {content}
     </span>
   );
-}
+};

@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
-import { StudyDesignOption } from '../../../../config';
-import { BiConsumer, Possible } from '../../../../utils/types';
+import { StudyDesignOption } from 'ud/config';
+import { BiConsumer, Possible } from 'ud/utils/types';
 import { FieldHelpText } from '../../form-common';
 
 export type Props = {

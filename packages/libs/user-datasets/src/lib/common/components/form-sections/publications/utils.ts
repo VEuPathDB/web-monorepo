@@ -11,6 +11,7 @@ export type CitationLookupStatus =
  * Status[1] = Loading status.
  */
 export type StatusTuple = [CitationLookupStatus, CitationLookupStatus];
+
 export function collapseStatus(status: StatusTuple): CitationLookupStatus {
   return status[1] ?? status[0];
 }
@@ -33,7 +34,7 @@ export function collapseStatus(status: StatusTuple): CitationLookupStatus {
  */
 export function fixPrimaries(
   pubs: ReadonlyArray<Publication>,
-  index: number
+  index: number,
 ): Array<Publication> {
   if (pubs.length === 1) {
     return [{ ...pubs[0], isPrimary: true }];
@@ -49,7 +50,7 @@ export function fixPrimaries(
   if (!pubs[primaryIndex].isPrimary) {
     primaryIndex = Math.max(
       0,
-      pubs.findIndex((it) => it.isPrimary)
+      pubs.findIndex((it) => it.isPrimary),
     );
   }
 

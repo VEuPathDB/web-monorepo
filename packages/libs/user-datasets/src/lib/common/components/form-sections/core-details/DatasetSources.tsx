@@ -1,8 +1,8 @@
 import { DatasetSource, emptySource, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { useCallback } from 'react';
-import { JsonPathBuilder, replaceElement, testNonBlank } from '../../../../utils';
-import { BiConsumer, Consumer } from '../../../../utils/types';
+import { JsonPathBuilder, replaceElement, testNonBlank } from 'ud/utils';
+import { BiConsumer, Consumer } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
 import { AddRowButton, InputBlock, LabelInputPair, TextInputProps, YesNoToggle } from '../../form-common';
 
@@ -24,12 +24,12 @@ export function DatasetSources(props: DatasetSourcesProps): React.ReactElement {
 
   const setSources = useCallback<Consumer<ReadonlyArray<DatasetSource>>>(
     (sources) => updateMetadata({ datasetSources: sources }),
-    [updateMetadata]
+    [updateMetadata],
   );
 
   const setSource = useCallback<BiConsumer<DatasetSource, number>>(
     (source, index) => setSources(replaceElement(sources, index, source)),
-    [sources, setSources]
+    [sources, setSources],
   );
 
   const setEnabled = useCallback<Consumer<boolean>>(
@@ -40,7 +40,7 @@ export function DatasetSources(props: DatasetSourcesProps): React.ReactElement {
           hasDatasetSources: enabled,
         },
       }),
-    [updateMetadata, metadataContentFlags]
+    [updateMetadata, metadataContentFlags],
   );
 
   if (typeof enabled === 'undefined' && !isEmpty(sources)) {

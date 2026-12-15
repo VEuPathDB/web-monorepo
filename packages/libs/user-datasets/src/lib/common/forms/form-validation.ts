@@ -1,13 +1,13 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import { RefObject } from 'react';
-import { DatasetFormConfig } from '../../config';
-import { isNonEmpty } from '../../utils';
+import { DatasetFormConfig } from 'ud/config';
+import { isNonEmpty } from 'ud/utils';
 
 export const isDatasetFormValid = (
   metadata: PartialDatasetPostDetails,
   config: DatasetFormConfig,
-  { current: form }: RefObject<HTMLElement>
+  { current: form }: RefObject<HTMLElement>,
 ): boolean => {
   const allInputsValid = isNonEmpty(form?.querySelectorAll(':invalid'));
 

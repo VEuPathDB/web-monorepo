@@ -1,6 +1,6 @@
 import { PartialDatasetPostDetails, ServiceInformation } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
-import { DatasetFormConfig } from '../../../config';
+import { DatasetFormConfig } from 'ud/config';
 import {
   FileRefMap,
   FileRefs,
@@ -13,8 +13,8 @@ import {
   SAMPLE_INFO_MAX_BYTES,
   using,
   utf8ByteLength,
-} from '../../../utils';
-import { ReadonlyRecord } from '../../../utils/types';
+} from 'ud/utils';
+import { ReadonlyRecord } from 'ud/utils/types';
 
 /**
  * Validate the upload form state, performing basic checks that the user has
@@ -31,7 +31,7 @@ export const validateFormState = (
     dependencies,
     prepareDataFiles,
   }: DatasetFormConfig,
-  { features: { supportedArchiveTypes: archiveTypes } }: ServiceInformation
+  { features: { supportedArchiveTypes: archiveTypes } }: ServiceInformation,
 ): ReadonlyRecord<string, ReadonlyArray<string>> => {
   const keyedErrors = newJMap<string, Array<string>>();
 
@@ -88,8 +88,8 @@ export const validateFormState = (
  */
 export const hasAllowedExtension = (
   name: string,
-  allowedExtensions: ReadonlyArray<string>
+  allowedExtensions: ReadonlyArray<string>,
 ): boolean =>
   using(name.toLowerCase(), (lower) =>
-    allowedExtensions.some((ext) => lower.endsWith(ext.toLowerCase()))
+    allowedExtensions.some((ext) => lower.endsWith(ext.toLowerCase())),
   );

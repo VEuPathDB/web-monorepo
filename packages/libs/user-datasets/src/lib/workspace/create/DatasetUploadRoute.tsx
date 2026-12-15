@@ -2,8 +2,8 @@ import WdkRoute from '@veupathdb/wdk-client/lib/Core/WdkRoute';
 import { isEmpty } from 'lodash';
 import React, { CSSProperties, ReactElement, useCallback, useMemo } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { DatasetFormConfigurators, DatasetTypeConfig } from '../../config';
-import { Tuple } from '../../utils/types';
+import { DatasetFormConfigurators, DatasetTypeConfig } from 'ud/config';
+import { Tuple } from 'ud/utils/types';
 import { DatasetUploadController } from './DatasetUploadController';
 
 export const UserDatasetRoutes = {
@@ -26,7 +26,7 @@ export const DatasetUploadRoute = (
     () => (
       <DatasetUploadController formConfigurators={formConfigs} availableDataTypes={datasetTypes} />
     ),
-    [formConfigs, datasetTypes]
+    [formConfigs, datasetTypes],
   );
 
   const disclaimerContent = useMemo(
@@ -51,7 +51,7 @@ export const DatasetUploadRoute = (
       toDoWhatMessage: 'To upload your dataset',
       extraParagraphContent: disclaimerContent,
     }),
-    [disclaimerContent]
+    [disclaimerContent],
   );
 
   return (
@@ -77,6 +77,6 @@ const newDisclaimerListItem = ([key, value]: Tuple<string, string>): ReactElemen
     <span style={{ fontWeight: 'bold' }}>
       {key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ') + ': '}
     </span>
-      <code style={{ verticalAlign: 'bottom' }}>{value.trim()}</code>
+    <code style={{ verticalAlign: 'bottom' }}>{value.trim()}</code>
   </li>
 );

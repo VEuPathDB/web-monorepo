@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
-import { DatasetFormConfig } from '../../../../config';
-import { JsonPathBuilder } from '../../../../utils';
+import { DatasetFormConfig } from 'ud/config';
+import { JsonPathBuilder } from 'ud/utils';
 import { CharacteristicsSection } from '../characteristics';
 import { CollaboratorsSection } from '../collaborators';
 import { ExperimentalOrganisms } from '../experimental-organisms';

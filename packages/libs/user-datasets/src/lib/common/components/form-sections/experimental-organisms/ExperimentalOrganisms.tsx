@@ -1,9 +1,9 @@
 import { emptyOrganism, Organism, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import React, { useCallback } from 'react';
-import { isNonEmpty, JsonPathBuilder, replaceElement } from '../../../../utils';
-import { BiConsumer, Consumer } from '../../../../utils/types';
-import { projectId } from '../../../../window-context';
+import { isNonEmpty, JsonPathBuilder, replaceElement } from 'ud/utils';
+import { BiConsumer, Consumer } from 'ud/utils/types';
+import { projectId } from 'ud/window-context';
 import { useFormContext } from '../../../forms';
 import { AddRowButton, InputBlock, OptionalSection } from '../../form-common';
 import { OrganismDetailsContent } from './OrganismDetailList';
@@ -24,9 +24,7 @@ export const ExperimentalOrganisms = (props: Props): React.ReactElement => {
   const isPublic = visibility === Visibilities.Public;
   const hasOrganismData = metadataContentFlags?.hasOrganismData;
 
-  const jsonPath = props.jsonPath.append<PartialDatasetPostDetails>(
-    'experimentalOrganisms'
-  );
+  const jsonPath = props.jsonPath.append<PartialDatasetPostDetails>('experimentalOrganisms');
 
   const safeOrgList = isNonEmpty(organismList)
     ? organismList
@@ -40,16 +38,16 @@ export const ExperimentalOrganisms = (props: Props): React.ReactElement => {
           hasOrganismData: enabled,
         },
       }),
-    [metadataContentFlags, updateMetadata]
+    [metadataContentFlags, updateMetadata],
   );
 
   const setOrganisms = useCallback<Consumer<ReadonlyArray<Organism>>>(
     (organisms) => updateMetadata({ experimentalOrganisms: organisms }),
-    [updateMetadata]
+    [updateMetadata],
   );
   const setOrganism = useCallback<BiConsumer<Organism, number>>(
     (org, index) => setOrganisms(replaceElement(organismList, index, org)),
-    [setOrganisms, organismList]
+    [setOrganisms, organismList],
   );
 
   const isGenomics = isGenomicsProjectId(projectId);
@@ -84,7 +82,7 @@ export const ExperimentalOrganisms = (props: Props): React.ReactElement => {
             directly or indirectly by the data.
             {isGenomics &&
               ' The organism species and strain may differ from the Reference Organism species and strain' +
-                ' used for mapping or analysis.'}
+              ' used for mapping or analysis.'}
           </p>
           <ul className="subsection-description span-2">
             <li>

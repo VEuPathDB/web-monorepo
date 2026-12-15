@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Runnable, Thruple } from '../../utils/types';
+import { Runnable, Thruple } from 'ud/utils/types';
 
 /**
  * Wrapper around React's `useState` for boolean values that returns separate
@@ -9,9 +9,7 @@ import { Runnable, Thruple } from '../../utils/types';
  *
  * @return `[state, setTrue, setFalse]`
  */
-export const useToggle = (
-  initial: boolean = false
-): Thruple<boolean, Runnable, Runnable> => {
+export const useToggle = (initial: boolean = false): Thruple<boolean, Runnable, Runnable> => {
   const [state, setState] = useState(initial);
   return [state, () => setState(true), () => setState(false)];
 };

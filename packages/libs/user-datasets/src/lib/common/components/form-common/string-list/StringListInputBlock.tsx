@@ -1,19 +1,10 @@
 import { isString, noop } from 'lodash';
-import React, {
-  ChangeEvent,
-  MutableRefObject,
-  ReactElement,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { ifDefined, isNonEmpty, JsonPathBuilder, replaceElement, takeIf } from '../../../utils';
-import { BiConsumer, Consumer, Nullable, Possible, Producer } from '../../../utils/types';
-import { AddRowButton } from './AddRowButton';
-import { FieldHelpText } from './FieldHelpText';
+import React, { ReactElement, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { InputList, Setter } from 'ud/common/components/form-common/string-list/InputList';
+import { ifDefined, isNonEmpty, JsonPathBuilder, replaceElement } from 'ud/utils';
+import { Consumer, Possible, Producer } from 'ud/utils/types';
+import { AddRowButton } from '../AddRowButton';
+import { FieldHelpText } from '../FieldHelpText';
 
 export type Props = {
   readonly labelPlural: string;
@@ -33,7 +24,7 @@ export type Props = {
   readonly helpText?: string | Producer<ReactNode>;
 };
 
-export const StringArrayInputList = ({
+export const StringListInputBlock = ({
   disabled,
   helpText,
   jsonPath,
@@ -92,7 +83,7 @@ export const StringArrayInputList = ({
           lastInputRef={lastInputRef}
         />
       </ol>
-      {ifDefined(helpText, (it) => (
+      {ifDefined(helpText, it => (
         <FieldHelpText>{isString(it) ? it : it()}</FieldHelpText>
       ))}
       <AddRowButton className="column-2" onClick={addValue} disabled={disabled}>
@@ -101,46 +92,3 @@ export const StringArrayInputList = ({
     </>
   );
 };
-
-type Setter = BiConsumer<number, ChangeEvent<HTMLInputElement>>;
-
-type InputListProps = {
-  readonly values: ReadonlyArray<string>;
-  readonly setter: Setter;
-  readonly jsonPath: JsonPathBuilder;
-  readonly disabled?: boolean;
-  readonly required?: boolean;
-  readonly lastInputRef: MutableRefObject<Nullable<HTMLInputElement>>;
-};
-
-const InputList = ({
-  disabled,
-  jsonPath,
-  required,
-  setter,
-  values,
-  lastInputRef,
-}: InputListProps) => (
-  <>
-    {values.map((value, index) => {
-      const fieldName = jsonPath.appendToString(index);
-
-      const ref = takeIf(lastInputRef, (_) => index === values.length - 1);
-
-      return (
-        <li key={fieldName}>
-          <input
-            type="text"
-            ref={ref}
-            name={fieldName}
-            id={fieldName}
-            onChange={(e) => setter(index, e)}
-            value={value}
-            disabled={disabled}
-            required={required && index === 0}
-          />
-        </li>
-      );
-    })}
-  </>
-);

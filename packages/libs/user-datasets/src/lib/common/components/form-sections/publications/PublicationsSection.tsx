@@ -1,11 +1,12 @@
 import { emptyPublication, PartialDatasetPostDetails, Publication, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback, useEffect } from 'react';
-import { isNonBlank, isNonEmpty, JsonPathBuilder, replaceElement } from '../../../../utils';
-import { BiConsumer, Consumer } from '../../../../utils/types';
+import { isNonBlank, isNonEmpty, JsonPathBuilder, replaceElement } from 'ud/utils';
+import { BiConsumer, Consumer } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
 import { AddRowButton, InputBlock, OptionalSection } from '../../form-common';
 import { PublicationRow } from './PublicationRow';
 import { fixPrimaries } from './utils';
+
 import './PublicationsSection.scss';
 
 export type Props = {
@@ -25,15 +26,15 @@ export const PublicationsSection = ({ jsonPath }: Props): ReactElement => {
 
   const setPublications = useCallback<Consumer<ReadonlyArray<Publication>>>(
     (publications) => updateMetadata({ publications }),
-    [updateMetadata]
+    [updateMetadata],
   );
 
   const setPublication = useCallback<BiConsumer<Publication, number>>(
     (publication, index) =>
       setPublications(
-        fixPrimaries(replaceElement(publications, index, publication), index)
+        fixPrimaries(replaceElement(publications, index, publication), index),
       ),
-    [setPublications, publications]
+    [setPublications, publications],
   );
 
   const havePubs = isNonEmpty(publications);
@@ -46,7 +47,7 @@ export const PublicationsSection = ({ jsonPath }: Props): ReactElement => {
           hasPublications: enabled,
         },
       }),
-    [updateMetadata, metadataContentFlags]
+    [updateMetadata, metadataContentFlags],
   );
 
   useEffect(() => {

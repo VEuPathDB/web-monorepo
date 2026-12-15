@@ -1,5 +1,5 @@
-import { IllegalStateError } from '../../../utils';
-import { AsyncFunc, Func } from '../../../utils/types';
+import { IllegalStateError } from 'ud/utils';
+import { AsyncFunc, Func } from 'ud/utils/types';
 import { CitationLookupResult } from './CitationLookupResult';
 
 export type CitationQuery = {
@@ -13,7 +13,7 @@ export type CitationQueryContext = {
 };
 
 export const newCitationQueryFactory = (
-  runLookup: AsyncFunc<CitationQueryContext, CitationLookupResult>
+  runLookup: AsyncFunc<CitationQueryContext, CitationLookupResult>,
 ): Func<string, CitationQuery> => {
   return (queryString) => {
     let started = false;

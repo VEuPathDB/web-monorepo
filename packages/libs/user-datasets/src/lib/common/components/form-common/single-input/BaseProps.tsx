@@ -1,5 +1,5 @@
 import { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
-import { Consumer } from '../../../../utils/types';
+import { Consumer } from 'ud/utils/types';
 import { InputElement } from './InputElement';
 
 export type BaseProps<

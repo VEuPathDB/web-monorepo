@@ -1,5 +1,10 @@
+import { InferAction } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { States } from 'ud/utils';
-import { Action, Delete, Fetch, Share, Update } from './redux';
+import * as Delete from './delete-datasets';
+import * as Fetch from './fetch-datasets';
+import * as Share from './share-datasets';
+import * as Update from './update-dataset';
+
 
 export type State = {
   readonly deleteState: Delete.State;
@@ -14,6 +19,12 @@ export const initialState = (): State => ({
   updateState: States.NotStarted,
   shareState: States.NotStarted,
 });
+
+type Action =
+  | InferAction<typeof Delete.Action>
+  | InferAction<typeof Fetch.Action>
+  | InferAction<typeof Share.Action>
+  | InferAction<typeof Update.Action>;
 
 export function reduce(state: State = initialState(), action: Action): State {
   switch (action.type) {

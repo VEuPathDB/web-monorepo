@@ -1,7 +1,7 @@
 import { PartialSampleYearRange, SampleYearRange } from '@veupathdb/vdi-client';
 import { ReactElement, RefObject, useRef } from 'react';
-import { JsonPathBuilder } from '../../../../utils';
-import { Consumer, Possible } from '../../../../utils/types';
+import { JsonPathBuilder } from 'ud/utils';
+import { Consumer, Possible } from 'ud/utils/types';
 import { LabelInputPair } from '../../form-common';
 
 export type Props = {
@@ -30,31 +30,31 @@ export const SampleYears = ({
   const setYear = disabled
     ? () => {}
     : (
-        k: keyof SampleYearRange,
-        v: string | undefined,
-        ref: RefObject<HTMLInputElement>
-      ) => {
-        ref.current?.classList?.remove('invalid');
+      k: keyof SampleYearRange,
+      v: string | undefined,
+      ref: RefObject<HTMLInputElement>,
+    ) => {
+      ref.current?.classList?.remove('invalid');
 
-        if (!v) {
-          const { [k]: ignored, ...trimmed } = safeYears;
-          setYears(trimmed);
-          return;
-        }
+      if (!v) {
+        const { [k]: ignored, ...trimmed } = safeYears;
+        setYears(trimmed);
+        return;
+      }
 
-        const parsed = parseInt(v);
+      const parsed = parseInt(v);
 
-        if (isNaN(parsed)) {
-          const { [k]: ignored, ...trimmed } = safeYears;
-          setYears(trimmed);
-          return;
-        }
+      if (isNaN(parsed)) {
+        const { [k]: ignored, ...trimmed } = safeYears;
+        setYears(trimmed);
+        return;
+      }
 
-        if (parsed < 1500 || parsed > 9999)
-          ref.current?.classList?.add('invalid');
+      if (parsed < 1500 || parsed > 9999)
+        ref.current?.classList?.add('invalid');
 
-        setYears({ ...safeYears, [k]: parsed });
-      };
+      setYears({ ...safeYears, [k]: parsed });
+    };
 
   return (
     <>

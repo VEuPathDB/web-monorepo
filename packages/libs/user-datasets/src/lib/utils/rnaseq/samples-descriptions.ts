@@ -1,6 +1,4 @@
-import { SAMPLE_INFO_FIELD_NAME } from './rnaseq-rc-data-files';
-import { ifDefined, ifNotEmpty, using } from '../ergonomics';
-import { FileReferenceType, FileRefMap } from '../file-refs';
+import { FileReferenceType, FileRefMap, ifDefined, ifNotEmpty, SAMPLE_INFO_FIELD_NAME, using } from 'ud/utils';
 import { Possible } from '../types';
 
 export const getSamplesDescription = (dataFiles: FileRefMap): Possible<string> =>

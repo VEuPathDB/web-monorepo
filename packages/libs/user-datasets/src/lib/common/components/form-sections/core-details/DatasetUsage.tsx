@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback, useEffect, useMemo } from 'react';
-import { isNonBlank, JsonPathBuilder, newTextLengthTest } from '../../../../utils';
-import { Consumer } from '../../../../utils/types';
+import { isNonBlank, JsonPathBuilder, newTextLengthTest } from 'ud/utils';
+import { Consumer } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
 import { InputBlock, LabelInputPair, OptionalSection } from '../../form-common';
 
@@ -39,12 +39,12 @@ export const DatasetUsage = ({ jsonPath }: DatasetUsageProps): ReactElement => {
           hasDataDisclaimer: enabled,
         },
       }),
-    [updateMetadata, metadataContentFlags]
+    [updateMetadata, metadataContentFlags],
   );
 
   const setDisclaimer = useCallback<Consumer<string>>(
     (dataDisclaimer) => updateMetadata({ dataDisclaimer }),
-    [updateMetadata]
+    [updateMetadata],
   );
 
   useEffect(() => {

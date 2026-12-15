@@ -7,28 +7,28 @@ import {
 } from '@veupathdb/vdi-client';
 import { noop } from 'lodash';
 import { createContext, useContext } from 'react';
-import { emptyObject, FileRefMap, using } from '../../utils';
-import { Consumer, Func } from '../../utils/types';
+import { emptyObject, FileRefMap, using } from 'ud/utils';
+import { Consumer, Func } from 'ud/utils/types';
 
 export enum FormErrorType {
   UserError,
   ApplicationError,
 }
 
-type DatasetFormUserError = {
+type UserError = {
   readonly type: FormErrorType.UserError;
   readonly errors: ReadonlyArray<string> | ValidationInfo;
 };
 
-export type DatasetFormError =
-  | DatasetFormUserError
-  | {
-      readonly type: FormErrorType.ApplicationError;
-      readonly errors: ReadonlyArray<string>;
-    };
+type AppError = {
+  readonly type: FormErrorType.ApplicationError;
+  readonly errors: ReadonlyArray<string>;
+};
+
+export type DatasetFormError = UserError | AppError;
 
 const appError = (
-  it: string | ReadonlyArray<string> | Error | ReadonlyArray<Error>
+  it: string | ReadonlyArray<string> | Error | ReadonlyArray<Error>,
 ): DatasetFormError => {
   let errors: Array<string>;
 
@@ -40,7 +40,7 @@ const appError = (
 };
 
 const userError = (
-  it: string | ReadonlyArray<string> | ValidationInfo
+  it: string | ReadonlyArray<string> | ValidationInfo,
 ): DatasetFormError => ({
   type: FormErrorType.UserError,
   errors: typeof it === 'string' ? [it] : it,
@@ -57,7 +57,7 @@ const fromVdi = (it: ServiceError): DatasetFormError => {
 
 export const FormErrors = {
   user: userError,
-  isUserError: (it: DatasetFormError): it is DatasetFormUserError =>
+  isUserError: (it: DatasetFormError): it is UserError =>
     it.type === FormErrorType.UserError,
   app: appError,
   fromVdi,
@@ -92,7 +92,7 @@ const formContext = createContext<DatasetFormContext>({
 export function useFormContext(): DatasetFormContext;
 export function useFormContext<R>(fn: Func<DatasetFormContext, R>): R;
 export function useFormContext<R>(
-  fn?: Func<DatasetFormContext, R>
+  fn?: Func<DatasetFormContext, R>,
 ): R | DatasetFormContext {
   return using(useContext(formContext), (ctx) => (fn ? fn(ctx) : ctx));
 }

@@ -7,18 +7,9 @@ import {
 import { Seq } from '@veupathdb/wdk-client/lib/Utils/IterableUtils';
 import { isGenomicsProjectId } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { isEmpty } from 'lodash';
-import { extractPublicationId } from '../../common/services/citation-lookup';
-import {
-  hasValues,
-  ifDefined,
-  ifPresent,
-  isNonBlank,
-  isNonEmpty,
-  requireValue,
-  takeIf,
-  takeUnless,
-} from '../../utils';
-import { projectId } from '../../window-context';
+import { extractPublicationId } from 'ud/common/services/citation-lookup';
+import { hasValues, ifDefined, ifPresent, isNonBlank, isNonEmpty, requireValue, takeIf, takeUnless } from 'ud/utils';
+import { projectId } from 'ud/window-context';
 import { Mutable, Optional, Possible } from '../types';
 
 // region Full Submission Payload
@@ -36,20 +27,9 @@ export const cleanDatasetDetails = (details: PartialDatasetPostDetails): Partial
     funding: ifDefined(details.funding, removeEmpties),
     linkedDatasets: ifDefined(details.linkedDatasets, removeEmpties),
     publications: ifDefined(details.publications, prunePublications),
-
-    experimentalOrganisms: ifDefined(
-      details.experimentalOrganisms,
-      pruneSimpleRecords
-    ),
-
-    externalIdentifiers: ifDefined(
-      details.externalIdentifiers,
-      cleanExternalIdentifiers
-    ),
-    datasetCharacteristics: ifDefined(
-      details.datasetCharacteristics,
-      cleanDatasetCharacteristics
-    ),
+    experimentalOrganisms: ifDefined(details.experimentalOrganisms, pruneSimpleRecords),
+    externalIdentifiers: ifDefined(details.externalIdentifiers, cleanExternalIdentifiers),
+    datasetCharacteristics: ifDefined(details.datasetCharacteristics, cleanDatasetCharacteristics),
   };
 
   if (!details.metadataContentFlags?.hasDataDisclaimer)
@@ -107,7 +87,7 @@ const cleanDatasetCharacteristics = (chars: PartialCharacteristics): Possible<Pa
       studyType: takeUnless(chars.studyType, isEmpty),
       years: ifDefined(chars.years, pruneSimpleRecord),
     },
-    hasValues
+    hasValues,
   );
 
 const cleanExternalIdentifiers = ({
@@ -121,17 +101,17 @@ const cleanExternalIdentifiers = ({
       hyperlinks: pruneSimpleRecords(hyperlinks),
       bioprojectIds: pruneSimpleRecords(bioprojectIds),
     },
-    hasValues
+    hasValues,
   );
 
 const prunePublications = (
-  publications: Optional<ReadonlyArray<Publication>>
+  publications: Optional<ReadonlyArray<Publication>>,
 ): Possible<Array<Publication>> =>
   takeUnless(
     ifPresent(publications, (pubs) =>
-      Seq.from(pubs).map(cleanPublication).filter(hasValues).toArray()
+      Seq.from(pubs).map(cleanPublication).filter(hasValues).toArray(),
     ),
-    isEmpty
+    isEmpty,
   );
 
 const cleanPublication = ({
@@ -142,14 +122,14 @@ const cleanPublication = ({
 }: Publication): Possible<Publication> =>
   isNonBlank(identifier) && isNonBlank(citation) && isNonBlank(type)
     ? takeIf(
-        {
-          type,
-          isPrimary,
-          identifier: requireValue(extractPublicationId(identifier, type)),
-          citation: citation.trim(),
-        },
-        hasValues
-      )
+      {
+        type,
+        isPrimary,
+        identifier: requireValue(extractPublicationId(identifier, type)),
+        citation: citation.trim(),
+      },
+      hasValues,
+    )
     : undefined;
 
 /**
@@ -160,21 +140,21 @@ const cleanPublication = ({
  * undefined will be returned.
  */
 export const pruneSimpleRecords = <T extends object>(
-  records: Optional<ReadonlyArray<T>>
+  records: Optional<ReadonlyArray<T>>,
 ): Possible<Array<T>> =>
   takeUnless(
     ifPresent(records, (it) =>
-      Seq.from(it).map(pruneSimpleRecord).filter(isNonEmpty).toArray()
+      Seq.from(it).map(pruneSimpleRecord).filter(isNonEmpty).toArray(),
     ),
-    isEmpty
+    isEmpty,
   );
 
 const removeEmpties = <T extends object | string>(
-  values: Optional<ReadonlyArray<T>>
+  values: Optional<ReadonlyArray<T>>,
 ): Possible<Array<T>> =>
   takeUnless(
     ifPresent(values, (arr) => arr.filter(isNonEmpty)),
-    isEmpty
+    isEmpty,
   );
 
 const pruneSimpleRecord = <T extends object>(obj: T): Possible<T> =>
@@ -195,7 +175,7 @@ const pruneSimpleRecord = <T extends object>(obj: T): Possible<T> =>
             default:
               return true;
           }
-        })
+        }),
     ) as T,
-    hasValues
+    hasValues,
   );

@@ -1,7 +1,7 @@
 import { Contact, emptyContact, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback } from 'react';
-import { isNonEmpty, JsonPathBuilder } from '../../../../utils';
-import { Consumer } from '../../../../utils/types';
+import { isNonEmpty, JsonPathBuilder } from 'ud/utils';
+import { Consumer } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
 import { AddRowButton, InputBlock } from '../../form-common';
 import { ContactBlock } from './ContactBlock';
@@ -23,7 +23,7 @@ export const CollaboratorsSection = ({ pathBuilder: jPath }: Props): ReactElemen
 
   const setContacts = useCallback<Consumer<ReadonlyArray<Contact>>>(
     (contacts) => updateMetadata({ contacts: contacts }),
-    [updateMetadata]
+    [updateMetadata],
   );
 
   const onUpdateContact = React.useCallback(
@@ -36,7 +36,7 @@ export const CollaboratorsSection = ({ pathBuilder: jPath }: Props): ReactElemen
         setContacts([contact]);
       }
     },
-    [contacts, setContacts]
+    [contacts, setContacts],
   );
 
   const contactBlocks = safeContacts.map((contact, index) => {

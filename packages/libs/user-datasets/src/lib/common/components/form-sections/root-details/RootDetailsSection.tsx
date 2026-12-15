@@ -1,9 +1,9 @@
 import { PartialDatasetPostDetails } from '@veupathdb/vdi-client';
 import lodash from 'lodash';
 import React, { useMemo } from 'react';
-import { DatasetFormConfig } from '../../../../config';
-import { FileRefMap, JsonPathBuilder, newTextLengthTest } from '../../../../utils';
-import { Consumer, Possible, Runnable } from '../../../../utils/types';
+import { DatasetFormConfig } from 'ud/config';
+import { FileRefMap, JsonPathBuilder, newTextLengthTest } from 'ud/utils';
+import { Consumer, Possible, Runnable } from 'ud/utils/types';
 import { FIELD_NAME_DATA_PROP_FILE, useFormContext } from '../../../forms';
 import { LabelInputPair, SubmittableState, UploadButton } from '../../form-common';
 import { DatasetDependencies } from './DatasetDependencies';
@@ -83,14 +83,14 @@ export const RootDetailsSection = ({
     formConfig,
     props.contentJsonPath,
     dataFiles,
-    setDataFiles
+    setDataFiles,
   );
 
   const urlUpload = useUrlProps(
     formConfig,
     props.contentJsonPath,
     dataUrl,
-    setDataUrl
+    setDataUrl,
   );
 
   const referenceGenome = formConfig.dependencies
@@ -181,28 +181,28 @@ function useFileProps(
   { dataInputConfig, dataType }: DatasetFormConfig,
   jsonPath: JsonPathBuilder,
   dataFileSelections: FileRefMap,
-  setUploads: Consumer<FileRefMap>
+  setUploads: Consumer<FileRefMap>,
 ): Possible<FileUploadProps> {
   return useMemo(
     () =>
       dataInputConfig.byFile == null
         ? undefined
         : {
-            ...dataInputConfig.byFile,
-            dataType,
-            setFiles: (dataFiles) =>
-              setUploads({ ...dataFileSelections, ...(dataFiles ?? {}) }),
-            pathBuilder: jsonPath,
-            files: lodash.isEmpty(dataFileSelections)
-              ? undefined
-              : dataFileSelections!,
-          },
+          ...dataInputConfig.byFile,
+          dataType,
+          setFiles: (dataFiles) =>
+            setUploads({ ...dataFileSelections, ...(dataFiles ?? {}) }),
+          pathBuilder: jsonPath,
+          files: lodash.isEmpty(dataFileSelections)
+            ? undefined
+            : dataFileSelections!,
+        },
 
     // Suppress linting: dataInputConfig, dataType, vdiConfig, and jsonPath are
     // static in value regardless of instance equality.
     //
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dataFileSelections, setUploads]
+    [dataFileSelections, setUploads],
   );
 }
 
@@ -210,25 +210,25 @@ function useUrlProps(
   { dataInputConfig: { byUrl, byFile }, dataType }: DatasetFormConfig,
   jsonPath: JsonPathBuilder,
   dataFileUrl: Possible<string>,
-  setUrl: Consumer<string>
+  setUrl: Consumer<string>,
 ): Possible<UrlUploadProps> {
   return React.useMemo(
     () =>
       byUrl == null
         ? undefined
         : {
-            ...byUrl,
-            dataType,
-            pathBuilder: jsonPath,
-            url: dataFileUrl ?? '',
-            required: byFile == null,
-            setUrl,
-          },
+          ...byUrl,
+          dataType,
+          pathBuilder: jsonPath,
+          url: dataFileUrl ?? '',
+          required: byFile == null,
+          setUrl,
+        },
 
     // Suppress linting: byUrl, byFile, dataType, and jsonPath are static in
     // value regardless of instance equality.
     //
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dataFileUrl, setUrl]
+    [dataFileUrl, setUrl],
   );
 }

@@ -1,10 +1,10 @@
 import { PartialCharacteristics, PartialDatasetPostDetails, Visibilities } from '@veupathdb/vdi-client';
 import React, { ReactElement, useCallback, useEffect, useMemo } from 'react';
-import { DatasetCharacteristicsFormSectionConfig } from '../../../../config';
-import { JsonPathBuilder } from '../../../../utils';
-import { Consumer } from '../../../../utils/types';
+import { DatasetCharacteristicsFormSectionConfig } from 'ud/config';
+import { JsonPathBuilder } from 'ud/utils';
+import { Consumer } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
-import { InputBlock, LabelInputPair, StringArrayInputList, YesNoToggle } from '../../form-common';
+import { InputBlock, LabelInputPair, StringListInputBlock, YesNoToggle } from '../../form-common';
 import { SampleYears } from './SampleYears';
 import { StudyDesign } from './StudyDesign';
 
@@ -106,7 +106,7 @@ export const CharacteristicsSection = ({
           }
         />
 
-        <StringArrayInputList
+        <StringListInputBlock
           labelPlural="Countries"
           labelSingular="Country"
           values={safeCharacteristics.countries}
@@ -127,7 +127,7 @@ export const CharacteristicsSection = ({
           disabled={enabled !== true}
         />
 
-        <StringArrayInputList
+        <StringListInputBlock
           labelPlural="Study Population Species"
           labelSingular="Study Population Species"
           required={requireAll}
@@ -142,7 +142,7 @@ export const CharacteristicsSection = ({
           }
         />
 
-        <StringArrayInputList
+        <StringListInputBlock
           labelPlural="Outcomes of Interest"
           labelSingular="Outcome"
           required={requireAll}
@@ -156,7 +156,7 @@ export const CharacteristicsSection = ({
           }
         />
 
-        <StringArrayInputList
+        <StringListInputBlock
           labelPlural="Associated Factors"
           labelSingular="Associated Factor"
           required={requireAll}
@@ -184,7 +184,7 @@ export const CharacteristicsSection = ({
           onChange={(it) => setCharacteristic('participantAges', it)}
         />
 
-        <StringArrayInputList
+        <StringListInputBlock
           labelPlural="Sample Types"
           labelSingular="Sample Type"
           required={requireAll}

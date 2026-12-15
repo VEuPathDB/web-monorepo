@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails, PartialDatasetType } from '@veupathdb/vdi-client';
-import { emptyObject, FileRefMap, States } from '../../../utils';
-import { Nullable } from '../../../utils/types';
-import { projectId } from '../../../window-context';
+import { emptyObject, FileRefMap, States } from 'ud/utils';
+import { Nullable } from 'ud/utils/types';
+import { projectId } from 'ud/window-context';
 import { State as SubmitState } from './post-dataset';
 
 export const initState = (): State => ({

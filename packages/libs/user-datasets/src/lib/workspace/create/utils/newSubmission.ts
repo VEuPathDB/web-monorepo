@@ -1,6 +1,6 @@
 import { PostDatasetDetails, PostDatasetRequest } from '@veupathdb/vdi-client';
-import { FileReferenceType, FileRefMap, FileRefs, ifPresent, sanitizeFileName } from '../../../utils';
-import { Mutable } from '../../../utils/types';
+import { FileReferenceType, FileRefMap, FileRefs, ifPresent, sanitizeFileName } from 'ud/utils';
+import { Mutable } from 'ud/utils/types';
 
 export type Uploads = {
   readonly metadata: PostDatasetDetails;
@@ -9,7 +9,7 @@ export type Uploads = {
 } & (
   | { readonly dataUrl: string }
   | { readonly dataFiles: FileRefMap }
-);
+  );
 
 export const newDatasetSubmission = (context: Uploads): PostDatasetRequest => {
   const entries: Mutable<Partial<PostDatasetRequest>> = 'dataUrl' in context
@@ -17,10 +17,7 @@ export const newDatasetSubmission = (context: Uploads): PostDatasetRequest => {
     : { dataFiles: convertFiles(context.dataFiles) };
 
   entries.metadata = context.metadata;
-  entries.variablePropertiesFiles = ifPresent(
-    context.varPropsFiles,
-    convertFiles
-  );
+  entries.variablePropertiesFiles = ifPresent(context.varPropsFiles, convertFiles);
 
   return entries as PostDatasetRequest;
 };

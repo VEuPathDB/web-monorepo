@@ -2,12 +2,12 @@ import { DatasetDetails } from '@veupathdb/vdi-client';
 
 import Lodash from 'lodash';
 import * as Redux from 'react-redux';
-import { StateSlice, StoreModuleKey, WorkspaceState } from '../../store';
+import { StateSlice, StoreModuleKey, WorkspaceState } from 'ud/store';
 
-import { ifDefined, RequestStatus } from '../../utils';
-import { Func, Possible } from '../../utils/types';
-import { FetchDataset, FetchSearches } from './actions';
-import * as MgmtStore from './ManagementViewStore';
+import { ifDefined, RequestStatus } from 'ud/utils';
+import { Func, Possible } from 'ud/utils/types';
+import { FetchDataset, FetchSearches } from './redux';
+import * as MgmtStore from './redux/store';
 
 type Selector<T> = Func<StateSlice, T>;
 type MgmtSelector<T> = Func<MgmtStore.State, T>;
@@ -28,12 +28,6 @@ export const useCommunityUpdateState = () =>
 
 export const useDatasetFetchState = (): FetchDataset.State =>
   useManagementViewState(({ fetchDataset }) => fetchDataset);
-
-export const useFetchedDataset = (): Possible<DatasetDetails> =>
-  useManagementViewState(({ fetchDataset }) => ifDefined(
-    fetchDataset,
-    it => it.status === RequestStatus.Success ? it.result : undefined
-  ));
 
 export const useDatasetSearchFetchState = (): FetchSearches.State =>
   useManagementViewState(({ fetchSearches }) => fetchSearches);

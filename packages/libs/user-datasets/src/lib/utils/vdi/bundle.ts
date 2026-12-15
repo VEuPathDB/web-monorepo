@@ -1,5 +1,5 @@
 import { VdiClient } from '@veupathdb/vdi-client';
-import { VdiBundle } from '../../common/workspace-context';
+import { VdiBundle } from 'ud/common/workspace-context';
 import { successOrThrow } from '..';
 
 export const resolveVdiBundle = async (vdi: VdiClient): Promise<VdiBundle> => {

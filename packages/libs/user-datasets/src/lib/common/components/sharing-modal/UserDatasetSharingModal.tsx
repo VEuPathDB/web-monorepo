@@ -12,18 +12,17 @@ import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDependenciesEffect';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, ReactNode } from 'react';
-import { DataNoun } from '../../../config';
-import { Datasets, RequestStatus, resemblesEmail } from '../../../utils';
-import { BiConsumer, Consumer, Runnable } from '../../../utils/types';
-import { Share } from 'src/lib/workspace/list/redux';
+import { DataNoun } from 'ud/config';
+import { Datasets, RequestStatus, resemblesEmail, WriteActionState } from 'ud/utils';
+import { BiConsumer, Consumer, Runnable } from 'ud/utils/types';
 
 import './UserDatasetSharingModal.scss';
 
 //
 
-function isValidEmail(email?: string | null): email is string {
+const isValidEmail = (email?: string | null): email is string => {
   return typeof email === 'string' && resemblesEmail(email);
-}
+};
 
 export type SharableDataset = Pick<
   DatasetDetails | DatasetListEntry,
@@ -44,12 +43,12 @@ export type SharingModalContext = 'datasetDetails' | 'datasetsList';
 
 export type ShareCallback = (
   datasets: ReadonlyArray<DatasetId>,
-  recipients: ReadonlyArray<number>
+  recipients: ReadonlyArray<number>,
 ) => void;
 
 export type UnshareCallback = (
   datasetId: DatasetId,
-  recipientId: number
+  recipientId: number,
 ) => void;
 
 export type UserDatasetSharingModalProps<T extends SharableDataset> = {
@@ -57,23 +56,18 @@ export type UserDatasetSharingModalProps<T extends SharableDataset> = {
   readonly dataNoun: DataNoun;
   readonly context: SharingModalContext;
 
-  readonly shareState: Share.State;
+  readonly shareState: WriteActionState<any>;
 
   readonly onClose: Runnable;
   readonly shareUserDatasets: ShareCallback;
   readonly unshareUserDataset: UnshareCallback;
 } & (
+  | { readonly dataset: T }
   | {
-      readonly dataset: T;
-    }
-  | {
-      readonly datasets: ReadonlyArray<T>;
-      readonly updateDatasetListItem: BiConsumer<
-        DatasetId,
-        PatchDatasetRequest
-      >;
-      readonly deselectDataset?: Consumer<T>;
-    }
+    readonly datasets: ReadonlyArray<T>;
+    readonly updateDatasetListItem: BiConsumer<DatasetId, PatchDatasetRequest>;
+    readonly deselectDataset?: Consumer<T>;
+  }
 );
 
 export interface UserDatasetSharingModalState {
@@ -138,7 +132,7 @@ export class UserDatasetSharingModal<
   async verifyRecipient(recipientEmail: string) {
     if (!recipientEmail.length)
       throw new TypeError(
-        `verifyRecipient: bad email received (${recipientEmail})`
+        `verifyRecipient: bad email received (${recipientEmail})`,
       );
 
     const { wdkService } = this.context as EpicDependencies;
@@ -154,7 +148,7 @@ export class UserDatasetSharingModal<
             <span>
               This email is not associated with a VEuPathDB account. <br />{' '}
               <b>{recipientEmail}</b> will not receive {this.getDatasetNoun()}.
-            </span>
+            </span>,
           );
         }
 
@@ -164,7 +158,7 @@ export class UserDatasetSharingModal<
             <span>
               Sorry, you cannot share a{' '}
               {this.props.dataNoun.singular.toLowerCase()} with yourself.
-            </span>
+            </span>,
           );
         } else {
           return this.acceptRecipient(recipientEmail, foundUserId);
@@ -173,11 +167,11 @@ export class UserDatasetSharingModal<
       .catch((err) => {
         console.error(
           `verifyRecipient:  error checking if '${recipientEmail}' exists.`,
-          err
+          err,
         );
         return this.disqualifyRecipient(
           recipientEmail,
-          <span>An unknown error occurred.</span>
+          <span>An unknown error occurred.</span>,
         );
       });
   }
@@ -230,7 +224,7 @@ export class UserDatasetSharingModal<
     if (
       recipients.find(
         (recipient) =>
-          recipient.email.toLowerCase() === recipientInput.toLowerCase()
+          recipient.email.toLowerCase() === recipientInput.toLowerCase(),
       )
     )
       return alert('This email has already been entered.');
@@ -244,7 +238,7 @@ export class UserDatasetSharingModal<
           },
         ],
       },
-      () => this.verifyRecipient(recipientInput)
+      () => this.verifyRecipient(recipientInput),
     );
   }
 
@@ -260,7 +254,7 @@ export class UserDatasetSharingModal<
   unshareWithUser(datasetId: DatasetId, userId: number) {
     if (
       !window.confirm(
-        `Are you sure you want to stop sharing ${this.getDatasetNoun()} with this user?`
+        `Are you sure you want to stop sharing ${this.getDatasetNoun()} with this user?`,
       )
     )
       return;
@@ -347,8 +341,8 @@ export class UserDatasetSharingModal<
       verified === null
         ? 'circle-o-notch fa-spin'
         : verified
-        ? 'user-circle'
-        : 'user-times danger';
+          ? 'user-circle'
+          : 'user-times danger';
 
     return (
       <div
@@ -405,16 +399,16 @@ export class UserDatasetSharingModal<
     const shares =
       this.props.context === 'datasetDetails'
         ? // Filter out revoked shares when on the dataset details page.
-          (userDataset as DatasetDetails)
-            .shares!.filter((it) => it.status === 'grant')
-            .map((it) => it.recipient)
+        (userDataset as DatasetDetails)
+          .shares!.filter((it) => it.status === 'grant')
+          .map((it) => it.recipient)
         : (userDataset as DatasetListEntry).shares;
 
     return (
       (
         <>
           {shares?.map((share, index) =>
-            this.renderShareItem(share, index, userDataset)
+            this.renderShareItem(share, index, userDataset),
           )}
         </>
       ) ?? null
@@ -454,7 +448,7 @@ export class UserDatasetSharingModal<
 
     shareUserDatasets(
       datasets.map(({ datasetId }: SharableDataset) => datasetId),
-      recipients.map(({ id }: Recipient) => id!)
+      recipients.map(({ id }: Recipient) => id!),
     );
   }
 

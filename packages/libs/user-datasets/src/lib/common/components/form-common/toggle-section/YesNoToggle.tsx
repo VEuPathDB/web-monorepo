@@ -1,5 +1,5 @@
 import React, { ChangeEventHandler, ReactElement, ReactNode, useMemo } from 'react';
-import { Consumer } from '../../../../utils/types';
+import { Consumer } from 'ud/utils/types';
 import { FieldHelpText } from '../FieldHelpText';
 import { LabelInputPair } from '../single-input';
 

@@ -1,7 +1,7 @@
 import { Organism } from '@veupathdb/vdi-client';
 import React from 'react';
-import { JsonPathBuilder } from '../../../../utils';
-import { BiConsumer } from '../../../../utils/types';
+import { JsonPathBuilder } from 'ud/utils';
+import { BiConsumer } from 'ud/utils/types';
 import { OrganismDetailsRow } from './DatasetOrganismRow';
 
 export type Props = {

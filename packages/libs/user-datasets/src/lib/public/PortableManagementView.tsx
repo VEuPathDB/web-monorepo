@@ -31,8 +31,8 @@ export const PortableManagementView = ({
   const [vdiBundle, setVdiBundle] = useState<VdiBundle>();
 
   useEffect(
-    () => { ifPresent(vdiClient, resolveVdiBundle)?.then(setVdiBundle) },
-    [vdiClient]
+    () => { ifPresent(vdiClient, resolveVdiBundle)?.then(setVdiBundle); },
+    [vdiClient],
   );
 
   if (user == null || vdiBundle == null)

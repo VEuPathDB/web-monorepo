@@ -1,8 +1,8 @@
 import { RadioList } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, ReactNode, useState } from 'react';
-import { DatasetTypeConfig, FileUploadConfig, UrlUploadConfig } from '../../../../config';
-import { FileRefMap, formatFileSize, JsonPathBuilder } from '../../../../utils';
-import { Consumer, Possible } from '../../../../utils/types';
+import { DatasetTypeConfig, FileUploadConfig, UrlUploadConfig } from 'ud/config';
+import { FileRefMap, formatFileSize, JsonPathBuilder } from 'ud/utils';
+import { Consumer, Possible, Tuple } from 'ud/utils/types';
 import { DataFileInputList } from './DataFileInput';
 
 // region Root Dataset Data Input Component
@@ -29,9 +29,7 @@ export const RootDataInput = (props: RootDataInputProps): ReactElement => {
   const [selectedInput, setSelectedInput] = useState<UploadType>('file');
 
   if (uploadInputs.length === 0) {
-    console.error(
-      'no upload types are allowed by the upload form configuration'
-    );
+    console.error('no upload types are allowed by the upload form configuration');
     return <div>No data uploads are permitted.</div>;
   }
 
@@ -66,12 +64,10 @@ export const RootDataInput = (props: RootDataInputProps): ReactElement => {
   );
 };
 
-function buildUploadInputs(
-  props: RootDataInputProps
-): Array<[UploadType, ReactElement]> {
+const buildUploadInputs = (props: RootDataInputProps): Array<Tuple<UploadType, ReactElement>> => {
   const { fileUpload, urlUpload, dataType, pathBuilder } = props;
 
-  const inputs: Array<[UploadType, ReactElement]> = [];
+  const inputs: Array<Tuple<UploadType, ReactElement>> = [];
 
   const fieldProps: UploadFieldProps = {
     dataType: dataType,
@@ -91,7 +87,7 @@ function buildUploadInputs(
     ]);
 
   return inputs;
-}
+};
 
 // endregion Root Dataset Data Input Component
 
@@ -112,7 +108,7 @@ export type FileUploadProps = UploadFieldProps &
   FileUploadConfig &
   FileUploadState;
 
-function FileInput(props: FileUploadProps): ReactElement {
+const FileInput = (props: FileUploadProps): ReactElement => {
   const fieldName = props.pathBuilder.appendToString('dataFile');
 
   const baseField = (
@@ -129,8 +125,8 @@ function FileInput(props: FileUploadProps): ReactElement {
         {props.helpText !== undefined
           ? props.helpText()
           : 'Uncompressed file cannot be greater than ' +
-            formatFileSize(props.dataType.vdiConfig.maxFileSize) +
-            '.'}
+          formatFileSize(props.dataType.vdiConfig.maxFileSize) +
+          '.'}
       </i>
     </div>
   );
@@ -141,7 +137,7 @@ function FileInput(props: FileUploadProps): ReactElement {
       {helpText}
     </>
   );
-}
+};
 
 // endregion File Input Sub-Component
 
@@ -157,7 +153,7 @@ export type UrlUploadProps = UrlUploadConfig &
   UrlUploadState &
   UploadFieldProps;
 
-function urlInput(props: UrlUploadProps): ReactElement {
+const urlInput = (props: UrlUploadProps): ReactElement => {
   const fieldName = props.pathBuilder.appendToString('url');
   const className = props.required ? 'required' : undefined;
   const baseField = (
@@ -176,6 +172,6 @@ function urlInput(props: UrlUploadProps): ReactElement {
       {props.renderOverride ? props.renderOverride(baseField) : baseField}
     </>
   );
-}
+};
 
 // endregion URL Input Sub-Component

@@ -1,10 +1,10 @@
 import { Refresh } from '@material-ui/icons';
 import React, { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { SubmittableState, UploadButton, UploadErrorBanner } from '../../../common/components';
-import { MetadataSection, RootDetailsSection } from '../../../common/components/form-sections';
-import { DatasetFormProps, isDatasetFormValid, useFormContext } from '../../../common/forms';
-import { JsonPathBuilder, RequestStatus } from '../../../utils';
+import { SubmittableState, UploadButton, UploadErrorBanner } from 'ud/common/components';
+import { MetadataSection, RootDetailsSection } from 'ud/common/components/form-sections';
+import { DatasetFormProps, isDatasetFormValid, useFormContext } from 'ud/common/forms';
+import { JsonPathBuilder, RequestStatus } from 'ud/utils';
 import { initState } from '../redux';
 import { selectFormState } from '../redux/selectors';
 import InfoBanner from './InfoBanner';
@@ -53,7 +53,7 @@ export function NewDatasetForm({
 
   useEffect(
     () => setFormIsValid(isDatasetFormValid(metadata, formConfig, uploadSection)),
-    [setFormIsValid, metadata, formConfig]
+    [setFormIsValid, metadata, formConfig],
   );
 
   return (

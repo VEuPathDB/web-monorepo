@@ -3,9 +3,9 @@ import { DatasetDetails, Visibilities } from '@veupathdb/vdi-client';
 import { IconAlt as Icon, Loading } from '@veupathdb/wdk-client/lib/Components';
 import React, { ReactElement, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { useWorkspaceContext } from '../../../common/workspace-context';
-import { RequestStatus } from '../../../utils';
-import { updateDatasetVisibility } from '../actions/set-public';
+import { useWorkspaceContext } from 'ud/common/workspace-context';
+import { RequestStatus } from 'ud/utils';
+import { updateDatasetVisibility } from 'ud/workspace/manage/redux/set-public';
 import { useCommunityUpdateState } from '../ManagementViewHooks';
 import { UpdateErrors } from './UpdateErrors';
 

@@ -4,7 +4,7 @@ import Lodash from 'lodash';
 import * as Redux from 'react-redux';
 import { useWorkspaceSelector } from 'ud/common/hooks';
 import { Func } from 'ud/utils/types';
-import { initialState, State } from './DatasetListStore';
+import { initialState, State } from './redux/store';
 import { FILTER_BY_PROJECT_PREF } from './project-filter';
 import { Fetch, Share } from './redux';
 

@@ -1,25 +1,11 @@
 import { Publication, PublicationType } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
-import React, {
-  ReactElement,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import {
-  ifDefined,
-  isNonBlank,
-  JsonPathBuilder,
-} from '../../../../utils';
-import { BiConsumer, Predicate } from '../../../../utils/types';
-import {
-  CitationLookupResult,
-  lookupCitation,
-  resemblesPublicationId,
-} from '../../../services/citation-lookup';
-import { DocumentObjectIdentifiers } from '../../../services/citation-lookup/doi-query';
-import { PubMedIDs } from '../../../services/citation-lookup/pmid-query';
+import React, { ReactElement, useCallback, useEffect, useRef, useState } from 'react';
+import { DocumentObjectIdentifiers } from 'ud/common/services/citation-lookup/doi-query';
+import { PubMedIDs } from 'ud/common/services/citation-lookup/pmid-query';
+import { ifDefined, isNonBlank, JsonPathBuilder } from 'ud/utils';
+import { BiConsumer, Predicate } from 'ud/utils/types';
+import { CitationLookupResult, lookupCitation, resemblesPublicationId } from '../../../services/citation-lookup';
 import { LabelInputPair, TextInputProps } from '../../form-common';
 import { CitationLine } from './CitationLine';
 import { CitationLookupStatus, StatusTuple } from './utils';
@@ -57,7 +43,7 @@ export function PublicationRow(props: PublicationRowProps): ReactElement {
         })) ?? null,
         null,
       ]),
-    [props.publication.citation]
+    [props.publication.citation],
   );
 
   const updatePublication = useCallback(
@@ -73,10 +59,10 @@ export function PublicationRow(props: PublicationRowProps): ReactElement {
               return applyCitation(pub, undefined);
           }
         })(),
-        props.index
+        props.index,
       );
     },
-    [publication, setPublication, props.index]
+    [publication, setPublication, props.index],
   );
 
   const runLookup = useCallback(
@@ -114,7 +100,7 @@ export function PublicationRow(props: PublicationRowProps): ReactElement {
           updatePublication(pub, res);
         });
     },
-    [setCitationStatus, updatePublication]
+    [setCitationStatus, updatePublication],
   );
 
   const onInput = useCallback(
@@ -140,14 +126,14 @@ export function PublicationRow(props: PublicationRowProps): ReactElement {
       setCitationStatus((it) => [it[0], { status: 'loading' }]);
       debounce(runLookup, newPub);
     },
-    [publication, setPublication, runLookup, props.index]
+    [publication, setPublication, runLookup, props.index],
   );
 
   return (
     <>
       <li className="publication-row">
         <div className="flex-row">
-          <PublicationInput
+          <IdentifierInput
             {...props}
             fieldType="pmid"
             isInvalid={props.isDuplicate}
@@ -156,7 +142,7 @@ export function PublicationRow(props: PublicationRowProps): ReactElement {
 
           <span className="join">OR</span>
 
-          <PublicationInput
+          <IdentifierInput
             {...props}
             fieldType="doi"
             isInvalid={props.isDuplicate}
@@ -172,7 +158,7 @@ export function PublicationRow(props: PublicationRowProps): ReactElement {
             onChange={(v) =>
               props.setPublication(
                 { ...props.publication, isPrimary: v },
-                props.index
+                props.index,
               )
             }
           />
@@ -194,8 +180,7 @@ interface PublicationInputProps {
   readonly onInput: BiConsumer<string, PublicationType>;
 }
 
-const newPubInputTest =
-  (type: PublicationType): Predicate<TextInputProps> =>
+const newPubInputTest = (type: PublicationType): Predicate<TextInputProps> =>
   ({ value, required, disabled }: TextInputProps): boolean =>
     disabled === true ||
     (!required && isEmpty(value)) ||
@@ -206,7 +191,7 @@ const newPubInputTest =
 const TEST_PMID = newPubInputTest('pmid');
 const TEST_DOI = newPubInputTest('doi');
 
-function PublicationInput(props: PublicationInputProps): ReactElement {
+function IdentifierInput(props: PublicationInputProps): ReactElement {
   const hasType = isNonBlank(props.publication.type);
   const pubTypeIsFieldType = props.publication.type === props.fieldType;
   const validator = props.fieldType === 'pmid' ? TEST_PMID : TEST_DOI;
@@ -232,7 +217,7 @@ function PublicationInput(props: PublicationInputProps): ReactElement {
 
 function applyCitation(
   publication: Publication,
-  citation: string | undefined
+  citation: string | undefined,
 ): Publication {
   return isNonBlank(publication.identifier)
     ? { ...publication, citation }
@@ -240,6 +225,7 @@ function applyCitation(
 }
 
 let publicationDebounceTimer = -1;
+
 export function debounce<T extends (...args: any[]) => void>(
   fn: T,
   ...args: Parameters<T>
@@ -250,6 +236,6 @@ export function debounce<T extends (...args: any[]) => void>(
   publicationDebounceTimer = window.setTimeout(
     fn,
     DEBOUNCE_DELAY_MILLIS,
-    ...args
+    ...args,
   );
 }

@@ -1,5 +1,6 @@
 import { Modal } from '@veupathdb/coreui';
 import { Loading } from '@veupathdb/wdk-client/lib/Components';
+import { noop } from 'lodash';
 import React, { ReactElement } from 'react';
 
 export interface SubmissionModalProps {
@@ -7,35 +8,30 @@ export interface SubmissionModalProps {
   readonly uploadProgress: number;
 }
 
-export function SubmissionModal(props: SubmissionModalProps): ReactElement {
-  return (
-    <Modal
-      visible={props.submitting && props.uploadProgress > 0}
-      toggleVisible={() => null}
-      styleOverrides={{
-        content: {
-          size: {
-            height: '100%',
-            width: '100%',
-          },
-          padding: {
-            right: 10,
-            left: 10,
-          },
-        },
+export const SubmissionModal = ({
+  submitting,
+  uploadProgress,
+}: SubmissionModalProps): ReactElement => (
+  <Modal
+    visible={submitting}
+    toggleVisible={noop}
+    styleOverrides={{
+      content: {
         size: {
-          height: 150,
-          width: 'auto',
+          height: '100%',
+          width: '100%',
         },
-      }}
-    >
-      <UploadProgress uploadProgress={props.uploadProgress} />
-    </Modal>
-  );
-}
-
-function UploadProgress({ uploadProgress }: { uploadProgress: number }) {
-  return (
+        padding: {
+          right: 10,
+          left: 10,
+        },
+      },
+      size: {
+        height: 150,
+        width: 'auto',
+      },
+    }}
+  >
     <div
       style={{
         display: 'flex',
@@ -47,18 +43,18 @@ function UploadProgress({ uploadProgress }: { uploadProgress: number }) {
         height: '100%',
       }}
     >
-      {uploadProgress && uploadProgress !== 100 && (
+      {uploadProgress && uploadProgress < 100 && (
         <>
           <progress id="file" max="100" value={uploadProgress} />
           <label htmlFor="file">Uploading...</label>
         </>
       )}
-      {uploadProgress === 100 && (
+      {uploadProgress >= 100 && (
         <>
           <Loading style={{ padding: '1em' }} />
           <span>Waiting on server response...</span>
         </>
       )}
     </div>
-  );
-}
+  </Modal>
+);

@@ -1,10 +1,9 @@
-import { IllegalStateError, requireValue, using } from '../../../utils';
-import { Nullable } from '../../../utils/types';
+import { IllegalStateError, requireValue, using } from 'ud/utils';
+import { Nullable } from 'ud/utils/types';
 import { CitationLookupResult } from './CitationLookupResult';
 import { CitationQueryContext, newCitationQueryFactory } from './query-base';
 
-const DOI_URL_ROOT =
-  'https://citation.doi.org/format?style=modern-language-association';
+const DOI_URL_ROOT = 'https://citation.doi.org/format?style=modern-language-association';
 
 const DOI_EXTRACTION_PATTERN = /^(?:.+?\/)?(10\.\d{2,}\/.{2,}?)\/?$/;
 
@@ -29,7 +28,7 @@ const runLookupQuery = async ({
     requireValue(
       extractDOI(queryString),
       () => new Error(`attempted to fetch citation for invalid doi string: ${queryString}`),
-    )
+    ),
   );
 
   try {

@@ -1,7 +1,7 @@
 import { PartialDatasetPostDetails, Visibilities, Visibility } from '@veupathdb/vdi-client';
 import React, { ChangeEventHandler, ReactElement, useCallback } from 'react';
-import { JsonPathBuilder } from '../../../../utils';
-import { Consumer } from '../../../../utils/types';
+import { JsonPathBuilder } from 'ud/utils';
+import { Consumer } from 'ud/utils/types';
 import { useFormContext } from '../../../forms';
 import { LabelInputPair } from '../../form-common';
 
@@ -14,14 +14,14 @@ export const VisibilityOptions = ({ jsonPath }: Props): ReactElement => {
 
   const setVisibility = useCallback<Consumer<Visibility>>(
     (v: Visibility) => updateMetadata({ visibility: v }),
-    [updateMetadata,]
+    [updateMetadata],
   );
 
   const fieldName = jsonPath.appendToString<PartialDatasetPostDetails>('visibility');
 
   const onChange = useCallback<ChangeEventHandler<HTMLInputElement>>(
     e => setVisibility(isPublic(e.target.value) ? Visibilities.Public : Visibilities.Private),
-    [setVisibility]
+    [setVisibility],
   );
 
   return (

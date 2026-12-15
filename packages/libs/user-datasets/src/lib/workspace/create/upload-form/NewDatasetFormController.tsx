@@ -4,12 +4,12 @@ import { getTransitioner, TransitionFunction } from '@veupathdb/wdk-client/lib/U
 import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useHistory, useRouteMatch } from 'react-router-dom';
-import { DatasetFormController } from '../../../common/components/dataset-form';
-import { DatasetFormError, FormErrors } from '../../../common/forms';
-import { useWorkspaceContext, VdiBundle } from '../../../common/workspace-context';
-import { DatasetFormConfig } from '../../../config';
-import { createValidationError, FileRefMap, isNonEmpty, RequestStatus } from '../../../utils';
-import { Consumer, Possible, Runnable } from '../../../utils/types';
+import { DatasetFormController } from 'ud/common/components/dataset-form';
+import { DatasetFormError, FormErrors } from 'ud/common/forms';
+import { useWorkspaceContext, VdiBundle } from 'ud/common/workspace-context';
+import { DatasetFormConfig } from 'ud/config';
+import { createValidationError, FileRefMap, isNonEmpty, RequestStatus } from 'ud/utils';
+import { Consumer, Possible, Runnable } from 'ud/utils/types';
 import { Dispatch, Form, initState, Upload, useDispatch } from '../redux';
 import { selectFormState } from '../redux/selectors';
 import { newDatasetSubmission, Uploads, validateFormState } from '../utils';
@@ -53,7 +53,7 @@ export const NewDatasetFormController = ({ formConfig }: Props): ReactElement =>
         vdi,
         baseUrl,
         onProgress,
-        transitioner
+        transitioner,
       ),
     [
       dispatch,
@@ -66,7 +66,7 @@ export const NewDatasetFormController = ({ formConfig }: Props): ReactElement =>
       baseUrl,
       onProgress,
       transitioner,
-    ]
+    ],
   );
 
   const errors = useMemo<Possible<ReadonlyArray<DatasetFormError>>>(
@@ -79,22 +79,22 @@ export const NewDatasetFormController = ({ formConfig }: Props): ReactElement =>
 
   const updateMetadata = useCallback<Consumer<PartialDatasetPostDetails>>(
     it => dispatch(Form.patchMetadata(it)),
-    [dispatch]
+    [dispatch],
   );
 
   const setDataFiles = useCallback<Consumer<FileRefMap>>(
     it => dispatch(Form.setDataFiles(it)),
-    [dispatch]
+    [dispatch],
   );
 
   const setDataUrl = useCallback<Consumer<Possible<string>>>(
     it => dispatch(Form.setDataUrl(it)),
-    [dispatch]
+    [dispatch],
   );
 
   const setVarPropsFiles = useCallback<Consumer<FileRefMap>>(
     it => dispatch(Form.setVarPropsFiles(it)),
-    [dispatch]
+    [dispatch],
   );
 
   return (
@@ -128,7 +128,7 @@ const submitForm = async (
   vdi: VdiBundle,
   baseUrl: string,
   onProgress: Consumer<number>,
-  transitioner: TransitionFunction
+  transitioner: TransitionFunction,
 ) => {
   // Clear out previous error attempt messages.
   dispatch(Upload.clearUploadResult());
@@ -140,7 +140,7 @@ const submitForm = async (
     dataFiles,
     metadata,
     formConfig,
-    vdi.serviceInfo
+    vdi.serviceInfo,
   );
 
   if (isNonEmpty(validationResult)) {
@@ -158,7 +158,7 @@ const submitForm = async (
           message: e instanceof Error
             ? e.message
             : 'Failed to prepare upload files',
-        })
+        }),
       );
       return;
     }
@@ -178,7 +178,7 @@ const submitForm = async (
 
   try {
     const result = await vdi.client.postDataset(request, (c, t) =>
-      onProgress(Math.floor((c / t) * 100))
+      onProgress(Math.floor((c / t) * 100)),
     );
 
     if (isNotVdiError(result)) {
