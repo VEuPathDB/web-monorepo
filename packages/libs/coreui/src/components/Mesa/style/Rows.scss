@@ -33,6 +33,9 @@ $headingRowBg: #e2e2e2;
           border-top: 1px solid $borderColor;
         }
       }
+      &._togglesChildRowOnClick {
+        cursor: pointer;
+      }
       &:nth-child(odd) td {
         background-color: $oddRowBg;
       }
