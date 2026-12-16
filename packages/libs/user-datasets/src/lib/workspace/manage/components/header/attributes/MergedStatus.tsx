@@ -1,27 +1,23 @@
 import Icon from '@veupathdb/coreui/lib/components/Mesa/Components/Icon';
 import { StatusInfo } from '@veupathdb/vdi-client';
+import { isEqual } from 'lodash';
 import React, { ReactElement, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { computeDatasetStatus } from 'ud-common/components/DatasetStatus';
-import { VdiBundle } from 'ud-common/workspace-context';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { datasetDetailSelector, Selector } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type UnifiedStatusProps = {
-  readonly status: StatusInfo;
-  readonly dataNoun: string;
-  readonly vdiMetadata: VdiBundle;
-};
+const select: Selector<StatusInfo> = state => datasetDetailSelector(state)?.status;
 
-export const UnifiedStatus = ({
-  status,
-  dataNoun,
-  vdiMetadata: {
-    serviceInfo: {
-      configuration: {
-        daemons: { reconciler },
-      },
-    },
-  },
-}: UnifiedStatusProps): ReactElement => {
+export const UnifiedStatus = (): ReactElement => {
+  const status = useSelector(select, isEqual)!;
+
+  const {
+    dataNoun: { singular: dataNoun },
+    vdi: { serviceInfo: { configuration: { daemons: { reconciler } } } },
+  } = useWorkspaceContext();
+
   const statusContent = useMemo(
     () => computeDatasetStatus(status, dataNoun, reconciler),
     [status, reconciler, dataNoun],

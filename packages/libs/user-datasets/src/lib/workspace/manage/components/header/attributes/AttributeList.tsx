@@ -1,8 +1,7 @@
+import { DatasetId as UdId } from '@veupathdb/vdi-client';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import React, { ReactElement } from 'react';
-import { useWorkspaceContext } from 'ud-common/workspace-context';
 import { Possible } from 'ud-utils/types';
-import { useDatasetDetails } from '../../../redux';
 import { AvailableSearches } from './AvailableSearches';
 import { CreationTimestamp } from './CreationTimestamp';
 import { DatasetDescription } from './DatasetDescription';
@@ -20,6 +19,7 @@ import { ViewLink } from './ViewLink';
 import { Visibility } from './Visibility';
 
 export type AttributeListProps = {
+  readonly datasetId: UdId;
   readonly includeDatasetName: boolean;
   readonly isInstalled: boolean;
   readonly userIsOwner: boolean;
@@ -28,38 +28,30 @@ export type AttributeListProps = {
 };
 
 export const AttributeList = ({
+  datasetId,
   includeDatasetName,
   isInstalled,
   questions,
   userIsOwner,
 }: AttributeListProps): ReactElement => {
-  const { dataNoun, managementViewTitle, vdi } = useWorkspaceContext();
-  const dataset = useDatasetDetails();
-
-  if (!dataset) {
-    return <></>;
-  }
-
   return (
     <dl className="attribute-list">
-      {includeDatasetName && (
-        <DatasetName datasetName={dataset.name} attributeLabel={managementViewTitle} />
-      )}
+      {includeDatasetName && <DatasetName />}
 
-      <UnifiedStatus status={dataset.status} dataNoun={dataNoun.singular} vdiMetadata={vdi} />
-      <EdaLinkout dataset={dataset} />
-      <AvailableSearches dataset={dataset} questions={questions} />
-      <ViewLink dataset={dataset} isInstalled={isInstalled} />
-      <DatasetUploader user={dataset.owner} isOwner={userIsOwner} />
-      <Visibility dataset={dataset} />
-      <SiteSearchStatus visibility={dataset.visibility} />
-      <ShareList dataset={dataset} userIsOwner={userIsOwner} />
-      <DatasetSummary dataset={dataset} />
-      <DatasetDescription description={dataset.description} />
-      <CreationTimestamp created={dataset.created} />
-      <DatasetSize dataset={dataset} />
-      <DatasetId datasetId={dataset.datasetId} />
-      <DatasetType dataset={dataset} />
+      <UnifiedStatus />
+      <EdaLinkout />
+      <AvailableSearches datasetId={datasetId} questions={questions} />
+      <ViewLink datasetId={datasetId} isInstalled={isInstalled} />
+      <DatasetUploader isOwner={userIsOwner} />
+      <Visibility />
+      <SiteSearchStatus />
+      <ShareList userIsOwner={userIsOwner} />
+      <DatasetSummary />
+      <DatasetDescription />
+      <CreationTimestamp />
+      <DatasetSize />
+      <DatasetId datasetId={datasetId} />
+      <DatasetType />
     </dl>
   );
 };

@@ -1,22 +1,20 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
+import { ShareOfferActions } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
-import { isNonEmpty, Datasets } from '../../../../../utils';
+import { Datasets, isNonEmpty } from 'ud-utils';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type ShareListProps = {
+export type Props = {
   readonly userIsOwner: boolean;
-  readonly dataset: DatasetDetails;
 };
 
-export const ShareList = ({
-  userIsOwner,
-  dataset: { shares },
-}: ShareListProps): ReactElement => {
-  const grantedShares =
-    userIsOwner && isNonEmpty(shares)
-      ? shares.filter((it) => it.status === 'grant')
-      : [];
+export const ShareList = ({ userIsOwner }: Props): ReactElement => {
+  const shares = useDatasetDetails(it => it.shares);
+
+  const grantedShares = userIsOwner && isNonEmpty(shares)
+    ? shares.filter((it) => it.status === ShareOfferActions.Grant)
+    : [];
 
   if (isEmpty(grantedShares)) {
     return <></>;

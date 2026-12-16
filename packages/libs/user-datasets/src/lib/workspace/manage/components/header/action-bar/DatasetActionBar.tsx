@@ -1,10 +1,10 @@
 import React from 'react';
-import { DeleteButton } from '../../../../../common/components';
-import { Runnable } from '../../../../../utils/types';
+import { DeleteButton } from 'ud-common/components';
+import { Runnable } from 'ud-utils/types';
 import { EditDatasetButton } from './EditDatasetButton';
 import { GrantAccessButton, GrantAccessButtonProps } from './GrantAccessButton';
 
-export type DatasetActionsProps = {
+export type Props = {
   readonly userIsOwner: boolean;
   readonly isEditable: boolean;
   readonly tryDeleteDataset: Runnable;
@@ -12,15 +12,28 @@ export type DatasetActionsProps = {
 
 export const DatasetActionBar = ({
   isEditable,
+  openSharingModal,
+  openPromotionModal,
+  promotability,
   userIsOwner,
   tryDeleteDataset,
-  ...props
-}: DatasetActionsProps) => (
+}: Props) => (
   <div className="actions">
-    {userIsOwner && <GrantAccessButton {...props} />}
-    {isEditable && <EditDatasetButton />}
     {userIsOwner && (
-      <DeleteButton buttonText="Delete" onPress={tryDeleteDataset} />
+      <GrantAccessButton
+        promotability={promotability}
+        openPromotionModal={openPromotionModal}
+        openSharingModal={openSharingModal}
+      />
+    )}
+
+    {isEditable && <EditDatasetButton />}
+
+    {userIsOwner && (
+      <DeleteButton
+        buttonText="Delete"
+        onPress={tryDeleteDataset}
+      />
     )}
   </div>
 );

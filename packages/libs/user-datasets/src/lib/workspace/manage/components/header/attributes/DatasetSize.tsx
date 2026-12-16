@@ -1,21 +1,17 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
-import Lodash from 'lodash';
+import { FileInfo } from '@veupathdb/vdi-client';
 import React from 'react';
-import { formatFileSize } from '../../../../../utils';
+import { formatFileSize } from 'ud-utils';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type DatasetSizeProps = {
-  readonly dataset: DatasetDetails;
+export const DatasetSize = () => {
+  const upload = useDatasetDetails(it => it.files.upload);
+
+  return (
+    <Attribute label="Dataset size">
+      {formatFileSize(upload?.contents?.reduce(acc, 0) ?? 0)}
+    </Attribute>
+  );
 };
 
-export const DatasetSize = ({
-  dataset: {
-    files: { upload },
-  },
-}: DatasetSizeProps) => (
-  <Attribute label="Dataset size">
-    {formatFileSize(
-      upload?.contents?.map((it) => it.fileSize)?.reduce(Lodash.add, 0) ?? 0
-    )}
-  </Attribute>
-);
+const acc = (total: number, value: FileInfo): number => total + value.fileSize;

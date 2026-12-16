@@ -1,24 +1,19 @@
 import { Public } from '@material-ui/icons';
-import { DatasetDetails } from '@veupathdb/vdi-client';
-import React from 'react';
+import React, { ReactElement, ReactNode } from 'react';
+import { selectIsPublic, useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export const Visibility = ({ dataset: { visibility } }: VisibilityProps) => (
-  <Attribute label="Visibility">
-    {visibility === 'public' ? (
+export const Visibility = (): ReactElement => {
+  const isPublic = useDatasetDetails(selectIsPublic);
+
+  const content: ReactNode = isPublic
+    ? (
       <>
         <Public className="community-visible" /> Public - accessible to the
         public for use and download.
       </>
-    ) : (
-      <>
-        Private - only visible to the owner and other users it has been shared
-        it with.
-      </>
-    )}
-  </Attribute>
-);
+    )
+    : 'Private - only visible to the owner and other users it has been shared it with.';
 
-export type VisibilityProps = {
-  readonly dataset: DatasetDetails;
+  return <Attribute label="Visibility">{content}</Attribute>;
 };

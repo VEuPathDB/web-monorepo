@@ -1,12 +1,15 @@
 import React from 'react';
 import { MesaButton, Share, SingleSelect } from '@veupathdb/coreui';
 import { useButtonTheme } from 'ud-utils/theming';
+import { Consumer } from 'ud-utils/types';
+
+export enum GrantType { Community, Individual }
 
 type Props = {
   readonly disableCommunityReason?: string;
   readonly communityDatasetsEnabled: boolean;
   readonly buttonText: string;
-  readonly onPress: (grantType: 'community' | 'individual') => void;
+  readonly onPress: Consumer<GrantType>;
 };
 
 export const GrantAccessButton = ({
@@ -22,7 +25,7 @@ export const GrantAccessButton = ({
       <MesaButton
         text={buttonText}
         textTransform="none"
-        onPress={() => onPress('individual')}
+        onPress={() => onPress(GrantType.Individual)}
         themeRole="primary"
         icon={Share}
         styleOverrides={buttonTheme}
@@ -31,20 +34,22 @@ export const GrantAccessButton = ({
   }
 
   return (
-    <SingleSelect<'community' | 'individual' | undefined>
+    <SingleSelect<GrantType | undefined>
       styleOverrides={buttonTheme}
       items={[
         {
-          display: disableCommunityReason ? (
-            <span title={disableCommunityReason}>
-              <Share fill="black" /> Public access
-            </span>
-          ) : (
-            <>
-              <Share fill="black" /> Public access
-            </>
-          ),
-          value: 'community',
+          display: disableCommunityReason
+            ? (
+              <span title={disableCommunityReason}>
+                <Share fill="black" /> Public access
+              </span>
+            )
+            : (
+              <>
+                <Share fill="black" /> Public access
+              </>
+            ),
+          value: GrantType.Community,
           disabled: !!disableCommunityReason,
         },
         {
@@ -53,7 +58,7 @@ export const GrantAccessButton = ({
               <Share fill="black" /> Individual access
             </>
           ),
-          value: 'individual',
+          value: GrantType.Individual,
         },
       ]}
       value={undefined}

@@ -1,20 +1,18 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
 import React from 'react';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type DatasetSummaryProps = {
-  readonly dataset: DatasetDetails;
-};
+export const DatasetSummary = () => {
+  const summary = useDatasetDetails(it => it.summary)!;
 
-export const DatasetSummary = ({
-  dataset: { summary },
-}: DatasetSummaryProps) => (
-  <Attribute label="Summary">
-    {summary.split('\n').map((line, i, arr) => (
-      <React.Fragment key={i}>
-        {line}
-        {i < arr.length - 1 && <br />}
-      </React.Fragment>
-    ))}
-  </Attribute>
-);
+  return (
+    <Attribute label="Summary">
+      {summary.split('\n').map((line, i, arr) => (
+        <React.Fragment key={i}>
+          {line}
+          {i < arr.length - 1 && <br />}
+        </React.Fragment>
+      ))}
+    </Attribute>
+  );
+};

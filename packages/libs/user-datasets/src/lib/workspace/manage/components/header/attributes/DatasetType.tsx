@@ -1,13 +1,13 @@
-import { DatasetDetails } from '@veupathdb/vdi-client';
 import React from 'react';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type DatasetTypeProps = {
-  readonly dataset: DatasetDetails;
-};
+export const DatasetType = () => {
+  const type = useDatasetDetails(it => it.type)!;
 
-export const DatasetType = ({ dataset: { type } }: DatasetTypeProps) => (
-  <Attribute label="Data type">
-    {type.category} ({type.name} {type.version})
-  </Attribute>
-);
+  return (
+    <Attribute label="Data type">
+      {type.category} ({type.name} {type.version})
+    </Attribute>
+  );
+};

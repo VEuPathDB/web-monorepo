@@ -1,25 +1,57 @@
 import { DatasetId, FileIndex, VdiClient } from '@veupathdb/vdi-client';
 import React, { JSXElementConstructor, ReactElement } from 'react';
 import { DatasetFileTable } from 'ud-common/components/file-table';
-import { ManagementViewHeader, ManagementViewHeaderProps } from './header';
+import { AllDatasetsLink, AttributeList, AttributeListProps, DatasetActionBar, DatasetActionBarProps } from './header';
 
 export type Props = {
-  readonly datasetId: DatasetId;
-  readonly datasetFiles: FileIndex;
-  readonly vdi: VdiClient;
-  readonly postfixSections?: JSXElementConstructor<any>;
-}
-  & ManagementViewHeaderProps;
+    readonly datasetFiles: FileIndex;
+    readonly datasetId: DatasetId;
+    readonly includeAllLink: boolean;
+    readonly postfixSections?: JSXElementConstructor<any>;
+    readonly vdi: VdiClient;
+  }
+  & AttributeListProps
+  & DatasetActionBarProps;
 
 export const ManagementView = ({
-  postfixSections: Postfix,
-  datasetId,
   datasetFiles,
+  datasetId,
+  includeAllLink,
+  includeDatasetName,
+  isEditable,
+  isInstalled,
+  openPromotionModal,
+  openSharingModal,
+  postfixSections: Postfix,
+  promotability,
+  questions,
+  tryDeleteDataset,
+  userIsOwner,
   vdi,
-  ...props
 }: Props): ReactElement => (
   <div className="dataset-management">
-    <ManagementViewHeader {...props} />
+    <section id="dataset-header">
+      {includeAllLink && <AllDatasetsLink />}
+
+      <div className="header">
+        <AttributeList
+          datasetId={datasetId}
+          includeDatasetName={includeDatasetName}
+          isInstalled={isInstalled}
+          questions={questions}
+          userIsOwner={userIsOwner}
+        />
+
+        <DatasetActionBar
+          userIsOwner={userIsOwner}
+          isEditable={isEditable}
+          tryDeleteDataset={tryDeleteDataset}
+          openPromotionModal={openPromotionModal}
+          openSharingModal={openSharingModal}
+          promotability={promotability}
+        />
+      </div>
+    </section>
 
     <DatasetFileTable
       datasetId={datasetId}

@@ -7,7 +7,7 @@ export {
   type Props as DatasetStatusProps
 } from './DatasetStatus';
 
-export { GrantAccessButton } from './GrantAccessButton'
+export { GrantAccessButton, GrantType } from './GrantAccessButton'
 
 export * from './form-common';
 export * from './secondary-button';

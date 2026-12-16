@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type DatasetNameProps = {
-  readonly datasetName: string;
-  readonly attributeLabel: string;
-};
+export const DatasetName = (): ReactElement => {
+  const name = useDatasetDetails(it => it.name);
+  const { managementViewTitle: attributeLabel } = useWorkspaceContext();
 
-export const DatasetName = (props: DatasetNameProps) => (
-  <Attribute label={props.attributeLabel} className="name">
-    {props.datasetName}
-  </Attribute>
-);
+  return (
+    <Attribute label={attributeLabel} className="name">
+      {name}
+    </Attribute>
+  );
+};

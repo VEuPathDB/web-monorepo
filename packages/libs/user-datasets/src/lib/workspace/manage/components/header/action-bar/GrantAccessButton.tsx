@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react';
-import { GrantAccessButton as Button } from '../../../../../common/components/GrantAccessButton';
-import { useWorkspaceContext } from '../../../../../common/workspace-context';
-import { Runnable } from '../../../../../utils/types';
+import React, { ReactElement, useCallback } from 'react';
+import { GrantAccessButton as Button, GrantType } from 'ud-common/components/GrantAccessButton';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { Consumer, Runnable } from 'ud-utils/types';
 import { CommunityPromotability } from '../../../model';
 
 export type GrantAccessButtonProps = {
@@ -20,22 +20,24 @@ export const GrantAccessButton = ({
     communityDatasetsEnabled,
   } = useWorkspaceContext();
 
+  const onPress = useCallback<Consumer<GrantType>>(
+    (grantType) => {
+      switch (grantType) {
+        case GrantType.Community:
+          openPromotionModal();
+          break;
+        case GrantType.Individual:
+          openSharingModal();
+          break;
+      }
+    },
+    [openSharingModal, openPromotionModal]
+  );
+
   return (
     <Button
       buttonText={`Grant Access to ${dataNoun}`}
-      onPress={(grantType) => {
-        switch (grantType) {
-          case 'community':
-            openPromotionModal();
-            break;
-          case 'individual':
-            openSharingModal();
-            break;
-          default:
-            // noop
-            break;
-        }
-      }}
+      onPress={onPress}
       disableCommunityReason={makeUnpromotableMessage(promotability)}
       communityDatasetsEnabled={communityDatasetsEnabled}
     />

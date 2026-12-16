@@ -1,15 +1,18 @@
 import React from 'react';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
-import { PartialUser } from '@veupathdb/vdi-client';
-import { Datasets } from '../../../../../utils';
+import { Datasets } from 'ud-utils';
 
 export type DatasetUploaderProps = {
-  readonly user: PartialUser;
   readonly isOwner: boolean;
 };
 
-export const DatasetUploader = ({ user, isOwner }: DatasetUploaderProps) => (
-  <Attribute label="Uploaded by">
-    {isOwner ? 'Me' : Datasets.userFullName(user)}
-  </Attribute>
-);
+export const DatasetUploader = ({ isOwner }: DatasetUploaderProps) => {
+  const owner = useDatasetDetails(it => it.owner)!;
+
+  return (
+    <Attribute label="Uploaded by">
+      {isOwner ? 'Me' : Datasets.userFullName(owner)}
+    </Attribute>
+  );
+};

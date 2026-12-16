@@ -1,15 +1,13 @@
-import { Visibility } from '@veupathdb/vdi-client';
-import React from 'react';
+import React, { ReactElement } from 'react';
+import { selectIsPublic, useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
-export type SiteSearchStatusProps = {
-  readonly visibility: Visibility;
-};
+export const SiteSearchStatus = (): ReactElement => {
+  const isPublic = useDatasetDetails(selectIsPublic);
 
-export const SiteSearchStatus = ({ visibility }: SiteSearchStatusProps) => (
-  <Attribute label="Site search status">
-    {visibility === 'public'
-      ? 'Enabled for public datasets'
-      : 'Disabled for private datasets'}
-  </Attribute>
-);
+  const message = isPublic
+    ? 'Enabled for public datasets'
+    : 'Disabled for private datasets';
+
+  return <Attribute label="Site search status">{message}</Attribute>;
+};

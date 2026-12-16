@@ -1,9 +1,11 @@
 import { Public } from '@material-ui/icons';
 import { DatasetDetails } from '@veupathdb/vdi-client';
+import { identity } from 'lodash';
 import React, { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { useWorkspaceContext } from '../../../../../common/workspace-context';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
 import { diyUserDatasetIdToWdkRecordId } from '../../../../../public';
+import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
 /**
@@ -11,11 +13,9 @@ import { Attribute } from './Attribute';
  */
 const RELEVANT_TYPES: ReadonlyArray<string> = ['isasimple', 'stf'];
 
-export type EdaLinkoutProps = {
-  readonly dataset: DatasetDetails;
-};
+export const EdaLinkout = (): ReactElement => {
+  const dataset = useDatasetDetails(identity<DatasetDetails>)!;
 
-export const EdaLinkout = ({ dataset }: EdaLinkoutProps): ReactElement => {
   const { workspaceConfig: { fetchEdaStudyMetadata } } = useWorkspaceContext();
 
   if (!RELEVANT_TYPES.includes(dataset.type.name)) {

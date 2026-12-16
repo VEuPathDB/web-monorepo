@@ -1,4 +1,4 @@
-import { DatasetDetails, DatasetId, ErrorCodes, VdiClient } from '@veupathdb/vdi-client';
+import { DatasetDetails, DatasetId, ErrorCodes, FileInfo, VdiClient } from '@veupathdb/vdi-client';
 import { transitionToInternalPage } from '@veupathdb/wdk-client/lib/Actions/RouterActions';
 import Loading from '@veupathdb/wdk-client/lib/Components/Loading';
 import NotFound from '@veupathdb/wdk-client/lib/Views/NotFound/NotFound';
@@ -13,7 +13,7 @@ import { Nullable, Optional, Possible } from 'ud-utils/types';
 import { projectId } from 'window-context';
 import { UpdateFormController } from '../update/UpdateFormController';
 import { BigwigPostfixSections } from './components/bigwig';
-import { AllDatasetsLink } from './components/header/AllDatasetsLink';
+import { AllDatasetsLink } from './components/header';
 import { MakePublicModal } from './components/MakePublicModal';
 import { ManagementView } from './components/ManagementView';
 import { DatasetSharingModalWrapper } from './components/SharingModal';
@@ -96,6 +96,11 @@ export const ManagementViewController = ({
 
   const [sharingModalVisible, showSharingModal, hideSharingModal] = useToggle();
   const [publicModalVisible, showPublicModal, hidePublicModal] = useToggle();
+
+  const promotability = useMemo(
+    () => testCommunityPromotability(isInstalled, vdiTypeConfig, dataset?.files.datasetProperties),
+    [isInstalled, vdiTypeConfig, dataset?.files.datasetProperties],
+  );
 
   useEffect(
     () => { dispatch(fetchDataset(datasetId)); },
@@ -185,11 +190,7 @@ export const ManagementViewController = ({
         tryDeleteDataset={handleDelete}
         openPromotionModal={showPublicModal}
         openSharingModal={showSharingModal}
-        promotability={testCommunityPromotability(
-          isInstalled,
-          vdiTypeConfig,
-          dataset,
-        )}
+        promotability={promotability}
         postfixSections={postfixSections}
       />
       {modal}
@@ -205,14 +206,18 @@ const makeEditPath = (baseUrl: string, datasetId: DatasetId) =>
 const testCommunityPromotability = (
   isInstalled: boolean,
   typeConfig: Optional<DatasetTypeConfig>,
-  dataset: DatasetDetails,
+  propFiles: Optional<ReadonlyArray<FileInfo>>,
 ): CommunityPromotability => {
-  if (isInstalled) return CommunityPromotability.NotInstalled;
+  if (isInstalled) {
+    return CommunityPromotability.NotInstalled;
+  }
 
-  if (!typeConfig) return CommunityPromotability.UnknownError;
+  if (!typeConfig) {
+    return CommunityPromotability.UnknownError;
+  }
 
   if (typeConfig.vdiConfig.usesDataProperties) {
-    return isNonEmpty(dataset.files.datasetProperties)
+    return isNonEmpty(propFiles)
       ? CommunityPromotability.CanPromote
       : CommunityPromotability.MissingDatasetProperties;
   }

@@ -1,1 +1,1 @@
-export { DatasetActionBar, type DatasetActionsProps } from './DatasetActionBar';
+export { DatasetActionBar, type Props as DatasetActionBarProps } from './DatasetActionBar';
