@@ -51,3 +51,13 @@ export const edaExampleAnalysesAuthors = !window.__SITE_CONFIG__
       .split(/\s*,\s*/)
       .map((stringVal) => parseInt(stringVal, 10))
       .filter((numberVal) => Number.isInteger(numberVal));
+
+// Comma-separated list of upload type names (keys of implementedUploadTypes
+// in user-dataset-upload-config.tsx) to offer on this site. Unset means
+// offer all implemented types.
+export const userDatasetsUploadTypes = !window.__SITE_CONFIG__
+  .userDatasetsUploadTypes
+  ? undefined
+  : window.__SITE_CONFIG__.userDatasetsUploadTypes
+      .split(/\s*,\s*/)
+      .filter((typeName) => typeName !== '');

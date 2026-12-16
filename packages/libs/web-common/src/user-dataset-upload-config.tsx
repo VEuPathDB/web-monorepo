@@ -1,7 +1,12 @@
 import { useOrganismTree } from './hooks/organisms';
 import { SelectTree } from '@veupathdb/coreui';
 import React, { ReactElement, useCallback, useState } from 'react';
-import { edaServiceUrl, projectId, projectName } from './config';
+import {
+  edaServiceUrl,
+  projectId,
+  projectName,
+  userDatasetsUploadTypes,
+} from './config';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import { TreeBoxVocabNode } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { Node } from '@veupathdb/wdk-client/lib/Utils/TreeUtils';
@@ -15,6 +20,7 @@ import { SelectTreeStyleSpec } from '@veupathdb/coreui/lib/components/inputs/Sel
 import { ButtonStateStyleSpec } from '@veupathdb/coreui/lib/components/buttons';
 import {
   DatasetFormConfig,
+  DatasetFormConfigurators,
   DatasetTypeConfig,
   DatasetWorkspaceConfig,
   EdaStudyLinks,
@@ -39,6 +45,41 @@ const implementedUploadTypes = {
   phenotype: { name: 'phenotype', version: '1.0' },
   stf: { name: 'stf', version: '1.0' },
 };
+
+function isUploadTypeEnabled(typeName: string): boolean {
+  return (
+    userDatasetsUploadTypes == null ||
+    userDatasetsUploadTypes.includes(typeName)
+  );
+}
+
+// Explicitly typed so each entry stays a [type, configurator] tuple;
+// otherwise .filter() below would widen the tuples to plain arrays.
+const allUploadFormConfigurators: DatasetFormConfigurators = [
+  // bigwig
+  [implementedUploadTypes.bigwigfiles, bigwigFormConfigurator],
+
+  // biom
+  [implementedUploadTypes.biom, biomFormConfigurator],
+
+  // genelist
+  [implementedUploadTypes.genelist, genelistFormConfigurator],
+
+  // isasimple
+  [implementedUploadTypes.isasimple, isasimpleFormConfigurator],
+
+  // phenotype
+  [implementedUploadTypes.phenotype, phenotypeFormConfigurator],
+
+  // rnaseq
+  [implementedUploadTypes.rnaseq, rnaseqFormConfigurator],
+
+  // rnaseqrc
+  [implementedUploadTypes.rnaseqrc, rnaseqRcFormConfigurator],
+
+  // stf
+  [implementedUploadTypes.stf, stfFormConfigurator],
+];
 
 export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
   baseDatasetTypeConfigs: [
@@ -74,33 +115,11 @@ export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
       ...implementedUploadTypes.stf,
       description: `Explore and visualize your population or surveillance study in ${projectName}.`,
     },
-  ],
+  ].filter((dataType) => isUploadTypeEnabled(dataType.name)),
 
-  uploadFormConfigurators: [
-    // bigwig
-    [implementedUploadTypes.bigwigfiles, bigwigFormConfigurator],
-
-    // biom
-    [implementedUploadTypes.biom, biomFormConfigurator],
-
-    // genelist
-    [implementedUploadTypes.genelist, genelistFormConfigurator],
-
-    // isasimple
-    [implementedUploadTypes.isasimple, isasimpleFormConfigurator],
-
-    // phenotype
-    [implementedUploadTypes.phenotype, phenotypeFormConfigurator],
-
-    // rnaseq
-    [implementedUploadTypes.rnaseq, rnaseqFormConfigurator],
-
-    // rnaseqrc
-    [implementedUploadTypes.rnaseqrc, rnaseqRcFormConfigurator],
-
-    // stf
-    [implementedUploadTypes.stf, stfFormConfigurator],
-  ],
+  uploadFormConfigurators: allUploadFormConfigurators.filter(([dataType]) =>
+    isUploadTypeEnabled(dataType.name)
+  ),
 
   fetchEdaStudyMetadata: useStudyMeta,
 };
