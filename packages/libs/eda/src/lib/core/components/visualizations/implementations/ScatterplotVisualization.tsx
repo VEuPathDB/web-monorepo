@@ -761,6 +761,8 @@ function ScatterplotViz(props: VisualizationProps<Options>) {
           ),
           filteredCounts: filteredCounts.value,
           providedOverlayVariable,
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
           computationDescriptor: computation.descriptor,
           hideTrendlines: options?.hideTrendlines,
           overlayMin,
@@ -2180,6 +2182,10 @@ function ScatterplotViz(props: VisualizationProps<Options>) {
         {!hideInputsAndControls && (
           <InputVariables
             inputs={inputs}
+            // the map shows its own overlay picker instead
+            hiddenInputs={
+              options?.hideOverlayInput ? ['overlayVariable'] : undefined
+            }
             entities={entities}
             selectedVariables={selectedVariables}
             variablesForConstraints={variablesForConstraints}

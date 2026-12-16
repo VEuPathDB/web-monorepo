@@ -410,7 +410,7 @@ export function AnalysisPanel({
                   bottom: '.5em',
                 }}
               >
-                <Public /> Explore in Interactive Map{' '}
+                <Public /> Open in Map Explorer{' '}
                 <img alt="BETA" src={betaImage} />
               </Link>
             )}
@@ -480,6 +480,7 @@ export function AnalysisPanel({
                   filteredCounts={filteredCounts}
                   geoConfigs={geoConfigs}
                   singleAppMode={singleAppMode}
+                  mapLink={mapLink}
                 />
               </AnalysisTabErrorBoundary>
             )}

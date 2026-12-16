@@ -501,7 +501,12 @@ function HistogramViz(props: VisualizationProps<Options>) {
     };
 
     return series;
-  }, [visualization.descriptor.type, 'distribution', distributionDataArgs, xAxisVariable]);
+  }, [
+    visualization.descriptor.type,
+    'distribution',
+    distributionDataArgs,
+    xAxisVariable,
+  ]);
 
   // Note: Histogram distribution data contains statistical values such as summary.min/max,
   // however, it does not fully respect multiple filters.
@@ -593,6 +598,8 @@ function HistogramViz(props: VisualizationProps<Options>) {
           xAxisVariable,
           filters,
           providedOverlayVariable,
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
         };
 
   const data = useCachedPromise(async (): Promise<
@@ -1294,6 +1301,10 @@ function HistogramViz(props: VisualizationProps<Options>) {
         {!hideInputsAndControls && (
           <InputVariables
             inputs={inputs}
+            // the map shows its own overlay picker instead
+            hiddenInputs={
+              options?.hideOverlayInput ? ['overlayVariable'] : undefined
+            }
             entities={entities}
             selectedVariables={selectedVariables}
             onChange={handleInputVariableChange}

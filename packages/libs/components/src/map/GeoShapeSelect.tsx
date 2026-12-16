@@ -10,6 +10,10 @@
  * Emissions are deferred with setTimeout so that React state updates
  * (which can unmount the map, e.g. on a first-filter route transition)
  * never tear Leaflet down while it is still dispatching an event.
+ *
+ * LassoSelect also imports leaflet-lasso on purpose: it is a transient,
+ * one-shot marker-selection gesture, whereas this component owns a persisted,
+ * editable filter shape, so the two are deliberately not unified.
  */
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';

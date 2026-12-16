@@ -1,5 +1,9 @@
 import { isRight } from 'fp-ts/lib/Either';
-import { AppState, makeDefaultMarkerConfigurations } from './appState';
+import {
+  AppState,
+  makeDefaultMarkerConfigurations,
+  activeRightDrawerTab,
+} from './appState';
 
 // A map UI state as saved by the previous (pre-redesign) map, including
 // the floating panel, mega-study and per-marker selection settings that
@@ -100,6 +104,64 @@ describe('AppState codec', () => {
     expect(isRight(AppState.decode(state))).toBe(true);
   });
 
+  it('decodes a saved plot scope, and states saved without one', () => {
+    expect(isRight(AppState.decode(legacySavedState))).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotScope: { extent: 'viewport', includeTimeWindow: false },
+        })
+      )
+    ).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotScope: { extent: 'galaxy', includeTimeWindow: false },
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('decodes saved plot overlays', () => {
+    const good = {
+      a: { kind: 'none' },
+      b: { kind: 'marker' },
+      c: { kind: 'derived', variable: { entityId: 'e', variableId: 'v' } },
+    };
+    expect(
+      isRight(AppState.decode({ ...legacySavedState, plotOverlays: good }))
+    ).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotOverlays: { a: { kind: 'derived' } },
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('decodes which plots have their controls hidden', () => {
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotControlsHidden: { a: true, b: false },
+        })
+      )
+    ).toBe(true);
+    expect(
+      isRight(
+        AppState.decode({
+          ...legacySavedState,
+          plotControlsHidden: { a: 'yes' },
+        })
+      )
+    ).toBe(false);
+  });
+
   it('rejects malformed selections', () => {
     expect(
       isRight(
@@ -109,5 +171,49 @@ describe('AppState codec', () => {
         })
       )
     ).toBe(false);
+  });
+});
+
+describe('AppState page-layout fields', () => {
+  const base = {
+    viewport: { center: [0, 0], zoom: 1 },
+    activeMarkerConfigurationType: 'pie',
+    markerConfigurations: [],
+  };
+
+  it('decodes the saved layout of the right drawer, legend and notes', () => {
+    const decoded = AppState.decode({
+      ...base,
+      rightDrawerTab: 'plots',
+      isPlotsPanelWide: true,
+      plotsCollapsed: { v1: true },
+      isLegendCollapsed: true,
+      isNotesOpen: true,
+    });
+    expect(isRight(decoded)).toBe(true);
+  });
+
+  it('rejects an unknown right drawer tab', () => {
+    expect(isRight(AppState.decode({ ...base, rightDrawerTab: 'other' }))).toBe(
+      false
+    );
+  });
+});
+
+describe('activeRightDrawerTab', () => {
+  const selection = { geoEntityId: 'geo', prefixes: ['abc'] };
+
+  it('is the saved tab, or closed when saved as none', () => {
+    expect(activeRightDrawerTab({ rightDrawerTab: 'plots', selection })).toBe(
+      'plots'
+    );
+    expect(
+      activeRightDrawerTab({ rightDrawerTab: 'none', selection })
+    ).toBeUndefined();
+  });
+
+  it('opens on Selection, when never set, only if something is selected', () => {
+    expect(activeRightDrawerTab({ selection })).toBe('selection');
+    expect(activeRightDrawerTab({})).toBeUndefined();
   });
 });

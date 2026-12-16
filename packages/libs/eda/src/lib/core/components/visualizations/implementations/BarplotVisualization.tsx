@@ -373,6 +373,8 @@ function BarplotViz(props: VisualizationProps<Options>) {
           variable,
           filters,
           providedOverlayVariable,
+          // a provided overlay's values reach the request only via options
+          providedOverlayVocabulary: options?.getOverlayVocabulary?.(),
         };
 
   const data = useCachedPromise(async (): Promise<
@@ -867,6 +869,10 @@ function BarplotViz(props: VisualizationProps<Options>) {
         {!hideInputsAndControls && (
           <InputVariables
             inputs={inputs}
+            // the map shows its own overlay picker instead
+            hiddenInputs={
+              options?.hideOverlayInput ? ['overlayVariable'] : undefined
+            }
             entities={entities}
             selectedVariables={selectedVariables}
             onChange={handleInputVariableChange}

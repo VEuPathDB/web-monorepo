@@ -1,5 +1,7 @@
 import * as t from 'io-ts';
 import { VariableDescriptor } from '../../core/types/variable';
+import { PlotOverlaySource } from './plots/plotOverlay';
+import { PlotScope } from './plots/plotScope';
 
 /**
  * Map UI state, stored in the analysis' variable UI settings under
@@ -155,11 +157,44 @@ export const AppState = t.intersection([
       variableId: t.string,
     }),
     timeSliderConfig: TimeSliderConfig,
+    /** which records the map's plots cover (one setting for all plots) */
+    plotScope: PlotScope,
+    /** each map plot's overlay choice, by the plot's visualization id */
+    plotOverlays: t.record(t.string, PlotOverlaySource),
+    /** plots whose inputs and plot controls are hidden, by visualization id */
+    plotControlsHidden: t.record(t.string, t.boolean),
+    /** plots that are collapsed to their header, by visualization id */
+    plotsCollapsed: t.record(t.string, t.boolean),
+    /** the right-hand drawer: which tab, or none. Unset: opens on the
+     * Selection tab only if something is selected */
+    rightDrawerTab: t.keyof({ selection: null, plots: null, none: null }),
+    /** is the Plots tab in its wide form? */
+    isPlotsPanelWide: t.boolean,
+    /** is the legend collapsed to its header? */
+    isLegendCollapsed: t.boolean,
+    /** is the Notes sheet open? */
+    isNotesOpen: t.boolean,
   }),
 ]);
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export type AppState = t.TypeOf<typeof AppState>;
+
+/**
+ * The right-hand drawer's open tab, or undefined when it is closed. Until the
+ * drawer has been opened or closed, it is open (on Selection) only if
+ * something is selected.
+ */
+export function activeRightDrawerTab({
+  rightDrawerTab,
+  selection,
+}: Pick<AppState, 'rightDrawerTab' | 'selection'>):
+  | 'selection'
+  | 'plots'
+  | undefined {
+  if (rightDrawerTab === 'none') return undefined;
+  return rightDrawerTab ?? (selection != null ? 'selection' : undefined);
+}
 
 export function makeDefaultMarkerConfigurations(
   defaultVariable: VariableDescriptor

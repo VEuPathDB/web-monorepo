@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Tooltip } from '@material-ui/core';
 import {
   ExpandLess,
@@ -13,6 +13,9 @@ interface Props {
   title: ReactNode;
   subtitle?: ReactNode;
   children: ReactNode;
+  /** is the legend open (not collapsed to its header)? */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
   /** opens the map settings, where the legend's variable is chosen */
   onEdit?: () => void;
   /** are the markers currently hidden (by this button or the H key)? */
@@ -29,11 +32,12 @@ export function LegendCard({
   title,
   subtitle,
   children,
+  expanded,
+  onExpandedChange,
   onEdit,
   markersHidden,
   onHoldToHideMarkers,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
   return (
     <div
       css={{
@@ -89,7 +93,7 @@ export function LegendCard({
         )}
         <IconButton
           title={expanded ? 'Collapse legend' : 'Expand legend'}
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => onExpandedChange(!expanded)}
         >
           {expanded ? <ExpandMore /> : <ExpandLess />}
         </IconButton>
