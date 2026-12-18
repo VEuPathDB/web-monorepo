@@ -31,6 +31,33 @@ export interface VdiMetadata {
   readonly serviceInfo: VdiServiceMetadata;
 }
 
+/**
+ * TEMPORARY (do not commit): until the dev VDI service reports the
+ * vdi-plugin-wrangler 'relational' data type, synthesize it by replacing the
+ * 'stf' entry (the two service configs differ only by
+ * name/category/projectIds; ClinEpiDB sites get 'relational' instead of 'stf').
+ * No-op if the service already returns 'relational', or has no 'stf'.
+ * Remove once the service handles it.
+ */
+function addTemporaryRelationalType(
+  plugins: VdiPluginConfig[]
+): VdiPluginConfig[] {
+  if (projectId !== 'ClinEpiDB') return plugins;
+
+  const hasType = (name: string) =>
+    plugins.some((p) => p.dataTypes.some((dt) => dt.name === name));
+  if (hasType('relational')) return plugins;
+
+  return plugins.map((plugin) => ({
+    ...plugin,
+    dataTypes: plugin.dataTypes.map((dt) =>
+      dt.name === 'stf' && dt.version === '1.0'
+        ? { ...dt, name: 'relational', category: 'Relational Data' }
+        : dt
+    ),
+  }));
+}
+
 export function useVdiMetadata(): VdiMetadata | undefined {
   enum State {
     None,
@@ -47,7 +74,9 @@ export function useVdiMetadata(): VdiMetadata | undefined {
     () => {
       const load = async (vdi: VdiService) => {
         setValue({
-          plugins: await vdi.getPluginList(projectId),
+          plugins: addTemporaryRelationalType(
+            await vdi.getPluginList(projectId)
+          ),
           serviceInfo: await vdi.getServiceMetadata(),
         });
 
