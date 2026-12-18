@@ -186,6 +186,7 @@ class DatasetManagementController extends PageController<MergedProps> {
         return RnaSeqDatasetManagement;
       case 'isasimple':
       case 'stf':
+      case 'relational':
         return EdaDatasetManagement;
       default:
         return DatasetManagement;

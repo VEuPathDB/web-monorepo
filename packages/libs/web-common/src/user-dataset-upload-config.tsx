@@ -44,6 +44,7 @@ const implementedUploadTypes = {
   rnaseqrc: { name: 'rnaseqrc', version: '1.0' },
   phenotype: { name: 'phenotype', version: '1.0' },
   stf: { name: 'stf', version: '1.0' },
+  relational: { name: 'relational', version: '1.0' },
 };
 
 function isUploadTypeEnabled(typeName: string): boolean {
@@ -79,6 +80,9 @@ const allUploadFormConfigurators: DatasetFormConfigurators = [
 
   // stf
   [implementedUploadTypes.stf, stfFormConfigurator],
+
+  // relational
+  [implementedUploadTypes.relational, relationalFormConfigurator],
 ];
 
 export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
@@ -114,6 +118,11 @@ export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
     {
       ...implementedUploadTypes.stf,
       description: `Explore and visualize your population or surveillance study in ${projectName}.`,
+    },
+    {
+      ...implementedUploadTypes.relational,
+      description:
+        'Upload multiple related data tables to explore and visualize relationships across entities in dataExplorer.',
     },
   ].filter((dataType) => isUploadTypeEnabled(dataType.name)),
 
@@ -467,41 +476,75 @@ function stfFormConfigurator(dataType: DatasetTypeConfig): DatasetFormConfig {
           <summary>
             Instructions to upload your {dataType.vdiConfig.category} dataset
           </summary>
+          <div className="formInfo">{stfFormatHelp}</div>
+        </details>
+      ),
+    },
+  };
+}
+
+/**
+ * 'relational' is handled identically to 'stf' by vdi-plugin-wrangler, so it
+ * shares the STF form and format instructions; only the framing differs.
+ */
+function relationalFormConfigurator(
+  dataType: DatasetTypeConfig
+): DatasetFormConfig {
+  const stfConfig = stfFormConfigurator(dataType);
+  return {
+    ...stfConfig,
+    dataInputConfig: {
+      ...stfConfig.dataInputConfig,
+      helpText: () => (
+        <details>
+          <summary>
+            Instructions to upload your {dataType.vdiConfig.category} dataset
+          </summary>
           <div className="formInfo">
             <p>
-              Upload a compressed (.zip) file containing your study in{' '}
-              <a href="https://github.com/VEuPathDB/study-wrangler/blob/main/STF_documentation/Study-Transfer-Format-STF.md">
-                Study Transfer Format (STF)
-              </a>
-              . Add the files directly to the archive (do not add any folders).
+              Upload multiple related data tables, one per entity, to explore
+              and visualize relationships across entities in dataExplorer.
             </p>
-            <ul>
-              <li>
-                One tab-delimited <code>entity-&lt;name&gt;.tsv</code> file per
-                entity (for example, collection site, collection, sample).
-              </li>
-              <li>
-                An optional <code>entity-&lt;name&gt;.yaml</code> file per
-                entity describing its variables.
-              </li>
-              <li>
-                An optional <code>study.yaml</code> file listing the entities.
-              </li>
-              <li>
-                Optional <code>curation-notes.md</code> and{' '}
-                <code>curation-spec.json</code> files describing how the STF was
-                prepared.
-              </li>
-            </ul>
-            <p>
-              <i>All files must use UTF-8 encoding.</i>
-            </p>
+            {stfFormatHelp}
           </div>
         </details>
       ),
     },
   };
 }
+
+const stfFormatHelp = (
+  <>
+    <p>
+      Upload a compressed (.zip) file containing your study in{' '}
+      <a href="https://github.com/VEuPathDB/study-wrangler/blob/main/STF_documentation/Study-Transfer-Format-STF.md">
+        Study Transfer Format (STF)
+      </a>
+      . Add the files directly to the archive (do not add any folders).
+    </p>
+    <ul>
+      <li>
+        One tab-delimited <code>entity-&lt;name&gt;.tsv</code> file per entity
+        (for example, collection site, collection, sample).
+      </li>
+      <li>
+        An optional <code>entity-&lt;name&gt;.yaml</code> file per entity
+        describing its variables.
+      </li>
+      <li>
+        An optional <code>study.yaml</code> file listing the entities.
+      </li>
+      <li>
+        Optional <code>curation-notes.md</code> and{' '}
+        <code>curation-spec.json</code> files describing how the STF was
+        prepared.
+      </li>
+    </ul>
+    <p>
+      <i>All files must use UTF-8 encoding.</i>
+    </p>
+  </>
+);
 
 function phenotypeFormConfigurator(
   dataType: DatasetTypeConfig

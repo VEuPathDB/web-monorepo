@@ -516,6 +516,7 @@ class DatasetManagement<
             },
         userDataset.type.name === 'isasimple' ||
         userDataset.type.name === 'stf' ||
+        userDataset.type.name === 'relational' ||
         !isInstalled
           ? null
           : {
