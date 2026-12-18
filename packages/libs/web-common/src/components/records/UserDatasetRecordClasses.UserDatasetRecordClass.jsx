@@ -149,6 +149,7 @@ export function RecordTable(props) {
     (table.name === 'ExploreWebsiteSearches' &&
       (type_name === 'isasimple' ||
         type_name === 'stf' ||
+        type_name === 'relational' ||
         type_name === 'bigwigfiles'))
   ) {
     return null; //could we remove heading?
@@ -197,6 +198,7 @@ export function RecordMainCategorySection(props) {
     (table_name === 'ExploreWebsiteSearches' &&
       (type_name === 'isasimple' ||
         type_name === 'stf' ||
+        type_name === 'relational' ||
         type_name === 'bigwigfiles'))
   ) {
     return null; //could we remove heading?
@@ -244,6 +246,7 @@ export function RecordNavigationSection(props) {
     if (
       type_name === 'isasimple' ||
       type_name === 'stf' ||
+      type_name === 'relational' ||
       type_name === 'bigwigfiles'
     ) {
       nodesToHide.add('ExploreWebsiteSearches');
@@ -252,6 +255,7 @@ export function RecordNavigationSection(props) {
     if (
       type_name === 'isasimple' ||
       type_name === 'stf' ||
+      type_name === 'relational' ||
       type_name === 'phenotype' ||
       type_name === 'genelist'
     ) {
