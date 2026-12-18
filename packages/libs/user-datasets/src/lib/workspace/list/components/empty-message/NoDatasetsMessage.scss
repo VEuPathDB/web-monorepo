@@ -1,0 +1,15 @@
+.dataset-list .no-datasets {
+  font-size: 1.4em;
+  text-align: center;
+  line-height: 1.5;
+  margin: 2em;
+
+  &.lead {
+    font-size: 1.2em;
+    font-weight: 500;
+  }
+
+  ul {
+    list-style: none;
+  }
+}

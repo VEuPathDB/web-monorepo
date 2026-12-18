@@ -310,7 +310,7 @@ const observeQuestionLoaded: Observer = (action$, state$, services) =>
                 getQuestionState(state$.value, searchName),
                 paramName
               )
-            ).first()?.term
+            ).first()!.term
           : filters[0].field;
 
       // The order here is important. We want to first merge the child
@@ -378,7 +378,7 @@ const observeUpdateDependentParamsActiveField: Observer = (
                 retainedFields: [
                   /* activeOntologyTerm */
                 ],
-                activeOntologyTerm: activeField,
+                activeOntologyTerm: activeField!,
               })
             ),
             activeField && belongsToVisibleGroup

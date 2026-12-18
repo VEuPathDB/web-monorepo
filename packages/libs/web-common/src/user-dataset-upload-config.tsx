@@ -11,11 +11,6 @@ import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import { TreeBoxVocabNode } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { Node } from '@veupathdb/wdk-client/lib/Utils/TreeUtils';
 import { areTermsInString } from '@veupathdb/wdk-client/lib/Utils/SearchUtils';
-import {
-  DatasetDependency,
-  DependencyInputProps,
-  FileInputConfig,
-} from '@veupathdb/user-datasets/lib';
 import { SelectTreeStyleSpec } from '@veupathdb/coreui/lib/components/inputs/SelectTree/SelectTree';
 import { ButtonStateStyleSpec } from '@veupathdb/coreui/lib/components/buttons';
 import {
@@ -23,10 +18,13 @@ import {
   DatasetFormConfigurators,
   DatasetTypeConfig,
   DatasetWorkspaceConfig,
+  DependencyInputProps,
   EdaStudyLinks,
+  FileInputConfig,
   StudyDesignOption,
-} from '@veupathdb/user-datasets/lib/Common/Configuration';
-import { buildRnaSeqRcDataFiles } from '@veupathdb/user-datasets/lib/Service/utils/rnaseq-rc-data-files';
+  buildRnaSeqRcDataFiles,
+} from '@veupathdb/user-datasets';
+import { DatasetDependency }  from '@veupathdb/vdi-client';
 import { useConfiguredSubsettingClient } from '@veupathdb/eda/src/lib/core/hooks/client';
 import { useStudyMetadata } from '@veupathdb/eda/src/lib/core/hooks/study';
 import { makeEdaRoute, makeMapRoute } from './routes';
@@ -284,7 +282,7 @@ function bigwigFormConfigurator(
     dataInputConfig: {
       byFile: {
         fileInputs: [DEFAULT_FILE_INPUT],
-        helpText: (
+        helpText: () => (
           <div>Total uncompressed files cannot be greater than 1GB.</div>
         ),
       },
@@ -571,7 +569,7 @@ function rnaseqFormConfigurator(
     dataInputConfig: {
       byFile: {
         fileInputs: [DEFAULT_FILE_INPUT],
-        helpText: (
+        helpText: () => (
           <div>Total uncompressed files cannot be greater than 1GB.</div>
         ),
       },
@@ -698,7 +696,7 @@ function rnaseqRcFormConfigurator(
           },
         ],
         // disable default help text
-        helpText: null,
+        helpText: () => null,
       },
       helpText: () => (
         <details>

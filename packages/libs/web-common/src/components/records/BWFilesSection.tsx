@@ -3,7 +3,7 @@ import { CollapsibleSection } from '@veupathdb/wdk-client/lib/Components';
 import { Props } from '@veupathdb/wdk-client/lib/Views/Records/RecordAttributes/RecordAttributeSection';
 import { DefaultSectionTitle } from '@veupathdb/wdk-client/lib/Views/Records/SectionTitle';
 import { ErrorBoundary } from '@veupathdb/wdk-client/lib/Controllers';
-import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
+import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets';
 import { UserDatasetBWFiles } from './UserDatasetBWFiles';
 
 /** Display user dataset bigwig (bw) files in a collapsible section */

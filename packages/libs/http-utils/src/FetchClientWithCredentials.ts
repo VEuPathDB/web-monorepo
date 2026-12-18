@@ -2,11 +2,7 @@ import { memoize, once } from 'lodash';
 import { WdkService } from '@veupathdb/wdk-client/lib/Core';
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import { ApiRequest, FetchApiOptions, FetchClient } from './FetchClient';
-
-interface AuthorizationToken {
-  type: 'wdk' | 'bearer';
-  value: string;
-}
+import { AuthorizationToken, findAuthorizationToken } from './helpers';
 
 interface Constructor<M> {
   new (...args: any[]): M;
@@ -30,34 +26,7 @@ export class FetchClientWithCredentials extends FetchClient {
   protected readonly getUser = once(() => this.wdkService.getCurrentUser());
 
   private readonly findAuthorizationToken = once(
-    async (): Promise<AuthorizationToken> => {
-      const cookies = Object.fromEntries(
-        document.cookie
-          .split('; ')
-          .map((entry) => entry.split(/=(.*)/).slice(0, 2))
-      );
-
-      if ('Authorization' in cookies) {
-        return {
-          type: 'bearer',
-          value: cookies.Authorization,
-        };
-      }
-
-      const user = await this.getUser();
-      const authKeyValue = user.isGuest
-        ? String(user.id)
-        : cookies.wdk_check_auth;
-      if (authKeyValue == null) {
-        throw new Error(
-          `Tried to retrieve a non-existent WDK auth key for user ${user.id}`
-        );
-      }
-      return {
-        type: 'wdk',
-        value: authKeyValue,
-      };
-    }
+    async () => findAuthorizationToken(await this.getUser())
   );
 
   protected async findAuthorizationHeaders(): Promise<Record<string, string>> {

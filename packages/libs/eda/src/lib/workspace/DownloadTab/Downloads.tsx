@@ -9,13 +9,13 @@ import {
 
 // Utils
 import { stripHTML } from '@veupathdb/wdk-client/lib/Utils/DomUtils';
-import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
+import { wdkRecordIdToDiyUserDatasetId } from '@veupathdb/user-datasets';
 
 // Components
 import MySubset from './MySubset';
 import CurrentRelease from './CurrentRelease';
 import StudyCitation, { getCitationString } from './StudyCitation';
-import { UserDatasetFiles } from '@veupathdb/user-datasets/lib/Components/UserDatasetFiles';
+import { UserDatasetFiles } from '@veupathdb/user-datasets';
 
 // Hooks
 import { useWdkStudyReleases } from '../../core/hooks/study';

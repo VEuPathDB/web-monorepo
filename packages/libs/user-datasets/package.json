@@ -9,9 +9,11 @@
     "lib",
     "src/lib"
   ],
+  "main": "./lib/index.js",
   "dependencies": {
     "@veupathdb/wdk-client": "workspace:^",
-    "lodash": "^4.17.21"
+    "io-ts": "^2.2.22",
+    "lodash": "^4.18.1"
   },
   "scripts": {
     "start": "veupathdb-react-scripts start",
@@ -33,6 +35,7 @@
     "extends @veupathdb/browserslist-config"
   ],
   "peerDependencies": {
+    "@veupathdb/vdi-client": "workspace:^",
     "react": "^16.14.0 || ^17.0.2",
     "react-dom": "^16.14.0 || ^17.0.2",
     "react-redux": "^7.1.3",
