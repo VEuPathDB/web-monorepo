@@ -1,7 +1,7 @@
 import React from 'react';
 import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
-import { Datasets } from 'ud-utils';
+import { userFullName } from 'ud-utils';
 
 export type DatasetUploaderProps = {
   readonly isOwner: boolean;
@@ -12,7 +12,7 @@ export const DatasetUploader = ({ isOwner }: DatasetUploaderProps) => {
 
   return (
     <Attribute label="Uploaded by">
-      {isOwner ? 'Me' : Datasets.userFullName(owner)}
+      {isOwner ? 'Me' : userFullName(owner)}
     </Attribute>
   );
 };

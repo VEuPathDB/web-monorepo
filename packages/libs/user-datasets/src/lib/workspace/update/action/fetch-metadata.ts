@@ -3,7 +3,7 @@ import { ActionThunk } from '@veupathdb/wdk-client/lib/Core/WdkMiddleware';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { identity } from 'lodash';
 import * as Redux from 'redux';
-import { ReadActionState, States, using, vdiThunk } from '../../../utils';
+import { ReadActionState, States, using, vdiThunk } from 'ud-utils';
 
 export type State = ReadActionState<DatasetDetails, ServiceError | Error>;
 

@@ -2,18 +2,15 @@ import { Loading } from '@veupathdb/coreui';
 import { DatasetId, DatasetListEntry } from '@veupathdb/vdi-client';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import React, { ReactElement, useEffect, useState } from 'react';
-import { useWorkspaceContext } from '../../../common/workspace-context';
-import { ifDefined, successOrThrow } from '../../../utils';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { ifDefined, successOrThrow } from 'ud-utils';
 import { DatasetSelectionModal } from './DatasetSelectionModal';
-import { MetadataImportModalProps } from './MetadataImportModalProps';
+import { MetadataImportModalProps as Props } from './MetadataImportModalProps';
 
-export interface DatasetSelectionListEntry extends DatasetListEntry {
-  readonly isCommunity: boolean;
-}
+export type DatasetSelectionListEntry = DatasetListEntry &
+  { readonly isCommunity: boolean };
 
-export function DatasetSelectionModalController(
-  props: MetadataImportModalProps
-): ReactElement {
+export const DatasetSelectionModalController = (props: Props): ReactElement => {
   const [datasets, setDatasets] = useState<DatasetSelectionListEntry[]>();
   const [selection, setSelection] = useState<DatasetId>();
 
@@ -33,14 +30,14 @@ export function DatasetSelectionModalController(
         // list of all datasets that will be used by the selection table
         const allDatasets: Array<DatasetSelectionListEntry> = [];
 
-        (async function () {
+        (async function() {
           for (const dataset of successOrThrow(await vdi.getDatasetList())) {
             usersOwnDatasets[dataset.datasetId] = true;
             allDatasets.push({ ...dataset, isCommunity: false });
           }
 
           for (const dataset of successOrThrow(
-            await vdi.getPublicDatasetList()
+            await vdi.getPublicDatasetList(),
           )) {
             // Ignore datasets that were in the user's own dataset list, as they
             // were directly shared and that visibility takes priority over
@@ -54,7 +51,7 @@ export function DatasetSelectionModalController(
       }
     },
     // eslint-disable-next-line -- don't care if it is the same 'vdi' object
-    [vdi != null]
+    [vdi != null],
   );
 
   if (datasets === undefined || userId === undefined) return <Loading />;
@@ -72,4 +69,4 @@ export function DatasetSelectionModalController(
       }}
     />
   );
-}
+};

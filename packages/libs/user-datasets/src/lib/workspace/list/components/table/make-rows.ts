@@ -1,6 +1,6 @@
-import { DatasetListEntry } from '@veupathdb/vdi-client';
+import { Dataset, DatasetListEntry } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
-import { Datasets, newJMap } from 'ud-utils';
+import { newJMap, userFullName } from 'ud-utils';
 import { Func } from 'ud-utils/types';
 import { TableRow } from './TableRow';
 
@@ -29,12 +29,12 @@ export const makeRowGenerator = function* (
       type: dataset.type,
       installTargets: dataset.installTargets.map(nameMapper),
       status: dataset.status,
-      ownerName: isOwned ? SELF_NAME : Datasets.userFullName(dataset.owner),
+      ownerName: isOwned ? SELF_NAME : userFullName(dataset.owner),
       isOwned: isOwned,
       sharedWith: isOwned
-        ? dataset.shares?.map(Datasets.userFullName)?.join(', ') ?? ''
+        ? dataset.shares?.map(userFullName)?.join(', ') ?? ''
         : SELF_NAME,
-      isPublic: isCommunityEnabled && Datasets.isPublic(dataset),
+      isPublic: isCommunityEnabled && Dataset.isPublic(dataset),
       created: dataset.created,
       fileCount: dataset.fileCount,
       size: dataset.fileSizeTotal,

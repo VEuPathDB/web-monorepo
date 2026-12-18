@@ -8,15 +8,12 @@ import { PublicationsSection } from '../publications';
 import { DatasetSources } from './DatasetSources';
 import { DatasetUsage } from './DatasetUsage';
 
-export interface CoreDatasetInformationProps {
+export type Props = {
   readonly jsonPath: JsonPathBuilder;
   readonly formConfig: DatasetFormConfig;
-}
+};
 
-export function CoreDatasetInformation({
-  jsonPath,
-  formConfig,
-}: CoreDatasetInformationProps): ReactElement {
+export const CoreDatasetInformation = ({ jsonPath, formConfig }: Props): ReactElement => {
   return (
     <>
       <h3>Core Dataset Information</h3>
@@ -45,4 +42,4 @@ export function CoreDatasetInformation({
       <DatasetUsage jsonPath={jsonPath} />
     </>
   );
-}
+};

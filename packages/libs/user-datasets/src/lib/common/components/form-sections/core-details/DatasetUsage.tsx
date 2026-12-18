@@ -3,7 +3,7 @@ import React, { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { isNonBlank, JsonPathBuilder, newTextLengthTest } from 'ud-utils';
 import { Consumer } from 'ud-utils/types';
 import { useFormContext } from '../../../forms';
-import { InputBlock, LabelInputPair, OptionalSection } from '../../form-common';
+import { InputBlock, LabelInputPair, OptionalSection, ToggleProps } from '../../form-common';
 
 const SECTION_HELP_TEXT =
   'Whether this dataset includes important notes, caveats, or limitations that users should' +
@@ -14,9 +14,9 @@ const INPUT_HELP_TEXT =
   ' reusing this dataset, such as missing data, potential biases, changes in data collection, or other factors that' +
   ' may affect analysis. (maximum 1000 characters).';
 
-export interface DatasetUsageProps {
+export type DatasetUsageProps = {
   readonly jsonPath: JsonPathBuilder;
-}
+};
 
 export const DatasetUsage = ({ jsonPath }: DatasetUsageProps): ReactElement => {
   const inputLengthTest = useMemo(() => newTextLengthTest(3, 1000), []);
@@ -26,8 +26,7 @@ export const DatasetUsage = ({ jsonPath }: DatasetUsageProps): ReactElement => {
     updateMetadata,
   } = useFormContext();
 
-  const fieldName =
-    jsonPath.appendToString<PartialDatasetPostDetails>('dataDisclaimer');
+  const fieldName = jsonPath.appendToString<PartialDatasetPostDetails>('dataDisclaimer');
   const isPublic = visibility === Visibilities.Public;
   const hasDisclaimer = metadataContentFlags?.hasDataDisclaimer;
 
@@ -47,6 +46,18 @@ export const DatasetUsage = ({ jsonPath }: DatasetUsageProps): ReactElement => {
     [updateMetadata],
   );
 
+  const toggleProps = useMemo<ToggleProps>(
+    () => ({
+      label: 'Any Reuse Considerations?',
+      required: isPublic,
+      fieldName: 'enable-disclaimer',
+      enabled: hasDisclaimer ?? null,
+      setEnabled: setEnabled,
+      helpText: SECTION_HELP_TEXT,
+    }),
+    [setEnabled, isPublic, hasDisclaimer],
+  );
+
   useEffect(() => {
     if (typeof hasDisclaimer === 'undefined' && isNonBlank(disclaimer)) {
       setEnabled(true);
@@ -55,17 +66,7 @@ export const DatasetUsage = ({ jsonPath }: DatasetUsageProps): ReactElement => {
 
   return (
     <InputBlock header="Dataset Usage">
-      <OptionalSection
-        toggle={{
-          label: 'Any Reuse Considerations?',
-          required: isPublic,
-          fieldName: 'enable-disclaimer',
-          enabled: hasDisclaimer ?? null,
-          setEnabled: setEnabled,
-          helpText: SECTION_HELP_TEXT,
-        }}
-        className="field-grid"
-      >
+      <OptionalSection toggle={toggleProps} className="field-grid">
         <LabelInputPair
           type="textarea"
           label="Reuse Considerations"

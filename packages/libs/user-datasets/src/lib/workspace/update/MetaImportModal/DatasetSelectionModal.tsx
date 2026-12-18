@@ -1,7 +1,7 @@
 import { Modal } from '@veupathdb/coreui';
 import React, { ReactElement } from 'react';
-import { SecondaryButton } from '../../../common/components';
-import { Runnable } from '../../../utils/types';
+import { SecondaryButton } from 'ud-common/components';
+import { Runnable } from 'ud-utils/types';
 import { DatasetSelectionTable, MetadataImportTableProps } from './DatasetSelectionTable';
 
 import './MetadataImportModal.scss';

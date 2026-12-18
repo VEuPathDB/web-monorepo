@@ -13,7 +13,7 @@ import { WdkDependenciesContext } from '@veupathdb/wdk-client/lib/Hooks/WdkDepen
 import { User } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
 import React, { ReactElement, ReactNode } from 'react';
 import { DataNoun } from 'ud-config';
-import { Datasets, RequestStatus, resemblesEmail, WriteActionState } from 'ud-utils';
+import { RequestStatus, resemblesEmail, userFullName, WriteActionState } from 'ud-utils';
 import { BiConsumer, Consumer, Runnable } from 'ud-utils/types';
 
 import './UserDatasetSharingModal.scss';
@@ -266,7 +266,7 @@ export class UserDatasetSharingModal<
     return (
       <div key={index}>
         <span className="faded">Shared with</span>{' '}
-        <b>{Datasets.userFullName(share)}</b>{' '}
+        <b>{userFullName(share)}</b>{' '}
         <button
           type="button"
           onClick={() =>

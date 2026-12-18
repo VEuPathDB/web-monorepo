@@ -13,13 +13,8 @@ export type Props = {
   readonly formProps: DatasetCharacteristicsFormSectionConfig;
 };
 
-export const CharacteristicsSection = ({
-  pathBuilder,
-  formProps,
-}: Props): ReactElement => {
-  const jsonPath = pathBuilder.append<PartialDatasetPostDetails>(
-    'datasetCharacteristics'
-  );
+export const CharacteristicsSection = ({ pathBuilder, formProps }: Props): ReactElement => {
+  const jsonPath = pathBuilder.append<PartialDatasetPostDetails>('datasetCharacteristics');
 
   const {
     metadata: {

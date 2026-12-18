@@ -1,4 +1,4 @@
-import { DatasetDetails, DatasetId, ErrorCodes, FileInfo, VdiClient } from '@veupathdb/vdi-client';
+import { Dataset, DatasetDetails, DatasetId, ErrorCodes, FileInfo, VdiClient } from '@veupathdb/vdi-client';
 import { transitionToInternalPage } from '@veupathdb/wdk-client/lib/Actions/RouterActions';
 import Loading from '@veupathdb/wdk-client/lib/Components/Loading';
 import NotFound from '@veupathdb/wdk-client/lib/Views/NotFound/NotFound';
@@ -14,11 +14,11 @@ import { projectId } from 'window-context';
 import { UpdateFormController } from '../update/UpdateFormController';
 import { BigwigPostfixSections } from './components/bigwig';
 import { AllDatasetsLink } from './components/header';
+import { CommunityPromotability } from './components/header/action-bar/GrantAccessButton';
 import { MakePublicModal } from './components/MakePublicModal';
 import { ManagementView } from './components/ManagementView';
 import { DatasetSharingModalWrapper } from './components/SharingModal';
 import { useDatasetFetchState, useDatasetSearchFetchState } from './ManagementViewHooks';
-import { CommunityPromotability } from './model';
 import { fetchDataset } from './redux/fetch-dataset';
 
 export type ManagementViewControllerProps = {
@@ -83,7 +83,7 @@ export const ManagementViewController = ({
 
   const singularDataNoun = dataNoun.singular.toLowerCase();
 
-  const isInstalled = dataset != null && testIsInstalled(dataset);
+  const isInstalled = dataset != null && Dataset.isInstalled(dataset, projectId);
 
   const handleDelete = useCallback(
     () => {
@@ -225,15 +225,6 @@ const testCommunityPromotability = (
   return CommunityPromotability.CanPromote;
 };
 
-const testIsInstalled = ({
-  status: { import: importStatus, install: installStatuses = [] },
-}: DatasetDetails): boolean =>
-  importStatus?.status === 'complete'
-  && installStatuses.some(it => it.installTarget === projectId
-    && it.data?.status === 'complete'
-    && (it.meta == null || it.meta.status === 'complete'),
-  );
-
 const deleteDataset = async (
   vdi: VdiClient,
   isOwner: boolean,
@@ -251,15 +242,13 @@ const deleteDataset = async (
     const isShared = isNonEmpty(shares);
 
     if (isPublic) {
-      question +=
-        ' It will no longer be visible to the community' +
+      question += ' It will no longer be visible to the community' +
         (isShared ? ', and' : '.');
     }
 
     if (isShared) {
       const len = shares.length;
-      question +=
-        `${len} collaborator${len === 1 ? '' : 's'} you've shared` +
+      question += `${len} collaborator${len === 1 ? '' : 's'} you've shared` +
         'with will lose access.';
     }
   }

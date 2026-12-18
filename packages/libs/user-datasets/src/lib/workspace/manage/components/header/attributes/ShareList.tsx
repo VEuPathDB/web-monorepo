@@ -1,7 +1,7 @@
 import { ShareOfferActions } from '@veupathdb/vdi-client';
 import { isEmpty } from 'lodash';
 import React, { ReactElement } from 'react';
-import { Datasets, isNonEmpty } from 'ud-utils';
+import { isNonEmpty, userFullName } from 'ud-utils';
 import { useDatasetDetails } from '../../../redux';
 import { Attribute } from './Attribute';
 
@@ -24,7 +24,7 @@ export const ShareList = ({ userIsOwner }: Props): ReactElement => {
     <Attribute label="Shared with">
       <ul>
         {grantedShares.map((it, i) => (
-          <li key={i}>{Datasets.userFullName(it.recipient)}</li>
+          <li key={i}>{userFullName(it.recipient)}</li>
         ))}
       </ul>
     </Attribute>

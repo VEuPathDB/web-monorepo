@@ -2,13 +2,13 @@ import React from 'react';
 import { DeleteButton } from 'ud-common/components';
 import { Runnable } from 'ud-utils/types';
 import { EditDatasetButton } from './EditDatasetButton';
-import { GrantAccessButton, GrantAccessButtonProps } from './GrantAccessButton';
+import { GrantAccessButton, Props } from './GrantAccessButton';
 
 export type Props = {
   readonly userIsOwner: boolean;
   readonly isEditable: boolean;
   readonly tryDeleteDataset: Runnable;
-} & GrantAccessButtonProps;
+} & Props;
 
 export const DatasetActionBar = ({
   isEditable,

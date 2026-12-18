@@ -1,10 +1,16 @@
 import React, { ReactElement, useCallback } from 'react';
 import { GrantAccessButton as Button, GrantType } from 'ud-common/components/GrantAccessButton';
 import { useWorkspaceContext } from 'ud-common/workspace-context';
-import { Consumer, Runnable } from 'ud-utils/types';
-import { CommunityPromotability } from '../../../model';
+import { Consumer, Possible, Runnable } from 'ud-utils/types';
 
-export type GrantAccessButtonProps = {
+export enum CommunityPromotability {
+  CanPromote,
+  NotInstalled,
+  MissingDatasetProperties,
+  UnknownError,
+}
+
+export type Props = {
   readonly openPromotionModal: Runnable;
   readonly openSharingModal: Runnable;
   readonly promotability: CommunityPromotability;
@@ -14,7 +20,7 @@ export const GrantAccessButton = ({
   openPromotionModal,
   openSharingModal,
   promotability,
-}: GrantAccessButtonProps): ReactElement => {
+}: Props): ReactElement => {
   const {
     dataNoun: { singular: dataNoun },
     communityDatasetsEnabled,
@@ -44,7 +50,7 @@ export const GrantAccessButton = ({
   );
 };
 
-const makeUnpromotableMessage = (promotability: CommunityPromotability) => {
+const makeUnpromotableMessage = (promotability: CommunityPromotability): Possible<string> => {
   switch (promotability) {
     case CommunityPromotability.CanPromote:
       return undefined;

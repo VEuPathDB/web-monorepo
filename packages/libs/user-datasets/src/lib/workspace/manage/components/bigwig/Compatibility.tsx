@@ -19,9 +19,7 @@ export const Compatibility = ({
   dataset,
   isInstalled,
 }: CompatibilityProps) => {
-  const displayName = useSelector(
-    ({ globalData: { config } }: StateSlice) => config!.displayName!
-  );
+  const displayName = useSelector(({ globalData: { config } }: StateSlice) => config!.displayName!);
 
   const tableState: MesaStateProps<CompatibilityRow> = {
     columns: getTableColumns(dataset),

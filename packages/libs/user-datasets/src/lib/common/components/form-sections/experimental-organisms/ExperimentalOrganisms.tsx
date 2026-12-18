@@ -61,16 +61,13 @@ export const ExperimentalOrganisms = (props: Props): React.ReactElement => {
     <>
       <InputBlock header="Organism Details">
         <OptionalSection
-          toggle={{
-            label: 'Includes Biological Data about Organisms?',
-            enabled: enabled,
-            setEnabled: setEnabled,
-            fieldName: 'enable-organism-list',
-            required: isPublic || (enabled ?? false),
-            helpText:
-              'Whether this dataset includes biological data describing one or more organisms.',
-            hideToggle: isGenomics,
-          }}
+          enabled={enabled}
+          setEnabled={setEnabled}
+          toggleLabel="Includes Biological Data about Organisms?"
+          toggleFieldName="enable-organism-list"
+          toggleRequired={isPublic || (enabled ?? false)}
+          toggleHelpText="Whether this dataset includes biological data describing one or more organisms."
+          hideToggle={isGenomics}
           className="field-grid"
         >
           <p className="subsection-description span-2">

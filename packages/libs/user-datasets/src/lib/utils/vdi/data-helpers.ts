@@ -1,12 +1,8 @@
-import { DatasetDetails, DatasetListEntry, ListEntryShareUser, PartialUser, WdkUserId } from '@veupathdb/vdi-client';
-
-type Visible = Pick<DatasetDetails | DatasetListEntry, 'visibility'>;
-
-const isPublic = ({ visibility }: Visible) => visibility === 'public';
+import { ListEntryShareUser, PartialUser } from '@veupathdb/vdi-client';
 
 type User = PartialUser | ListEntryShareUser;
 
-const userFullName = (user: User): string => {
+export const userFullName = (user: User): string => {
   if (user.firstName && user.lastName)
     return user.firstName + ' ' + user.lastName;
 
@@ -20,14 +16,3 @@ const userFullName = (user: User): string => {
 
   return 'unknown user';
 };
-
-type DatasetOwner = Pick<DatasetDetails | DatasetListEntry, 'owner'>;
-
-const userIsOwner = (userId: WdkUserId, { owner }: DatasetOwner): boolean =>
-  owner.userId === userId;
-
-export const Datasets = {
-  isPublic,
-  userFullName,
-  userIsOwner,
-} as const;

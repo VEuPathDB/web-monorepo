@@ -2,14 +2,13 @@ import { Mesa, MesaState } from '@veupathdb/coreui/lib/components/Mesa';
 import { MesaColumn, MesaStateProps } from '@veupathdb/coreui/lib/components/Mesa/types';
 import { DatasetId, FileIndex, FileInfo, VdiClient } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
-import { isEmpty, partialRight } from 'lodash';
-import React, { CSSProperties, ReactNode } from 'react';
+import { isEmpty } from 'lodash';
+import React, { CSSProperties, ReactElement, ReactNode, useMemo } from 'react';
 import { DownloadButton } from 'ud-common/components/file-table/DownloadButton';
 import { formatFileSize, ifNotEmpty } from 'ud-utils';
+import { Nullable, Optional } from 'ud-utils/types';
 
 import './DatasetFileTable.scss';
-
-export type FileType = 'upload' | 'install' | 'documents' | 'datasetProperties';
 
 type ZipFileRow = FileInfo & { readonly download: ReactNode };
 
@@ -42,40 +41,52 @@ const ICON_STYLE: CSSProperties = {
   marginRight: '10px',
 };
 
+
 export const DatasetFileTable = ({
   showHeader = true,
-  datasetFiles,
+  datasetFiles: { datasetProperties, documents, upload },
   datasetId,
   vdi,
-}: Props) => {
+}: Props): Nullable<ReactElement> => {
+  const uploadZipFileState: MesaStateProps<ZipFileRow> = useMemo(
+    () => MesaState.create({
+      columns: getFileTableColumns('upload', datasetId, upload, vdi),
+      rows: [{ fileName: 'upload.zip', fileSize: upload?.zipSize }],
+    }),
+    [datasetId, upload, vdi],
+  );
+
+  const documentsFileState = useMemo(
+    () => !isEmpty(documents)
+      ? MesaState.create({
+        columns: getFileTableColumns('documents', datasetId, documents, vdi),
+        rows: documents!,
+      })
+      : null,
+    [datasetId, documents, vdi],
+  );
+
+  const datasetPropertiesFileState = useMemo(
+    () => ifNotEmpty(
+      datasetProperties,
+      it => MesaState.create({
+        columns: getFileTableColumns(
+          'datasetProperties',
+          datasetId,
+          datasetProperties,
+          vdi,
+        ),
+        rows: it,
+      }),
+    ),
+    [datasetProperties, datasetId, vdi],
+  );
+
   // No need for this section if there are no data files at all
   // (e.g. upload failure)
-  if (datasetFiles.upload == null) {
+  if (upload == null) {
     return null;
   }
-
-  const columnFactory = partialRight(getFileTableColumns, datasetId, datasetFiles, vdi);
-
-  const uploadZipFileState: MesaStateProps<ZipFileRow> = MesaState.create({
-    columns: columnFactory('upload'),
-    rows: [{ fileName: 'upload.zip', fileSize: datasetFiles?.upload?.zipSize }],
-  });
-
-  const hasDocuments = !isEmpty(datasetFiles.documents);
-  const documentsFileState = hasDocuments
-    ? MesaState.create({
-      columns: columnFactory('documents'),
-      rows: datasetFiles.documents!,
-    })
-    : null;
-
-  const hasDatasetProperties = !isEmpty(datasetFiles.datasetProperties);
-  const datasetPropertiesFileState = hasDatasetProperties
-    ? MesaState.create({
-      columns: columnFactory('datasetProperties'),
-      rows: datasetFiles.datasetProperties!,
-    })
-    : null;
 
   return (
     <section id="dataset-files">
@@ -91,7 +102,7 @@ export const DatasetFileTable = ({
       <div className="UserDatasetFiles-MesaWrapper">
         <Mesa state={uploadZipFileState} />
       </div>
-      {hasDocuments && (
+      {documentsFileState && (
         <>
           <h3 style={HEADER_STYLE}>
             <Icon fa="file-text-o" style={ICON_STYLE} />
@@ -102,7 +113,7 @@ export const DatasetFileTable = ({
           </div>
         </>
       )}
-      {hasDatasetProperties && (
+      {datasetPropertiesFileState && (
         <>
           <h3 style={HEADER_STYLE}>
             <Icon fa="list-alt" style={ICON_STYLE} />
@@ -117,27 +128,28 @@ export const DatasetFileTable = ({
   );
 };
 
-const getFileTableColumns = (
-  fileType: FileType,
+const getFileTableColumns = <K extends keyof FileIndex, V extends FileIndex[K] & object>(
+  fileType: K,
   datasetId: DatasetId,
-  datasetFiles: FileIndex,
+  datasetFile: Optional<V>,
   vdi: VdiClient,
 ): Array<MesaColumn<ZipFileRow>> => {
-  const isZipFile = fileType === 'upload';
-
-  const fileListElement = isZipFile
-    ? ifNotEmpty(datasetFiles.upload?.contents, (files) => (
-      <details style={DETAILS_STYLE}>
-        <summary>List of uploaded files:</summary>
-        <ol style={FILE_LIST_STYLE}>
-          {files.map(({ fileName, fileSize }, index) => (
-            <li key={index}>
-              {fileName} <span>({formatFileSize(fileSize)})</span>
-            </li>
-          ))}
-        </ol>
-      </details>
-    ))
+  const fileListElement = fileType === 'upload' && datasetFile && 'contents' in datasetFile
+    ? ifNotEmpty(
+      datasetFile.contents,
+      files => (
+        <details style={DETAILS_STYLE}>
+          <summary>List of uploaded files:</summary>
+          <ol style={FILE_LIST_STYLE}>
+            {files.map(({ fileName, fileSize }, index) => (
+              <li key={index}>
+                {fileName} <span>({formatFileSize(fileSize)})</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ),
+    )
     : undefined;
 
   const enableDownload = true;

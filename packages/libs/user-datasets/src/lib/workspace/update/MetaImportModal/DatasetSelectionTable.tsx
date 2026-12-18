@@ -4,10 +4,10 @@ import { DatasetId, ListEntryShareUser } from '@veupathdb/vdi-client';
 import { projectIdToDisplayName } from '@veupathdb/wdk-client/lib/Utils/ProjectConstants';
 import { orderBy, partialRight } from 'lodash';
 import React, { ReactElement, ReactNode, useEffect, useState } from 'react';
-import { useWorkspaceContext } from '../../../common/workspace-context';
-import { Datasets, ifDefined, isNonEmpty } from '../../../utils';
-import { Consumer, Func, Possible, Thruple } from '../../../utils/types';
-import { projectId } from '../../../window-context';
+import { useWorkspaceContext } from 'ud-common/workspace-context';
+import { ifDefined, isNonEmpty, userFullName } from 'ud-utils';
+import { Consumer, Func, Possible, Thruple } from 'ud-utils/types';
+import { projectId } from 'window-context';
 import { DatasetSelectionListEntry, DatasetSelectionListEntry as Dataset } from './DatasetSelectionModalController';
 
 // FIXME: help text values are to be shared with all tables having these columns
@@ -203,22 +203,18 @@ const renderProjects = ({ row }: TableCellProps): string =>
   row.installTargets.map(projectIdToDisplayName).join(', ');
 
 const renderUploader = ({ row }: TableCellProps, userId: number): ReactNode =>
-  row.owner.userId === userId ? (
-    <span className="faded">Me</span>
-  ) : (
-    <span>{Datasets.userFullName(row.owner)}</span>
-  );
+  row.owner.userId === userId
+    ? <span className="faded">Me</span>
+    : <span>{userFullName(row.owner)}</span>;
 
 const renderShares = ({ row }: TableCellProps, userId: number): ReactNode => {
   if (row.owner.userId !== userId && !row.isCommunity) {
     return 'Me';
   }
 
-  return isNonEmpty(row.shares) ? (
-    row.shares.map(Datasets.userFullName).join(', ')
-  ) : (
-    <span className="faded">N/A</span>
-  );
+  return isNonEmpty(row.shares)
+    ? row.shares.map(userFullName).join(', ')
+    : <span className="faded">N/A</span>;
 };
 
 const renderVisibility = ({ row: { visibility } }: TableCellProps): string =>

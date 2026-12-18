@@ -1,13 +1,12 @@
-import { DatasetId, VdiClient } from '@veupathdb/vdi-client';
+import { DatasetId, FileIndex, VdiClient } from '@veupathdb/vdi-client';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import React, { MouseEventHandler, useCallback } from 'react';
-import { FileType } from 'ud-common/components/file-table/DatasetFileTable';
 
-type DownloadButtonProps = {
+export type Props = {
   readonly datasetId: DatasetId;
   readonly enableDownload: boolean;
   readonly fileName: string;
-  readonly fileType: FileType;
+  readonly fileType: keyof FileIndex;
   readonly vdi: VdiClient;
 };
 
@@ -17,7 +16,7 @@ export const DownloadButton = ({
   fileName,
   fileType,
   vdi,
-}: DownloadButtonProps) => {
+}: Props) => {
   const onClick: MouseEventHandler<HTMLButtonElement> = useCallback(
     (e) => {
       e.preventDefault();

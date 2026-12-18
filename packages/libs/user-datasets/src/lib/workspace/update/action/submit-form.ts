@@ -16,8 +16,8 @@ import {
   States,
   vdiThunk,
   wrapError,
-} from '../../../utils';
-import { AsyncFunc, AsyncProducer, Nullable } from '../../../utils/types';
+} from 'ud-utils';
+import { AsyncFunc, AsyncProducer, Nullable } from 'ud-utils/types';
 
 export type State = {
   readonly status: RequestStatus;

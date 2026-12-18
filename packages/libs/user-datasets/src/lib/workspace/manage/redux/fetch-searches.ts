@@ -2,7 +2,7 @@ import { EpicDependencies } from '@veupathdb/wdk-client/lib/Core/Store';
 import { makeActionCreator } from '@veupathdb/wdk-client/lib/Utils/ActionCreatorUtils';
 import { Question } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { identity } from 'lodash';
-import { ReadActionState, States, wrapError } from '../../../utils';
+import { ReadActionState, States, wrapError } from 'ud-utils';
 import { getUserDatasetSearches } from '../utils';
 
 export type State = ReadActionState<ReadonlyArray<Question>, Error>;
