@@ -11,6 +11,7 @@ import {
   VdiReconcilerConfig,
   VdiServiceConfig,
 } from '../Service';
+import { getInstallSubStatuses } from '../Utils/install-status';
 
 export interface Props {
   baseUrl: string;
@@ -193,9 +194,11 @@ function getPostUploadStatus(
     const installData = status.install?.find(
       (d) => d.installTarget === projectId
     );
-    const metaStatus = installData?.meta.status;
+    // No entry at all for this project keeps both undefined ("Status unknown").
+    const { meta: metaStatus, data: dataStatus } = installData
+      ? getInstallSubStatuses(installData)
+      : { meta: undefined, data: undefined };
     const metaMessages = installData?.meta.messages || [];
-    const dataStatus = installData?.data?.status;
     const dataMessages = installData?.data?.messages || [];
 
     // Returns the "least" status between metaStatus and dataStatus
@@ -214,8 +217,7 @@ function getPostUploadStatus(
           content: (
             <>
               This {dataNoun} is installed and ready to use in{' '}
-              {projectDisplayName}.`,
-              {renderInstallMessages([...dataMessages])}
+              {projectDisplayName}.{renderInstallMessages([...dataMessages])}
             </>
           ),
           icon: 'check-circle',
@@ -276,7 +278,9 @@ function getPostUploadStatus(
 /**
  * import outputs a list of messages. Render each in a bullet list
  */
-function renderImportMessages(messages: ReadonlyArray<string>): React.ReactNode {
+function renderImportMessages(
+  messages: ReadonlyArray<string>
+): React.ReactNode {
   if (!messages || messages.length === 0) return null;
 
   // Always render as bulleted list with newlines as <br>

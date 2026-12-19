@@ -17,6 +17,7 @@ import { ThemedDeleteButton } from '../ThemedDeleteButton';
 import { UserDatasetFiles } from '../UserDatasetFiles';
 
 import { useDatasetPolling } from '../../Hooks/useDatasetPolling';
+import { isInstallComplete } from '../../Utils/install-status';
 
 import { DateTime } from '../DateTime';
 
@@ -361,21 +362,9 @@ class DatasetManagement<
   }
 
   isInstalled(): boolean {
-    const {
-      config: { projectId },
-    } = this.props;
-    const { status } = this.props.userDataset;
-
-    if (!status || !status.import || !status.install) return false;
-
-    return (
-      status.import.status === 'complete' &&
-      status.install.some(
-        (it) =>
-          it.installTarget === projectId &&
-          it.data?.status === 'complete' &&
-          (it.meta == null || it.meta.status === 'complete')
-      )
+    return isInstallComplete(
+      this.props.userDataset.status,
+      this.props.config.projectId
     );
   }
 
