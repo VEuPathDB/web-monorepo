@@ -214,8 +214,7 @@ function getPostUploadStatus(
           content: (
             <>
               This {dataNoun} is installed and ready to use in{' '}
-              {projectDisplayName}.`,
-              {renderInstallMessages([...dataMessages])}
+              {projectDisplayName}.{renderInstallMessages([...dataMessages])}
             </>
           ),
           icon: 'check-circle',
@@ -276,7 +275,9 @@ function getPostUploadStatus(
 /**
  * import outputs a list of messages. Render each in a bullet list
  */
-function renderImportMessages(messages: ReadonlyArray<string>): React.ReactNode {
+function renderImportMessages(
+  messages: ReadonlyArray<string>
+): React.ReactNode {
   if (!messages || messages.length === 0) return null;
 
   // Always render as bulleted list with newlines as <br>
