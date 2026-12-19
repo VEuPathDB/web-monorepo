@@ -157,6 +157,23 @@ describe('getPollingDisposition', () => {
       )
     ).toBe('stop');
   });
+
+  // VDI reports the meta install before the data install has an entry. The
+  // dataset is not usable yet, so stopping here would freeze the page short of
+  // its Explore/View links until a refresh.
+  it('continues when meta is complete but data has not been reported yet', () => {
+    expect(
+      getPollingDisposition(
+        status({
+          import: { status: 'complete' },
+          install: [
+            { installTarget: PROJECT, meta: { status: 'complete' } },
+          ] as DatasetStatusInfo['install'],
+        }),
+        PROJECT
+      )
+    ).toBe('continue');
+  });
 });
 
 describe('getPollingIntervalMs', () => {

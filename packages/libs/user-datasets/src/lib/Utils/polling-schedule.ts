@@ -4,6 +4,7 @@ import type {
   DatasetImportStatus,
   DatasetInstallStatus,
 } from '../Service/Model/response-decoders';
+import { getInstallSubStatuses } from './install-status';
 
 /**
  * What the poller should do next, given a dataset's current status.
@@ -47,10 +48,10 @@ export function getPollingDisposition(
   if (entry == null) return 'continue';
 
   // Both sub-entries gate the outcome: a failure in either is terminal, and
-  // neither being terminal means the install is still in flight.
-  const subStatuses = [entry.meta?.status, entry.data?.status].filter(
-    (s): s is DatasetInstallStatus => s != null
-  );
+  // neither being terminal means the install is still in flight. A data entry
+  // VDI has not reported yet counts as running (see getInstallSubStatuses).
+  const { meta, data } = getInstallSubStatuses(entry);
+  const subStatuses = [meta, data];
 
   if (subStatuses.some((s) => s !== 'complete' && TERMINAL_INSTALL.includes(s)))
     return 'stop';
@@ -58,8 +59,7 @@ export function getPollingDisposition(
   if (subStatuses.some((s) => s === 'ready-for-reinstall'))
     return 'continue-slow';
 
-  if (subStatuses.length > 0 && subStatuses.every((s) => s === 'complete'))
-    return 'stop';
+  if (subStatuses.every((s) => s === 'complete')) return 'stop';
 
   return 'continue';
 }

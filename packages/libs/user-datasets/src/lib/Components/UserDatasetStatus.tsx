@@ -11,6 +11,7 @@ import {
   VdiReconcilerConfig,
   VdiServiceConfig,
 } from '../Service';
+import { getInstallSubStatuses } from '../Utils/install-status';
 
 export interface Props {
   baseUrl: string;
@@ -193,9 +194,11 @@ function getPostUploadStatus(
     const installData = status.install?.find(
       (d) => d.installTarget === projectId
     );
-    const metaStatus = installData?.meta.status;
+    // No entry at all for this project keeps both undefined ("Status unknown").
+    const { meta: metaStatus, data: dataStatus } = installData
+      ? getInstallSubStatuses(installData)
+      : { meta: undefined, data: undefined };
     const metaMessages = installData?.meta.messages || [];
-    const dataStatus = installData?.data?.status;
     const dataMessages = installData?.data?.messages || [];
 
     // Returns the "least" status between metaStatus and dataStatus
