@@ -1,7 +1,12 @@
 import { useOrganismTree } from './hooks/organisms';
 import { SelectTree } from '@veupathdb/coreui';
 import React, { ReactElement, useCallback, useState } from 'react';
-import { edaServiceUrl, projectId, projectName } from './config';
+import {
+  edaServiceUrl,
+  projectId,
+  projectName,
+  userDatasetsUploadTypes,
+} from './config';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import { TreeBoxVocabNode } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
 import { Node } from '@veupathdb/wdk-client/lib/Utils/TreeUtils';
@@ -10,6 +15,7 @@ import { SelectTreeStyleSpec } from '@veupathdb/coreui/lib/components/inputs/Sel
 import { ButtonStateStyleSpec } from '@veupathdb/coreui/lib/components/buttons';
 import {
   DatasetFormConfig,
+  DatasetFormConfigurators,
   DatasetTypeConfig,
   DatasetWorkspaceConfig,
   DependencyInputProps,
@@ -36,7 +42,46 @@ const implementedUploadTypes = {
   rnaseqrc: { name: 'rnaseqrc', version: '1.0' },
   phenotype: { name: 'phenotype', version: '1.0' },
   stf: { name: 'stf', version: '1.0' },
+  relational: { name: 'relational', version: '1.0' },
 };
+
+function isUploadTypeEnabled(typeName: string): boolean {
+  return (
+    userDatasetsUploadTypes == null ||
+    userDatasetsUploadTypes.includes(typeName)
+  );
+}
+
+// Explicitly typed so each entry stays a [type, configurator] tuple;
+// otherwise .filter() below would widen the tuples to plain arrays.
+const allUploadFormConfigurators: DatasetFormConfigurators = [
+  // bigwig
+  [implementedUploadTypes.bigwigfiles, bigwigFormConfigurator],
+
+  // biom
+  [implementedUploadTypes.biom, biomFormConfigurator],
+
+  // genelist
+  [implementedUploadTypes.genelist, genelistFormConfigurator],
+
+  // isasimple
+  [implementedUploadTypes.isasimple, isasimpleFormConfigurator],
+
+  // phenotype
+  [implementedUploadTypes.phenotype, phenotypeFormConfigurator],
+
+  // rnaseq
+  [implementedUploadTypes.rnaseq, rnaseqFormConfigurator],
+
+  // rnaseqrc
+  [implementedUploadTypes.rnaseqrc, rnaseqRcFormConfigurator],
+
+  // stf
+  [implementedUploadTypes.stf, stfFormConfigurator],
+
+  // relational
+  [implementedUploadTypes.relational, relationalFormConfigurator],
+];
 
 export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
   baseDatasetTypeConfigs: [
@@ -72,33 +117,16 @@ export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
       ...implementedUploadTypes.stf,
       description: `Explore and visualize your population or surveillance study in ${projectName}.`,
     },
-  ],
+    {
+      ...implementedUploadTypes.relational,
+      description:
+        'Upload multiple related data tables to explore and visualize relationships across entities in dataExplorer.',
+    },
+  ].filter((dataType) => isUploadTypeEnabled(dataType.name)),
 
-  uploadFormConfigurators: [
-    // bigwig
-    [implementedUploadTypes.bigwigfiles, bigwigFormConfigurator],
-
-    // biom
-    [implementedUploadTypes.biom, biomFormConfigurator],
-
-    // genelist
-    [implementedUploadTypes.genelist, genelistFormConfigurator],
-
-    // isasimple
-    [implementedUploadTypes.isasimple, isasimpleFormConfigurator],
-
-    // phenotype
-    [implementedUploadTypes.phenotype, phenotypeFormConfigurator],
-
-    // rnaseq
-    [implementedUploadTypes.rnaseq, rnaseqFormConfigurator],
-
-    // rnaseqrc
-    [implementedUploadTypes.rnaseqrc, rnaseqRcFormConfigurator],
-
-    // stf
-    [implementedUploadTypes.stf, stfFormConfigurator],
-  ],
+  uploadFormConfigurators: allUploadFormConfigurators.filter(([dataType]) =>
+    isUploadTypeEnabled(dataType.name)
+  ),
 
   fetchEdaStudyMetadata: useStudyMeta,
 };
@@ -446,41 +474,75 @@ function stfFormConfigurator(dataType: DatasetTypeConfig): DatasetFormConfig {
           <summary>
             Instructions to upload your {dataType.vdiConfig.category} dataset
           </summary>
+          <div className="formInfo">{stfFormatHelp}</div>
+        </details>
+      ),
+    },
+  };
+}
+
+/**
+ * 'relational' is handled identically to 'stf' by vdi-plugin-wrangler, so it
+ * shares the STF form and format instructions; only the framing differs.
+ */
+function relationalFormConfigurator(
+  dataType: DatasetTypeConfig
+): DatasetFormConfig {
+  const stfConfig = stfFormConfigurator(dataType);
+  return {
+    ...stfConfig,
+    dataInputConfig: {
+      ...stfConfig.dataInputConfig,
+      helpText: () => (
+        <details>
+          <summary>
+            Instructions to upload your {dataType.vdiConfig.category} dataset
+          </summary>
           <div className="formInfo">
             <p>
-              Upload a compressed (.zip) file containing your study in{' '}
-              <a href="https://github.com/VEuPathDB/study-wrangler/blob/main/STF_documentation/Study-Transfer-Format-STF.md">
-                Study Transfer Format (STF)
-              </a>
-              . Add the files directly to the archive (do not add any folders).
+              Upload multiple related data tables, one per entity, to explore
+              and visualize relationships across entities in dataExplorer.
             </p>
-            <ul>
-              <li>
-                One tab-delimited <code>entity-&lt;name&gt;.tsv</code> file per
-                entity (for example, collection site, collection, sample).
-              </li>
-              <li>
-                An optional <code>entity-&lt;name&gt;.yaml</code> file per
-                entity describing its variables.
-              </li>
-              <li>
-                An optional <code>study.yaml</code> file listing the entities.
-              </li>
-              <li>
-                Optional <code>curation-notes.md</code> and{' '}
-                <code>curation-spec.json</code> files describing how the STF was
-                prepared.
-              </li>
-            </ul>
-            <p>
-              <i>All files must use UTF-8 encoding.</i>
-            </p>
+            {stfFormatHelp}
           </div>
         </details>
       ),
     },
   };
 }
+
+const stfFormatHelp = (
+  <>
+    <p>
+      Upload a compressed (.zip) file containing your study in{' '}
+      <a href="https://github.com/VEuPathDB/study-wrangler/blob/main/STF_documentation/Study-Transfer-Format-STF.md">
+        Study Transfer Format (STF)
+      </a>
+      . Add the files directly to the archive (do not add any folders).
+    </p>
+    <ul>
+      <li>
+        One tab-delimited <code>entity-&lt;name&gt;.tsv</code> file per entity
+        (for example, collection site, collection, sample).
+      </li>
+      <li>
+        An optional <code>entity-&lt;name&gt;.yaml</code> file per entity
+        describing its variables.
+      </li>
+      <li>
+        An optional <code>study.yaml</code> file listing the entities.
+      </li>
+      <li>
+        Optional <code>curation-notes.md</code> and{' '}
+        <code>curation-spec.json</code> files describing how the STF was
+        prepared.
+      </li>
+    </ul>
+    <p>
+      <i>All files must use UTF-8 encoding.</i>
+    </p>
+  </>
+);
 
 function phenotypeFormConfigurator(
   dataType: DatasetTypeConfig
