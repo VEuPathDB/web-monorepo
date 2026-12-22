@@ -1,8 +1,10 @@
+import { findAuthorizationToken } from '@veupathdb/http-utils';
+import { newVdiClient, successOrThrow } from '@veupathdb/vdi-client';
 import React from 'react';
 import Icon from '@veupathdb/wdk-client/lib/Components/Icon/IconAlt';
 import { useWdkService } from '@veupathdb/wdk-client/lib/Hooks/WdkServiceHook';
 import { RecordInstance } from '@veupathdb/wdk-client/lib/Utils/WdkModel';
-import { isVdiCompatibleWdkService } from '@veupathdb/user-datasets/lib/Service/utils/compatibility';
+import { vdiServiceUrl } from '../../config';
 
 export interface UserDatasetBWFilesProps {
   record: RecordInstance;
@@ -52,11 +54,15 @@ export function UserDatasetBWFiles(props: UserDatasetBWFilesProps) {
   // With User Dataset Id datasetId, obtain its .bw file names
   const filesResult = useWdkService(
     async (wdkService) => {
-      if (!isVdiCompatibleWdkService(wdkService)) {
+      if (!vdiServiceUrl) {
         return null;
       }
+
+      const token = findAuthorizationToken(await wdkService.getCurrentUser());
+      const vdi = newVdiClient(vdiServiceUrl, token.value);
+
       try {
-        const files = await wdkService.vdi.getDatasetFileList(datasetId);
+        const files = await successOrThrow(vdi.getDatasetFiles(datasetId));
         // Filter for .bw files
         const bwFiles =
           files?.install?.contents?.filter((file: any) =>

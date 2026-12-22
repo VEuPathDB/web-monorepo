@@ -11,7 +11,7 @@ import { Modal } from '@veupathdb/coreui';
 import {
   isDiyWdkRecordId,
   wdkRecordIdToDiyUserDatasetId,
-} from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
+} from '@veupathdb/user-datasets';
 import { getAnalysisId } from '../../core/utils/analysis';
 
 // Hooks

@@ -1,4 +1,14 @@
 {
   "extends": "@veupathdb/tsconfig/tsconfig.json",
-  "include": ["src"]
+  "include": ["src"],
+  "compilerOptions": {
+    "paths": {
+      "ud-utils": ["./src/lib/utils"],
+      "ud-utils/*": ["./src/lib/utils/*"],
+      "ud-common/*": ["./src/lib/common/*"],
+      "ud-config": ["./src/lib/config"],
+      "ud-store": ["./src/lib/store"],
+      "window-context": ["./src/lib/window-context.ts"],
+    }
+  }
 }

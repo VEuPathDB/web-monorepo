@@ -15,7 +15,7 @@
   "dependencies": {
     "@veupathdb/wdk-client": "workspace:^",
     "@veupathdb/web-common": "workspace:^",
-    "lodash": "^4.17.21"
+    "lodash": "^4.18.1"
   },
   "scripts": {
     "start": "veupathdb-react-scripts start",

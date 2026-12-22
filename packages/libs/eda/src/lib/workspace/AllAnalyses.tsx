@@ -1,9 +1,9 @@
+import { findAuthorizationToken } from '@veupathdb/http-utils';
+import { newVdiClient, successOrThrow } from '@veupathdb/vdi-client';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { map, orderBy } from 'lodash';
 import Path from 'path';
 import { Link, useHistory, useLocation } from 'react-router-dom';
-
-import { isVdiCompatibleWdkService } from '@veupathdb/user-datasets/lib/Service';
 
 import {
   Button,
@@ -55,7 +55,8 @@ import {
   getStudyId,
 } from '@veupathdb/study-data-access/lib/shared/studies';
 
-import { diyUserDatasetIdToWdkRecordId } from '@veupathdb/user-datasets/lib/Utils/diyDatasets';
+import { diyUserDatasetIdToWdkRecordId } from '@veupathdb/user-datasets';
+import { vdiServiceUrl } from './window-context';
 
 interface AnalysisAndDataset {
   analysis: AnalysisSummary & {
@@ -186,15 +187,19 @@ export function AllAnalyses(props: Props) {
 
   const [ownUserDatasets, communityDatasets] =
     useWdkService(async (wdkService) => {
-      if (isVdiCompatibleWdkService(wdkService)) {
+      if (vdiServiceUrl) {
         const user = await wdkService.getCurrentUser();
+        const token = findAuthorizationToken(user);
+
+        const vdiClient = newVdiClient(vdiServiceUrl, token.value);
+
         return Promise.all([
-          user.isGuest ? [] : wdkService.vdi.getDatasetList(),
+          user.isGuest ? [] : successOrThrow(vdiClient.getDatasetList()),
           // Community datasets are supplementary and public; a failure to load
           // them (e.g. a 401 from a stale guest session) should degrade to an
           // empty list rather than reject the whole tuple and surface a global
           // "something went wrong" modal.
-          wdkService.vdi.getCommunityDatasetList().catch((error) => {
+          successOrThrow(vdiClient.getPublicDatasetList()).catch((error) => {
             console.error('Failed to load community datasets', error);
             return [];
           }),

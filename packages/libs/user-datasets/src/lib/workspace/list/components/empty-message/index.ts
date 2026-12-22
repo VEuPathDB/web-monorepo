@@ -1,0 +1,1 @@
+export { EmptyMessage, type Props as EmptyMessageProps } from './EmptyMessage';
