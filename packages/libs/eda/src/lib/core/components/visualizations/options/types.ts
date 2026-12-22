@@ -18,6 +18,12 @@ export interface OverlayOptions {
     computeConfig: unknown
   ) => VariableDescriptor | undefined;
   getOverlayVariableHelp?: () => ReactNode;
+  /**
+   * Leave the overlay input out of the form: whoever provides the overlay
+   * (e.g. the map) has its own control for it. The overlay is still checked
+   * against the plot's constraints like any other input.
+   */
+  hideOverlayInput?: boolean;
   getOverlayType?: () => OverlayConfig['overlayType'] | undefined;
   getOverlayVocabulary?: () => string[] | undefined;
   getCheckedLegendItems?: (computeConfig: unknown) => string[] | undefined;

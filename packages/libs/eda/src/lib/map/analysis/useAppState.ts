@@ -1,4 +1,4 @@
-import { getOrElseW } from 'fp-ts/lib/Either';
+import { getOrElseW, isLeft } from 'fp-ts/lib/Either';
 import { pipe } from 'fp-ts/lib/function';
 import { isEqual } from 'lodash';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -134,11 +134,23 @@ export function useAppState(
     );
   }
 
-  // Several keys at once, as a single analysis update.
+  // Several keys at once, as a single analysis update. Pass a function to
+  // work out the update from the latest app state rather than the state at
+  // the caller's last render.
   const updateAppState = useCallback(
-    (partial: Partial<AppState>, createIfUnsaved = false) => {
+    (
+      update: Partial<AppState> | ((current: AppState) => Partial<AppState>),
+      createIfUnsaved = false
+    ) => {
       setVariableUISettings((prev) => {
         const current = prev[uiStateKey];
+        let partial = update;
+        if (typeof update === 'function') {
+          const decoded = AppState.decode(current);
+          // not expected: the map renders only with a valid app state
+          if (isLeft(decoded)) return prev;
+          partial = update(decoded.right);
+        }
         const next = { ...current, ...partial };
         return isEqual(current, next) ? prev : { ...prev, [uiStateKey]: next };
       }, createIfUnsaved);
@@ -163,5 +175,12 @@ export function useAppState(
     setSelection: useSetter('selection'),
     setRecordsEntityId: useSetter('recordsEntityId'),
     setBaseLayer: useSetter('baseLayer'),
+    setPlotScope: useSetter('plotScope', true),
+    setPlotOverlays: useSetter('plotOverlays', true),
+    setPlotControlsHidden: useSetter('plotControlsHidden'),
+    setPlotsCollapsed: useSetter('plotsCollapsed'),
+    setIsPlotsPanelWide: useSetter('isPlotsPanelWide'),
+    setIsLegendCollapsed: useSetter('isLegendCollapsed'),
+    setIsNotesOpen: useSetter('isNotesOpen'),
   };
 }

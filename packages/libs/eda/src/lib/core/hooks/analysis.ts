@@ -30,6 +30,9 @@ async function notImplemented(): Promise<any> {
 
 /**
  * Type definition for function that will set an attribute of an Analysis.
+ * `createIfUnsaved` says whether this change should save an unsaved (new)
+ * analysis, overriding the setter's own default: most setters save it, but
+ * `setVariableUISettings` does not.
  */
 type Setter<T> = (
   value: T | ((value: T) => T),
@@ -288,8 +291,9 @@ export function useAnalysis(
         // Check if we need to schedule an update
         const scheduleUpdate = Analysis.is(newAnalysis) || !skipServerCreate;
 
-        // Update state
-        setUpdateScheduled(scheduleUpdate);
+        // Sticky until the save: a change that shouldn't create an analysis
+        // must not cancel a create that an earlier change scheduled
+        setUpdateScheduled((scheduled) => scheduled || scheduleUpdate);
 
         return newAnalysis;
       });
@@ -412,11 +416,11 @@ export function useAnalysisState(
   // This stabilises the JSON sent to backend endpoints (improving cache-hit
   // rates) and react-query serialised keys on the client.
   const setFilters: typeof _setFilters = useCallback(
-    (update) => {
+    (update, createIfUnsaved) => {
       if (typeof update === 'function') {
-        _setFilters((prev) => sortFilters(update(prev)));
+        _setFilters((prev) => sortFilters(update(prev)), createIfUnsaved);
       } else {
-        _setFilters(sortFilters(update));
+        _setFilters(sortFilters(update), createIfUnsaved);
       }
     },
     [_setFilters]
@@ -725,13 +729,16 @@ export function usePinnedAnalyses(analysisClient: AnalysisClient) {
   };
 }
 
-const analysisToNameLens =
-  Lens.fromProp<NewAnalysis | Analysis>()('displayName');
-const analysisToDescriptionLens =
-  Lens.fromProp<NewAnalysis | Analysis>()('description');
+const analysisToNameLens = Lens.fromProp<NewAnalysis | Analysis>()(
+  'displayName'
+);
+const analysisToDescriptionLens = Lens.fromProp<NewAnalysis | Analysis>()(
+  'description'
+);
 const analysisToNotesLens = Lens.fromProp<NewAnalysis | Analysis>()('notes');
-const analysisToIsPublicLens =
-  Lens.fromProp<NewAnalysis | Analysis>()('isPublic');
+const analysisToIsPublicLens = Lens.fromProp<NewAnalysis | Analysis>()(
+  'isPublic'
+);
 const analysisToFiltersLens = Lens.fromPath<NewAnalysis | Analysis>()([
   'descriptor',
   'subset',
@@ -776,21 +783,27 @@ function updateAnalysis<T>(
   return analysis;
 }
 
-// Helper function to create stable callbacks
+// Helper function to create stable callbacks. `skipServerCreate` is the
+// setter's default; a caller's `createIfUnsaved` overrides it.
 function useSetter<T>(
   analysisChangeHandler: AnalysisChangeHandler,
   nestedValueLens: Lens<Analysis | NewAnalysis, T>,
   skipServerCreate: boolean = false
-) {
+): Setter<T> {
   return useCallback(
-    (nestedValue: T | ((nestedValue: T) => T)) => {
+    (nestedValue: T | ((nestedValue: T) => T), createIfUnsaved?: boolean) => {
       // use the functional update form `analysisChangeHandler()`
       // (it's `setAnalysis()` under the hood.
-      analysisChangeHandler((prev) => {
-        if (prev == null)
-          throw new Error("Cannot update an analysis before it's been loaded.");
-        return updateAnalysis(prev, nestedValueLens, nestedValue);
-      }, skipServerCreate);
+      analysisChangeHandler(
+        (prev) => {
+          if (prev == null)
+            throw new Error(
+              "Cannot update an analysis before it's been loaded."
+            );
+          return updateAnalysis(prev, nestedValueLens, nestedValue);
+        },
+        createIfUnsaved == null ? skipServerCreate : !createIfUnsaved
+      );
     },
     [nestedValueLens, analysisChangeHandler, skipServerCreate]
   );
