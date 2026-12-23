@@ -261,6 +261,7 @@ export const wrapRoutes = (ebrcRoutes) => [
   {
     path: '/plasmoFAST',
     component: PlasmoFastController,
+    requiresLogin: false,
   },
 
   {
