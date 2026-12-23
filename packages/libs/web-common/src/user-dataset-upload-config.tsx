@@ -123,6 +123,11 @@ export const UserDatasetWorkspaceConfig: DatasetWorkspaceConfig = {
       ...implementedUploadTypes.relational,
       description:
         'Upload multiple related data tables to explore and visualize relationships across entities in dataExplorer.',
+      badge: {
+        label: 'Staff assistance recommended',
+        tooltip:
+          'Formatting your data for upload may require an agentic coding client. Our staff can help you get set up: use the "Contact Us" item in the site header menu.',
+      },
     },
   ].filter((dataType) => isUploadTypeEnabled(dataType.name)),
 

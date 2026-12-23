@@ -66,6 +66,11 @@ function UploadTypeMenuItem({ url, dataType }: MenuItemProps): ReactElement {
       <Link to={url + '/' + stringifyDataType(dataType)} className="btn">
         <div className="title">
           <i className="fa fa-file-text" /> {displayName}
+          {dataType.badge && (
+            <span className="badge" title={dataType.badge.tooltip}>
+              {dataType.badge.label}
+            </span>
+          )}
         </div>
         <div className="description">{dataType.description}</div>
       </Link>

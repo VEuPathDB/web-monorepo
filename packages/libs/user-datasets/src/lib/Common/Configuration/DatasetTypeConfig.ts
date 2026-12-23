@@ -32,6 +32,16 @@ export interface ClientDatasetTypeConfig {
    * Description of the data type that will be used in datatype selection menus.
    */
   description: ReactNode;
+
+  /**
+   * Optional small pill tag shown next to the data type's title in datatype
+   * selection menus, e.g. to flag that extra help is recommended.
+   */
+  badge?: {
+    label: string;
+    /** Longer explanation shown on hover. */
+    tooltip?: string;
+  };
 }
 
 export interface DatasetTypeConfig extends ClientDatasetTypeConfig {
