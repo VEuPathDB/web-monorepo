@@ -40,12 +40,6 @@ import {
   NewStepSpec,
   NewStrategySpec,
 } from '@veupathdb/wdk-client/lib/Utils/WdkUser';
-import {
-  OrganismToProject,
-  ProjectUrls,
-  useOrganismToProject,
-  useProjectUrls,
-} from '../../hooks/projectUrls';
 import { makeEdaRoute } from '../../routes';
 import {
   SiteSearchDocument,
@@ -1225,8 +1219,6 @@ function resultDetails(
   document: SiteSearchDocument,
   documentType: SiteSearchDocumentType
 ): ResultEntryDetails {
-  const projectUrls = useProjectUrls();
-  const organismToProject = useOrganismToProject();
   const projectId = useWdkService(
     async (wdkService) => (await wdkService.getConfig()).projectId,
     []
@@ -1303,12 +1295,7 @@ function resultDetails(
   // wdk records
   if (documentType.isWdkRecordType) {
     return {
-      display: makeRecordLink(
-        document,
-        projectUrls,
-        organismToProject,
-        projectId
-      ),
+      display: makeRecordLink(document),
       summary: makeGenericSummary(document, documentType),
     };
   }
@@ -1548,10 +1535,7 @@ function VariableValueStudyTable(props: {
 }
 
 function makeRecordLink(
-  document: SiteSearchDocument,
-  projectUrls?: ProjectUrls,
-  organismToProject?: OrganismToProject,
-  projectId?: string
+  document: SiteSearchDocument
 ): ResultEntryDetails['display'] {
   const text = (
     <HtmlString
@@ -1562,34 +1546,9 @@ function makeRecordLink(
     '/'
   )}`;
 
-  // use standard link if not in portal, or if no organism present
-  if (projectId !== 'UniDB' || document.organism == null) {
-    return {
-      route,
-      text,
-    };
-  }
-
-  // stub url. these are nullish while loading
-  if (projectId == null || projectUrls == null || organismToProject == null) {
-    return {
-      url: '',
-      text,
-    };
-  }
-
-  const documentProject = findDocumentProject(
-    organismToProject,
-    document.organism
-  );
-  const baseUrl = documentProject && projectUrls[documentProject];
-
-  // if baseUrl is not found, return standard link. we _could_ throw instead...
   return {
-    [baseUrl ? 'url' : 'route']: baseUrl
-      ? new URL('app' + route, baseUrl).toString()
-      : route,
-    text: document.hyperlinkName || document.primaryKey.join(' - '),
+    route,
+    text,
   };
 }
 
@@ -1637,18 +1596,6 @@ function HtmlString(props: { value: string }) {
 
 function formatSummaryFieldValue(value?: string | string[]) {
   return Array.isArray(value) ? value.join('; ') : value;
-}
-
-function findDocumentProject(
-  organismToProject: OrganismToProject,
-  organismStr: string
-): string | undefined {
-  // FIXME: Consider updating the service so that the organism field is a string[]
-  const organisms = decodeOrElse(arrayOf(string), [], organismStr);
-
-  const representativeOrganism = organisms[0];
-
-  return organismToProject[representativeOrganism];
 }
 
 function makeFullOrganismFilterSelection(
