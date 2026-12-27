@@ -1,9 +1,9 @@
 import React, { ComponentType } from 'react';
 import { useLocation } from 'react-router-dom';
-import StudyAnswerController from '@veupathdb/web-common/lib/component-wrappers/StudyAnswerController';
 import StudyRecordHeading from '@veupathdb/web-common/lib/component-wrappers/StudyRecordHeading';
 import { useEda } from '@veupathdb/web-common/lib/config';
 
+import AnswerController from './AnswerController';
 import SiteFooter from './Footer';
 import IndexController from './IndexController';
 import SiteHeader from './SiteHeader';
@@ -11,10 +11,6 @@ import { Page } from './Page';
 
 interface RecordHeadingProps {
   recordClass: { urlSegment: string };
-}
-
-interface AnswerControllerProps {
-  ownProps: { recordClass: string };
 }
 
 export default {
@@ -38,13 +34,6 @@ export default {
         <DefaultComponent {...props} />
       );
     },
-  AnswerController:
-    (DefaultComponent: ComponentType<AnswerControllerProps>) =>
-    (props: AnswerControllerProps) =>
-      props.ownProps.recordClass === 'dataset' ? (
-        <StudyAnswerController {...props} DefaultComponent={DefaultComponent} />
-      ) : (
-        <DefaultComponent {...props} />
-      ),
+  AnswerController,
   Page,
 };

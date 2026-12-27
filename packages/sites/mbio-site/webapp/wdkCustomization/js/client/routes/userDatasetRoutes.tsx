@@ -42,13 +42,13 @@ export const userDatasetRoutes: RouteEntry[] = [
         <Suspense fallback={<Loading />}>
           <UserDatasetRouter
             workspaceConfig={UserDatasetWorkspaceConfig}
-            detailsPageTitle="My Study"
+            detailsPageTitle="Manage my dataset"
             helpRoute="/workspace/datasets/help"
-            workspaceTitle="My Studies"
+            workspaceTitle="My Datasets"
             helpTabContents={
               <ExternalContentController url={helpTabContentUrl} />
             }
-            dataNoun={{ singular: 'Study', plural: 'Studies' }}
+            dataNoun={{ singular: 'Dataset', plural: 'Datasets' }}
             enablePublicUserDatasets={!!communityDatasetsEnabled}
           />
         </Suspense>
