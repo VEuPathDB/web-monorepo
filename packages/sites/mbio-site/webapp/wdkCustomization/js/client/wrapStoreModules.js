@@ -1,4 +1,4 @@
-import { compose, curryN, identity, partition, update } from 'lodash/fp';
+import { compose, curryN, identity, update } from 'lodash/fp';
 
 import { useUserDatasetsWorkspace } from '@veupathdb/web-common/lib/config';
 
@@ -17,8 +17,7 @@ export default compose(
   update(
     'studies.reduce',
     composeReducerWith(applyCustomDisplayNameToStudySearches)
-  ),
-  update('searchCards.reduce', composeReducerWith(applyCustomIconToSearchCards))
+  )
 );
 
 function applyCustomDisplayNameToStudySearches(studies) {
@@ -36,41 +35,4 @@ function applyCustomDisplayNameToStudySearches(studies) {
         })),
       })),
   };
-}
-
-const iconDirectiveRe = /^\s*#\s*iconType=(\w+)\s*$/;
-
-function applyCustomIconToSearchCards(searchCards) {
-  return {
-    ...searchCards,
-    entities:
-      searchCards.entities &&
-      searchCards.entities.map((search) => {
-        const [directives, descriptionLines] = partition(
-          (line) => iconDirectiveRe.test(line),
-          search.description.split('\n')
-        );
-        const description = descriptionLines.join('\n').trim();
-        const icon =
-          directives.length === 0
-            ? search.icon
-            : getIconByType(directives[0].match(iconDirectiveRe)[1]);
-
-        return {
-          ...search,
-          description,
-          icon,
-        };
-      }),
-  };
-}
-
-function getIconByType(type = '') {
-  switch (type) {
-    case 'taxon':
-    case 'taxa':
-      return 'ebrc-icon-taxaQuery_light';
-    default:
-      return 'ebrc-icon-sampleDetails_light';
-  }
 }

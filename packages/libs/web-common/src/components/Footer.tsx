@@ -11,9 +11,33 @@ import '../components/homepage/ProjectLink.scss';
 
 const projectLinkCx = makeClassNameHelper('ebrc-ProjectLink');
 
-const enhance = connect((state) => state.globalData, null);
+export interface SiteAck {
+  linkTo: string;
+  imageLocation: string;
+}
+
+export interface FooterOwnProps {
+  /** Optional acknowledgement (link and logo) shown at the end of the footer */
+  siteAck?: SiteAck;
+}
+
+export interface FooterGlobalData {
+  siteConfig: { webAppUrl?: string };
+  config?: {
+    buildNumber?: string;
+    displayName?: string;
+    releaseDate?: string;
+  };
+}
+
+const enhance = connect(
+  (state: { globalData: FooterGlobalData }) => state.globalData
+);
+
 /** Application footer */
-export default enhance(function Footer(props) {
+export default enhance(function Footer(
+  props: FooterOwnProps & FooterGlobalData
+) {
   const {
     siteAck,
     siteConfig: { webAppUrl },
@@ -47,7 +71,6 @@ export default enhance(function Footer(props) {
                   </a>
                 </li>
               </Tooltip>
-              {project === 'VectorBase' && <li className="divider"></li>}
             </React.Fragment>
           ))}
         </ul>
