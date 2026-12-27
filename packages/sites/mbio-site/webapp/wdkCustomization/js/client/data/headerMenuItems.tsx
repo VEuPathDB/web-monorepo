@@ -9,14 +9,14 @@ const staticPage = (page: string) =>
  * the About menu is specific to MicrobiomeDB.
  */
 export const headerMenuConfig: StudyHeaderMenuConfig = {
-  datasetsMenuText: 'Studies',
+  datasetsMenuText: 'Datasets',
   datasetsTableItem: {
-    text: 'Study summaries table',
-    route: '/search/dataset/Studies/result',
+    text: 'Datasets in MicrobiomeDB',
+    route: '/search/dataset/AllDatasets/result',
   },
-  userDatasetsLabel: 'My studies',
+  userDatasetsLabel: 'My Datasets',
   curatedStudiesLabel: 'Curated studies',
-  communityDatasetsLabel: 'Community studies',
+  communityDatasetsLabel: 'Public Datasets',
   getAboutItems: ({ siteConfig, socialLinks }) => [
     { text: 'FAQs', route: staticPage('faq.html') },
     { text: 'News', route: staticPage('news.html') },
