@@ -75,7 +75,7 @@ const News = ({ twitterUrls, news, error }) => {
               See all news
             </Link>
           </div>
-          {twitterUrls.filter(Boolean).map((twitterUrl) => (
+          {/*          {twitterUrls.filter(Boolean).map((twitterUrl) => (
             <TwitterTimeline
               key={twitterUrl}
               theme="light"
@@ -84,6 +84,7 @@ const News = ({ twitterUrls, news, error }) => {
               profileId={getProfileIdFromTwitterUrl(twitterUrl)}
             />
           ))}
+ */}
         </div>
       </div>
     </React.Fragment>
