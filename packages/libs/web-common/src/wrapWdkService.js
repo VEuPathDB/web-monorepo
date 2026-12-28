@@ -16,10 +16,7 @@ export default (wdkService) => ({
         reportConfig: {
           attributes,
           tables,
-          sorting: [
-            { attributeName: 'is_prerelease', direction: 'ASC' },
-            { attributeName: 'primary_key', direction: 'ASC' },
-          ],
+          sorting: [{ attributeName: 'primary_key', direction: 'ASC' }],
         },
       }),
     });
